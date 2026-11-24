@@ -156,19 +156,6 @@ public static class Utils
         return new Vector3(x, 0f, z);
     }
 
-    
-    public static void CameraFollowAsymptotic(Vector3 targetPos, Transform camTr)
-    {
-        //  const float CONST_CamEdgeBottom = 7f;
-
-        float followSpeed = 0.05f;
-        float x = camTr.position.x;
-        float z = camTr.position.z;
-        
-        x += (targetPos.x - x) * followSpeed;
-        z += (targetPos.z - z) * followSpeed;
-        camTr.position = new Vector3(x, camTr.position.y, z);
-    }
     public static float[] RadialSpreadAngles(int numOfElements, bool fullCircle = true, int arc = 180)
     {
         float angle = 0f;

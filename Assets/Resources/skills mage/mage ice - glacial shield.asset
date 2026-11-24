@@ -15,10 +15,11 @@ MonoBehaviour:
   description: Barrier that freezes the next enemy that touches the player for 1.5s.
     Barrier recovers after cooldown time
   levelUpEffect: Reduces cooldown of the shield
-  skillName: 79
+  skillId: 0
   icon: {fileID: 0}
   skillType: 1
   level: 0
+  cooldownTime: 5
   hasSpell: 1
   spell: {fileID: 6594450427048103058, guid: c931a5ea0ded44343af6596dfdb8a945, type: 3}
   spellGroup: {fileID: 0}
@@ -43,13 +44,12 @@ MonoBehaviour:
     hasEffect: 1
     effects:
     - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
       effect: 4
-      data:
-        value: 0
-        permanent: 0
-        <Duration>k__BackingField: 1.5
   hasAfterSpells: 0
   afterSpells: []
-  hasGeneric: 1
-  valueGeneric: 5
+  hasGeneric: 0
+  valueGeneric: 0
   valueGenericArray: []

@@ -14,9 +14,9 @@ namespace TomoJoystick
         RectTransform _myRect;
         float _maxRadius;
         [HideInInspector] public Vector2 value;
-        bool _isUsed;
-        
-        
+        bool _isActive, _isUsed;
+
+
         void Awake()
         {
             _myRect = GetComponent<RectTransform>();
@@ -25,13 +25,28 @@ namespace TomoJoystick
             _rayTargetGo = rayTarget.gameObject;
         }
 
+
         void OnEnable()
         {
             inputClick.action.Enable();
+            Ga.OnLevelPhase += CallEv_OnLevelPhase;
+        }
+
+        void OnDisable()
+        {
+            Ga.OnLevelPhase -= CallEv_OnLevelPhase;
+        }
+
+        void CallEv_OnLevelPhase(Level.Phase phase)
+        {
+            _isActive = phase == Level.Phase.Run;
+            SetKnob(_isActive);
         }
 
         void Update()
         {
+            if (!_isActive) return;
+            
             float x = (knob.anchoredPosition.x - rayTarget.anchoredPosition.x) / _maxRadius;
             float y = (knob.anchoredPosition.y - rayTarget.anchoredPosition.y) / _maxRadius;
             value = new Vector2(x, y);
@@ -42,24 +57,25 @@ namespace TomoJoystick
                 _isUsed = true;
             }
             if (!inputClick.action.IsPressed()) _isUsed = false;
-            setKnob(_isUsed);
+            SetKnob(_isUsed);
+            return;
             
-            void setKnob(bool pressed)
-            {
-                _rayTargetGo.SetActive(pressed);
-                _knobGo.SetActive(pressed);
-                if (pressed)
-                {
-                    pointerRect.position = PointerPos();
-                    float distance = Vector2.Distance(pointerRect.anchoredPosition, rayTarget.anchoredPosition);
-                    distance = Mathf.Clamp(distance, 0, _maxRadius);
-                    Vector2 dir = (pointerRect.position - rayTarget.position).normalized;
-                    knob.anchoredPosition = dir * distance + rayTarget.anchoredPosition;
-                    return;
-                }
-                knob.anchoredPosition = new Vector2();
 
+        }
+        void SetKnob(bool pressed)
+        {
+            _rayTargetGo.SetActive(pressed);
+            _knobGo.SetActive(pressed);
+            if (pressed)
+            {
+                pointerRect.position = PointerPos();
+                float distance = Vector2.Distance(pointerRect.anchoredPosition, rayTarget.anchoredPosition);
+                distance = Mathf.Clamp(distance, 0, _maxRadius);
+                Vector2 dir = (pointerRect.position - rayTarget.position).normalized;
+                knob.anchoredPosition = dir * distance + rayTarget.anchoredPosition;
+                return;
             }
+            knob.anchoredPosition = new Vector2();
 
         }
 

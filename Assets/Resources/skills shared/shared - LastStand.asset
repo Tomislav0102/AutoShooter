@@ -18,6 +18,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   skillType: 1
   level: 0
+  cooldownTime: 10
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}
@@ -48,6 +49,6 @@ MonoBehaviour:
       effect: 0
   hasAfterSpells: 0
   afterSpells: []
-  hasGeneric: 1
-  valueGeneric: 10
+  hasGeneric: 0
+  valueGeneric: 0
   valueGenericArray: []

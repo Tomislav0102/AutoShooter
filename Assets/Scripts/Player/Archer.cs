@@ -32,6 +32,7 @@ public class Archer : MonoBehaviour
             {
                 _chargePair.Add((Charge)i,  null);
             }
+            _playerLoco = value.loco.GetComponent<PlayerLoco>();
         }
     }
     Brain _br;
@@ -42,12 +43,12 @@ public class Archer : MonoBehaviour
     [SerializeField][Range(0, 3)] int followUp;
     const float CONST_HorGapBetweenProjectiles = 0.3f;
     Coroutine _rollCoroutine;
-    const float CONST_RollTime = 0.3f;
     [SerializeField] ParticleSystem psRoll;
-
+    PlayerLoco _playerLoco;
     #region DATA
     MyDuo<Charge, SoSkill> _chargePair;
     SoSkill _skillHeadshot;
+    SoSkill _skillVanishInSmoke;
     #endregion
 
     void OnEnable()
@@ -79,31 +80,48 @@ public class Archer : MonoBehaviour
             case SkillId.Headshot:
                 _skillHeadshot = newSkill;
                 break;
+            case SkillId.VanishInSmoke:
+                _skillVanishInSmoke = newSkill;
+                break;
+            case SkillId.EvasiveRoll: //ultimate 1
+                Br.skills.myUltimate = newSkill;
+                Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.cooldownTime);
+                break;
+
         }
     }
     public void CombatEventCallback(CombatEvent combatEvent, Brain otherBrain = null, SpellMain.Specialty specialty = SpellMain.Specialty.General)
     {
         
     }
+    
     //archers Ultimate is not triggered by animation event
     void CallEv_OnUltimateActivated()
     {
-        // if (_rollCoroutine != null) StopCoroutine(_rollCoroutine);
-        // _rollCoroutine = StartCoroutine(RollCoroutine());
-        // //need fix, replace Br.myRigid.AddForce with Br.agent.velocity
-        // IEnumerator RollCoroutine()
-        // {
-        //     // Br.loco.OvrMove = true;
-        //     // Br.loco.OvrOrientation = true;
-        //     Br.loco.Roll();
-        //     psRoll.Play();
-        //     Vector3 dir = playerLoco.effJoystickValue == Vector2.zero ? Br.myTransform.forward : Utils.MakeV3(playerLoco.effJoystickValue);
-        //     Br.myRigid.AddForce(80 * dir, ForceMode.VelocityChange);
-        //     yield return new WaitForSeconds(CONST_RollTime);
-        //     // Br.loco.OvrMove = false;
-        //     // Br.loco.OvrOrientation = false;
-        //     psRoll.Stop();
-        // }
+        if (_rollCoroutine != null) StopCoroutine(_rollCoroutine);
+        _rollCoroutine = StartCoroutine(rollCoroutine());
+        return;
+        
+        IEnumerator rollCoroutine()
+        {
+            Br.character.CharacterInjectData(GenChange.Add, Br.skills.myUltimate.passData.stats[0]);
+            Br.loco.OvrMotion = true;
+            Br.loco.OvrOrientation = true;
+            Br.loco.Roll();
+            psRoll.Play();
+            Vector3 dir = _playerLoco.effJoystickValue == Vector2.zero ? Br.myTransform.forward : Utils.MakeV3(_playerLoco.effJoystickValue);
+            dir.Normalize();
+            float duration = 0.3f;
+            while (duration > 0)
+            {
+                duration -= Time.deltaTime;
+                Br.agent.velocity = 20f * dir;
+                yield return Ga.me.waitEndFrame;
+            }
+            Br.loco.OvrMotion = false;
+            Br.loco.OvrOrientation = false;
+            psRoll.Stop();
+        }
 
     }
     public void AnimEv_AttackCallback(int num = 0)

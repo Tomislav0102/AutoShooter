@@ -1,26 +1,33 @@
 using UnityEngine;
+using UnityEngine.AI;
 using Sirenix.OdinInspector;
 using System;
+using Unity.Mathematics;
 
 public class NewMonoBehaviourScript : MonoBehaviour
 {
-    public float speed = 1f;
+    NavMeshAgent _agent;
+    public Transform target;
+    public float distanceRemaining;
+    public float val;
 
-    void Start()
+
+    void Awake()
     {
-        SetSpeed(Vector2.up);
+        _agent = GetComponent<NavMeshAgent>();
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    [Button]
+    void Move()
     {
-        Vector3 dir =  transform.position - other.transform.position;
-        dir.Normalize();
-        SetSpeed(dir);
+       // _agent.destination = target.position;
+       _agent.velocity = val * Vector3.forward;
     }
 
-    void SetSpeed(Vector2 dir)
+    [Button]
+    void Toggel()
     {
-        GetComponent<Rigidbody2D>().linearVelocity = speed * dir;
+
     }
 
 }

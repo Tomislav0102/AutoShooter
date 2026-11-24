@@ -1,11 +1,10 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine.Serialization;
 
 public class Health: MonoBehaviour, IIniBrain
 {
@@ -15,33 +14,15 @@ public class Health: MonoBehaviour, IIniBrain
         set
         {
             _br = value;
-            // _healthBar = Instantiate(Ga.me.healthBarPrefab, Ga.me.barContainer).GetComponent<Image>();
-            // _healthBarTransform = _healthBar.transform;
-           // _shieldBar = _healthBarTransform.GetChild(0).GetComponent<Image>();
-            _numDisplay = Instantiate(Ga.me.uiManager.numDisplayPrefab, Ga.me.uiManager.barContainer).GetComponent<TextMeshProUGUI>();
-            _numDisplayTransform = _numDisplay.transform;
             HealthCurrent = value.character.GetStat(Stats.Health);
             _dictPsElements = new Dictionary<Element, ParticleSystem>();
             for (int i = 0; i < psElements.Length; i++)
             {
                 _dictPsElements.Add((Element)i, psElements[i]);
             }
-            _screenCenter = new Vector3(Screen.width, Screen.height, 0) * 0.5f;
-            _pointer = Instantiate(Ga.me.uiManager.offScreenPointerPrefab, Ga.me.uiManager.pointersContainer);
-            _pointerImage = _pointer.GetComponent<Image>();
         }
     }
     Brain _br;
-
-    Vector3 _screenCenter; 
-    RectTransform _pointer;
-    Image _pointerImage;
-  //  Image _healthBar;
-  //  Image _shieldBar;
-   // Transform _healthBarTransform;
-    TextMeshProUGUI _numDisplay;
-    Transform _numDisplayTransform;
-    Vector3 _offset = new Vector3(0, 2, 0);
     const float CONST_MinDamageToRegister = 0.1f;
     
     #region HP
@@ -55,10 +36,8 @@ public class Health: MonoBehaviour, IIniBrain
             _healthCurrent = value;
             float healthMax = Br.character.GetStat(Stats.Health);
             if (_healthCurrent > healthMax)  _healthCurrent = healthMax;
-            // _healthBar.color = Color.Lerp(Color.red, Color.green, value / _healthMax);
-            // _healthBar.fillAmount = _healthCurrent / _healthMax;
             onHealthChange?.Invoke(_healthCurrent / healthMax);
-            UiUpdate();
+            Br.uiControl.UiUpdate();
         }
     }
     float _healthCurrent;
@@ -69,19 +48,19 @@ public class Health: MonoBehaviour, IIniBrain
 
     #region SHIELD
     
-    float ShieldCurrent
+    public float ShieldCurrent
     {
         get => _shieldCurrent;
         set
         {
-            if (_shieldMax <= 0f) return;
+            if (shieldMax <= 0f) return;
             _shieldCurrent = value;
-            _shieldCurrent = Mathf.Clamp(_shieldCurrent, 0, _shieldMax);
-            UiUpdate();
+            _shieldCurrent = Mathf.Clamp(_shieldCurrent, 0, shieldMax);
+            Br.uiControl.UiUpdate();
         }
     }
     [ShowInInspector, ReadOnly] float _shieldCurrent;
-    [ShowInInspector, ReadOnly] float _shieldMax;
+    [ReadOnly] public float shieldMax;
     const int CONST_ShieldRegenAmount = 10;
     bool _canRegenerateShield = true;
     Coroutine _coroutineShieldRegen;
@@ -128,56 +107,11 @@ public class Health: MonoBehaviour, IIniBrain
         if (!IsAtFullHealth())  HealthCurrent += Br.character.GetStat(Stats.RegenerationRate) * 0.01f;
     }
 
-    void LateUpdate()
-    {
-        uIDisplay();
-        return;
-        
-        void uIDisplay()
-        {
-            Vector3 screenPos = Ga.me.camRig.cam.WorldToScreenPoint(Br.myTransform.position + _offset);
-           // _healthBarTransform.position = screenPos;
-            _numDisplayTransform.position = screenPos;
-            bool isBehind = Vector3.Dot(Ga.me.camRig.camTransform.forward, Br.myTransform.position - Ga.me.camRig.camTransform.position) < 0;
-            if (isBehind)  screenPos = _screenCenter - (screenPos - _screenCenter).normalized * Screen.width;
-            int offset = 50;
-            bool isOffScreen = screenPos.x > Screen.width + offset || screenPos.x + offset < 0 ||
-                               screenPos.y > Screen.height + offset || screenPos.y + offset < 0 ||
-                               isBehind;
-    
-            if (isOffScreen)
-            {
-                _pointerImage.enabled = true;
-    
-                screenPos.x = Mathf.Clamp(screenPos.x, 0, Screen.width);
-                screenPos.y = Mathf.Clamp(screenPos.y, 0, Screen.height);
-    
-                RectTransform canvasRect = _pointer.parent as RectTransform;
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPos, null, out Vector2 localPos);
-                _pointer.anchoredPosition = localPos;
-    
-                Vector3 angleDir = screenPos - _screenCenter;
-                if (isBehind) angleDir = _screenCenter - screenPos;
-                float angle = Mathf.Atan2(angleDir.y, angleDir.x) * Mathf.Rad2Deg;
-                _pointer.localRotation = Quaternion.Euler(0, 0, angle - 90f);
-            }
-            else
-            {
-                _pointerImage.enabled = false;
-            }
-        }
-    }
 
-    void UiUpdate()
-    {
-        string healthDisplay = $"<color=green>{(int)_healthCurrent}/{Br.character.GetStat(Stats.Health)}</color>";
-        if (ShieldCurrent > 0)  _numDisplay.text = $"<color=blue>{(int)ShieldCurrent}/{(int)_shieldMax}\n{healthDisplay}";
-        else _numDisplay.text = healthDisplay;
-    }
     public void HealthInjectDataManaShield(int val)
     {
-        _shieldMax = val;
-        ShieldCurrent = _shieldMax;
+        shieldMax = val;
+        ShieldCurrent = shieldMax;
         HealthCurrent = HealthCurrent; //only to update UI
     }
     public void HealthInjectDataDamage(PassData pd, bool canBeBlocked, bool canBeDodged, SpellMain.Specialty specialty = SpellMain.Specialty.General)
@@ -287,7 +221,7 @@ public class Health: MonoBehaviour, IIniBrain
             if (pd.myBrain == null) return;
             if (Br == Ga.me.team.playersBrain) return;
             if (Br.combat.MyTarget != null) return;
-           // if (pd.myBrain.status.HasEffect(Status.Effect.Invisible)) return;
+            if (pd.myBrain.status.HasEffect(Status.Effect.Invisible)) return;
             print("UnderAttack");
             Br.combat.MyTarget = pd.myBrain;
         }
@@ -307,9 +241,6 @@ public class Health: MonoBehaviour, IIniBrain
             ParticleSystem ps = Instantiate(Ga.me.psDeath, Br.myTransform.position, rot,Ga.me.transform);
             ps.Play();
             Ga.me.team.Death(Br);
-           // Destroy(_healthBar.gameObject);
-            Destroy(_pointer.gameObject);
-            Destroy(_numDisplay.gameObject);
             Destroy(Br.gameObject);
             return;
         }

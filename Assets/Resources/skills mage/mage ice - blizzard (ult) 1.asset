@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Freezes all enemies for 5s. Enemies take damage over time while frozen.
   levelUpEffect: Increases duration.
-  skillName: 83
+  skillId: 0
   icon: {fileID: 0}
   skillType: 2
   level: 1
+  cooldownTime: 20
   hasSpell: 1
   spell: {fileID: 5275405499513939292, guid: eb2cd65c547bf914688b1b25e5ba53d5, type: 3}
   spellGroup: {fileID: 0}
@@ -41,29 +42,27 @@ MonoBehaviour:
     manaShieldPoints: 0
     hasStats: 1
     stats:
-    - stat: 0
+    - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
+      stat: 0
       buffType: 1
-      data:
-        value: 100
-        permanent: 0
-        <Duration>k__BackingField: 0
-    - stat: 2
+    - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
+      stat: 2
       buffType: 1
-      data:
-        value: 100
-        permanent: 0
-        <Duration>k__BackingField: 0
     hasEffect: 1
     effects:
     - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
       effect: 4
-      data:
-        value: 0
-        permanent: 0
-        <Duration>k__BackingField: 0.5
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 1
-  valueGeneric: 20
-  valueGenericArray:
-  - 7.5
+  valueGeneric: 7.5
+  valueGenericArray: []

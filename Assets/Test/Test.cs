@@ -10,16 +10,12 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
-    Coroutine _coroutine;
-    public int iterations;
-    public bool canStart = true;
-    WaitForSeconds _wait = new WaitForSeconds(0.5f);
-    public int mode;
-
+    public Image img;
+    public Transform par;
     [Button]
     void AddS()
     {
-        SetBuff(GenChange.Add);
+        Instantiate(Ga.me.uiManager.healthBarPrefab, Ga.me.uiManager.barContainer);
     }
 
     [Button]
@@ -28,23 +24,6 @@ public class Test : SerializedMonoBehaviour
 
     }
 
-    IEnumerator Delay()
-    {
-        switch (mode)
-        {
-            case 0:
-                yield return _wait;
-                break;
-            case 1:
-                yield return new WaitForSeconds(0.5f);
-                break;
-            case 2:
-                yield return Utils.GetWait(0.5f);
-                break;
-        }
-
-        canStart = true;
-    }
 
     public Brain brain;
     public BuffStats buffStat;

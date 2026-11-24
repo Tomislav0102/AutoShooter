@@ -33,7 +33,7 @@ public class PlayerCombat : MonoBehaviour, IIniBrain, ITargetTracker
     public AnimAttackType animAttackType;
     public int engageRange = 10;
     [SerializeField] PlayerLoco playerLoco;
-
+    public WeaponType weaponType;
 
     void OnEnable()
     {

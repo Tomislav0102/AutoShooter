@@ -57,19 +57,69 @@ public class PlayerLoco : MonoBehaviour, IIniBrain
     [ShowInInspector, ReadOnly] Alertness _alertness;
     [HideInInspector] public Vector2 effJoystickValue;
 
+    void OnEnable()
+    {
+        Ga.OnLevelPhase += CallEv_OnLevelPhase;
+    }
+
+    void OnDisable()
+    {
+        Ga.OnLevelPhase -= CallEv_OnLevelPhase;
+    }
+    
+    void CallEv_OnLevelPhase(Level.Phase phase)
+    {
+        switch (phase)
+        {
+            case Level.Phase.Started:
+                playerScripted();
+                break;
+            case Level.Phase.Run:
+                Br.agent.ResetPath();
+                break;
+            case Level.Phase.Outro:
+                playerScripted();
+                break;
+            case Level.Phase.Finished:
+                break;
+        }
+        return;
+
+        void playerScripted()
+        {
+            Alert = Alertness.Relaxed;
+            Br.agent.updatePosition = true;
+            Br.agent.updateRotation = true;
+            Br.agent.speed = Br.loco.moveSpeed;
+            Br.loco.Direction_Move(0, 1);
+        }
+    }
     void Update()
     {
-        float camAngle = Ga.me.camRig.myTransform.eulerAngles.y;
-        effJoystickValue = Quaternion.Euler(0, 0, -camAngle) * Ga.me.uiManager.joystick.value;
-        Vector3 myForward;
-        if (Br.loco.OvrOrientation && Br.combat.MyTarget != null) myForward = Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position);
-        else myForward = Utils.MakeV3(effJoystickValue);
-        Br.loco.Orientation(myForward);
-        if (Br.loco.OvrMotion) return;
+        switch (Ga.me.levelPhase)
+        {
+            case Level.Phase.Started:
+                break;
+            case Level.Phase.Run:
+                float camAngle = Ga.me.camRig.myTransform.eulerAngles.y;
+                effJoystickValue = Quaternion.Euler(0, 0, -camAngle) * Ga.me.uiManager.joystick.value;
+                Vector3 myForward;
+                if (Br.loco.OvrOrientation && Br.combat.MyTarget != null) myForward = Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position);
+                else myForward = Utils.MakeV3(effJoystickValue);
+                Br.loco.Orientation(myForward);
+                if (Br.loco.OvrMotion) return;
         
-        float dotVer = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.forward);
-        float dotHor = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.right);
-        Br.loco.Direction_Move(dotHor, dotVer);
-        Br.agent.velocity = Br.loco.moveSpeed * Utils.MakeV3(effJoystickValue);
+                float dotVer = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.forward);
+                float dotHor = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.right);
+                Br.loco.Direction_Move(dotHor, dotVer);
+                Br.agent.velocity = Br.loco.moveSpeed * Utils.MakeV3(effJoystickValue);
+                break;
+            
+            case Level.Phase.Outro:
+                break;
+            case Level.Phase.Finished:
+                Br.loco.Direction_Move(0, 0);
+                break;
+        }
     }
 }

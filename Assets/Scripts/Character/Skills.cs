@@ -44,17 +44,20 @@ public class Skills : MonoBehaviour, IIniBrain
           //  OvrLevelSpecificSkill(SkillId.LastStand);
             if (useKnight)
             {
+                OvrLevelSpecificSkill(SkillId.ConcussiveSurge);
             }
             if (useMage)
             {
-                OvrLevelSpecificSkill(SkillId.DragonsBreath);
+                OvrLevelSpecificSkill(SkillId.ManaShield);
             }
             if (useArcher)
             {
-              // OvrLevelSpecificSkill(SkillId.ChargeFire);
+             //  OvrLevelSpecificSkill(SkillId.ChargeFire);
               // OvrLevelSpecificSkill(SkillId.ChargeIce); 
               // OvrLevelSpecificSkill(SkillId.ChargeExplode);
-             // OvrLevelSpecificSkill(SkillId.Headshot);
+            // OvrLevelSpecificSkill(SkillId.Headshot);
+               OvrLevelSpecificSkill(SkillId.EvasiveRoll);
+               OvrLevelSpecificSkill(SkillId.VanishInSmoke);
             }
             return;
 

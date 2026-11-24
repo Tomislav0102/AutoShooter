@@ -1,5 +1,5 @@
 #region Gens
-public enum GenOrder { Primary, Secondary, Tertiary }
+using System;public enum GenOrder { Primary, Secondary, Tertiary }
 public enum GenSize { Small, Medium, Big }
 public enum GenDirection { Enter, Exit }
 public enum GenSide { Left, Center, Right }
@@ -12,11 +12,22 @@ public enum GenDistance { Closest, Furthest, Middle, Random }
 public enum GenTarget { Self, Other }
 #endregion
 
+#region CLASSES
+public struct Level
+{
+    public enum Phase
+    {
+        Started, 
+        Run,
+        Outro,
+        Finished
+    }
+}
+#endregion
+
 public enum PanelType { Game, Main, Skills, Character, Inventory, LevelUp, Map, Encyclopedia, Options }
 public enum BuffType { Added, Set }
 public enum WeaponType { Slash, Blunt, Pierce }
-
-
 public enum SkillType { Active, Passive, Ultimate, Replacement }
 public enum AnimAttackType
 {
@@ -27,7 +38,13 @@ public enum AnimAttackType
     //  Cast,
     Ultimate
 }
-public enum ColliderType { Sphere, Capsule, None }//Capsule always has radius of 0.5f, regardless of areaOfEffect.
+
+public enum ColliderType
+{
+    Sphere, 
+    Capsule, //radius is 0.5f, regardless of areaOfEffect.
+    None
+}
 public enum DropType { Gold, Xp, Heal, ItemSpell }
 public enum Element { Physical, Fire, Ice, Electricity, Poison, Magic }
 public enum Faction { GoodGuys, BadGuys, Neutral }
@@ -47,7 +64,7 @@ public enum CombatEvent
 }
 public enum Stats
 {
-    //primary - derived form primaries
+    //primary
     DamPhysical, 
     DamFire,
     DamIce,
@@ -215,10 +232,10 @@ public enum SkillId
     ChargeHail,
     PiercingArrow,
     SideArrow,
-    FireArrow,
-    IceArrow,
-    ElectricityArrow,
-    PoisonArrow,
+    VanishInSmoke,
+    NA0,
+    NA1,
+    NA2,
     Headshot,
     Clone,
     EvasiveRoll,

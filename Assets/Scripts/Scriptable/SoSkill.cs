@@ -8,7 +8,7 @@ public class SoSkill : ScriptableObject
 {
     [SerializeField, TextArea, FoldoutGroup("Info")] string description;
     [SerializeField, TextArea, FoldoutGroup("Info")] string levelUpEffect;
-    [FormerlySerializedAs("skillName")] [Title("General")]
+    [Title("General")]
     public SkillId skillId;
     public Sprite icon;
     // public string skillNameText;
@@ -16,9 +16,10 @@ public class SoSkill : ScriptableObject
     [EnumButtons] public SkillType skillType;
   //  [EnumButtons] public AnimAttackType animAttackType; //only for enemy animations
     public int level;
-    
+
     [Title("Specific")]
     [InfoBox("Any change to spell variables are in 'passData' variable (e.g. damage, knockback, size, numOfProjectiles).")]
+    public float cooldownTime;
     public HasSpell hasSpell;
     bool ShowSpell() => hasSpell == HasSpell.Spell;
     bool ShowSpellGroup() => hasSpell == HasSpell.Group;

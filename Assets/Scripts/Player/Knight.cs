@@ -181,7 +181,7 @@ public class Knight : MonoBehaviour, IIniBrain
             case SkillId.IronFortress: //ultimate 1
             case SkillId.ConcussiveSurge: //ultimate 2
                 Br.skills.myUltimate = newSkill;
-                Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.valueGeneric);
+                Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.cooldownTime);
                 break;
 
                 

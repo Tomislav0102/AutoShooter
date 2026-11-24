@@ -10,16 +10,15 @@ Ricochet and Pierce - they only affect spells that have 'EffectProjectile' compo
                       Other spells that might need those skills (Overload, ChainLightning...) need some workaround.
                       Maybe those skills need separate component.
 
-
-SKILLS
-
 KNIGHT
 Seismic Anchorage skill - needs animation
 Fix stab animation (animator is ready)
 Strikes/hits skills should have visual element for feedback to player
+Implement WeaponType during gameplay 
+    - player changes weapon in inventory and skill availability/effects change
+    - some skills are tricky (HeavyImpact) 
 
 ARCHER
-Roll mechanics
 
 MAGE
 

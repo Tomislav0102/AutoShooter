@@ -5245,6 +5245,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 37d903e4c8c3e2245aeab283124cc397, type: 2}
     - target: {fileID: 1059554215997535304, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: weaponType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1059554215997535304, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: engageRange
       value: 0
       objectReference: {fileID: 0}
@@ -5623,11 +5627,11 @@ PrefabInstance:
     - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 5886414157575731664}
+      objectReference: {fileID: 2678239216650261683}
     - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_Target
       value: 
-      objectReference: {fileID: 5886414157575731664}
+      objectReference: {fileID: 2678239216650261683}
     - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: onShieldActivate.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
       value: 0
@@ -5654,11 +5658,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: PC_Mage, Assembly-CSharp
+      value: SharedSkills, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
-      value: PC_Mage, Assembly-CSharp
+      value: SharedSkills, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: onShieldActivate.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName

@@ -32,6 +32,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1081531192646187538, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: serializationData.Prefab
+      value: 
+      objectReference: {fileID: 1081531192646187538, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
     - target: {fileID: 1445883970454945719, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: isOrientationAlwaysFalse
       value: 0
@@ -79,6 +83,10 @@ PrefabInstance:
     - target: {fileID: 3696184041424430218, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: m_Layer
       value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 3752330063600782511, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: showPointerOffScreen
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4538719372461997736, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: m_Layer
@@ -129,6 +137,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: targetEv.m_PersistentCalls.m_Calls.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -138,6 +150,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
@@ -161,7 +177,15 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: set_Br
+      objectReference: {fileID: 0}
+    - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
       value: set_Br
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
@@ -197,6 +221,10 @@ PrefabInstance:
       value: EnemyCombat, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: PointerUi, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: animAttackUltimateEv.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: AnimEv_Attack
       objectReference: {fileID: 0}
@@ -214,6 +242,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
       propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
+      propertyPath: brainEv.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 7897372484551954396, guid: d2eccf2d74919f8498fd7926972a7f16, type: 3}
@@ -267,7 +299,6 @@ MonoBehaviour:
   behIdlingDefault: 0
   behFightingDefault: 4
   behCurrent: 0
-  myMaterials: []
   eCombat: {fileID: 3079515422155241503}
 --- !u!1 &5299295269889135863 stripped
 GameObject:

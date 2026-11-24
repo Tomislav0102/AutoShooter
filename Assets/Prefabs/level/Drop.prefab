@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7862239600064629996}
   - component: {fileID: 1949588365955610868}
   - component: {fileID: 1503556380444258580}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Drop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -113,7 +113,7 @@ GameObject:
   - component: {fileID: 1748576745565812350}
   - component: {fileID: 1616062210550945366}
   - component: {fileID: 1379777399896221344}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: new
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1025,7 +1025,7 @@ ParticleSystem:
     rateOverDistance:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 15
+      scalar: 5
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -4970,7 +4970,7 @@ GameObject:
   - component: {fileID: 8799517649166125736}
   - component: {fileID: 4470253569082920287}
   - component: {fileID: 4781702987206463969}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: visualization
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5060,7 +5060,7 @@ GameObject:
   - component: {fileID: 4632617994228409838}
   - component: {fileID: 4793447302851738116}
   - component: {fileID: 4793813099573255790}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: BrightSmokeTrail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9973,7 +9973,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8397765728488843207}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: XP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10007,7 +10007,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8983825650157055512}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: ITEMS
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10041,7 +10041,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1530826617317792562}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: GOLD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10075,7 +10075,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6387545455386653363}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: HEAL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10109,7 +10109,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5628031559812838850}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: MESHES
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10147,6 +10147,10 @@ PrefabInstance:
     - target: {fileID: 881169516812377568, guid: 33b12b9bc50c11a4cb571cc1a00879b9, type: 3}
       propertyPath: m_Name
       value: DiamondBlue
+      objectReference: {fileID: 0}
+    - target: {fileID: 881169516812377568, guid: 33b12b9bc50c11a4cb571cc1a00879b9, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 881169516812377574, guid: 33b12b9bc50c11a4cb571cc1a00879b9, type: 3}
       propertyPath: playOnAwake
@@ -10302,6 +10306,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CoinGold (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 8547170938511414599, guid: e1dfd307db4d0d74c857a71192dbe79f, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10331,6 +10339,10 @@ PrefabInstance:
     - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_Name
       value: m_HeartRed
+      objectReference: {fileID: 0}
+    - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 449682228418287172, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_LocalScale.x
@@ -10470,6 +10482,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CoinGold
       objectReference: {fileID: 0}
+    - target: {fileID: 8547170938511414599, guid: e1dfd307db4d0d74c857a71192dbe79f, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10499,6 +10515,10 @@ PrefabInstance:
     - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_Name
       value: m_HeartRed (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 449682228418287172, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_LocalScale.x
@@ -10589,6 +10609,10 @@ PrefabInstance:
     - target: {fileID: 8455542335683668432, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
       propertyPath: m_Name
       value: GearSilver (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8455542335683668432, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 8537489260665889766, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -10736,6 +10760,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CoinGold (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 8547170938511414599, guid: e1dfd307db4d0d74c857a71192dbe79f, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10761,6 +10789,10 @@ PrefabInstance:
     - target: {fileID: 8455542335683668432, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
       propertyPath: m_Name
       value: GearSilver
+      objectReference: {fileID: 0}
+    - target: {fileID: 8455542335683668432, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 8537489260665889766, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -10823,6 +10855,10 @@ PrefabInstance:
     - target: {fileID: 7509191437882576289, guid: 90c78ad26d753794087f423041347485, type: 3}
       propertyPath: m_Name
       value: DiamondGreen
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509191437882576289, guid: 90c78ad26d753794087f423041347485, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 7509191437882576302, guid: 90c78ad26d753794087f423041347485, type: 3}
       propertyPath: m_LocalScale.x
@@ -10906,6 +10942,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: GearSilver (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 8455542335683668432, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 8537489260665889766, guid: 8f5ce8ccb1c51ed4c91bb2b8bfb7cfd6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -10967,6 +11007,10 @@ PrefabInstance:
     - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_Name
       value: DiamondRed
+      objectReference: {fileID: 0}
+    - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 449682228418287172, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_LocalScale.x
@@ -11053,6 +11097,10 @@ PrefabInstance:
     - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_Name
       value: m_HeartRed (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 449682228418287171, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 449682228418287172, guid: 9bf06aea3dca3724a8ea4a00b5cfef6e, type: 3}
       propertyPath: m_LocalScale.x

@@ -1,15 +1,16 @@
+using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 public class Ga : MonoBehaviour
 {
     public static Ga me;
-    
-    public static System.Action OnLevelLoaded;
+    public static System.Action<Level.Phase> OnLevelPhase;
     public static System.Action<Brain, GenChange> OnBrainAddRemove;
     public static System.Action OnUltimateActivated;
 
@@ -22,16 +23,7 @@ public class Ga : MonoBehaviour
 
     [FoldoutGroup("Particles prefabs")] 
     public ParticleSystem psWoodBreak, psGenericImpact, psSpawn, psDeath, psDecalFire, psArmorBreak;
-    public LevelManager LevelMan
-    {
-        get => _levelMan;
-        set
-        {
-            _levelMan = value;
-            OnLevelLoaded?.Invoke();
-        }
-    }
-    LevelManager _levelMan;
+    [ReadOnly] public LevelManager levelManager;
     public SoGameData gameData;
     public RunData runData;
     public SoCharacter defCharacter;
@@ -39,15 +31,20 @@ public class Ga : MonoBehaviour
     public TeamManager team;
     public UiManager uiManager;
     public PoolManager pool;
+
+    #region WAITS
     [HideInInspector] public WaitForEndOfFrame waitEndFrame;
     [HideInInspector] public WaitForSeconds wait01;
     [HideInInspector] public WaitForSeconds wait02;
+    [HideInInspector] public WaitForSeconds wait03;
     [HideInInspector] public WaitForSeconds wait10;
     [HideInInspector] public WaitForSeconds wait15;
     [HideInInspector] public WaitForSeconds wait20;
     [HideInInspector] public WaitForSeconds wait30;
     [HideInInspector] public WaitForSeconds wait50;
     [HideInInspector] public WaitForSeconds wait100;
+    #endregion
+    [ReadOnly] public Level.Phase levelPhase;
     [Title("Debug")] 
     public bool debug;
    
@@ -60,6 +57,7 @@ public class Ga : MonoBehaviour
         waitEndFrame = new WaitForEndOfFrame();
         wait01 = Utils.GetWait(0.1f);
         wait02 = Utils.GetWait(0.2f);
+        wait03 = Utils.GetWait(0.3f);
         wait10 = Utils.GetWait(1f);
         wait15 = Utils.GetWait(1.5f);
         wait20 = Utils.GetWait(2f);
@@ -67,6 +65,11 @@ public class Ga : MonoBehaviour
         wait50 = Utils.GetWait(5f);
         wait100 = new WaitForSeconds(10);
         
+        OnLevelPhase += (Level.Phase phase) =>
+        {
+            levelPhase = phase;
+        };
+
 #if (UNITY_EDITOR)
 #else
         SceneManager.LoadScene(gameData.sceneLevel, LoadSceneMode.Additive);
@@ -74,14 +77,13 @@ public class Ga : MonoBehaviour
 #endif
     }
 
-
     public void BtnRestart()
     {
         SceneManager.LoadScene(gameData.sceneGame);
     }
     public void BtnSpawnEnemies()
     {
-       LevelMan.SpawnEnemies();
+       levelManager.DebugSpawnEnemies();
     }
     public void BtnBackToMain()
     {

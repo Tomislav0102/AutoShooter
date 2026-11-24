@@ -1,19 +1,26 @@
-using System;
 using System.Collections;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Random = UnityEngine.Random;
+using UnityEngine.Serialization;
 
 public class LevelManager : MonoBehaviour
 {
-    [BoxGroup("Enemy spawns")]
-    public Transform spawnArea;
-    [BoxGroup("Enemy spawns")]
-    [SerializeField] int numOfEnemies;
-    [BoxGroup("Enemy spawns")]
-    [SerializeField] Brain[] enemyPrefabs;
-    
+    public int myLevel;
+    enum WaveSequenceMode
+    {
+        Timed, //next wave spawns after fixed time
+        WaveAfterWave //next wave spawns after previous is killed
+    }
+    WaveSequenceMode _waveSequence;
+    [SerializeField] float waveDuration;
+    int _counterWave;
+    [SerializeField] EnemyGroup[] allGroups;
+    public EnemyGroup testGroup;
+    //[SerializeField] MyDuo<Brain, float> pairs; //don't delete because of odin setup (range display in Values)
+    public Transform spawnArea, parEnemies;
+    [BoxGroup, SerializeField] Transform pointPlayerSpawn, pointPlayerStartMoveTo, pointPlayerExit;
+    [BoxGroup, SerializeField] GameObject navObstacleEnter, navObstacleExit;
     public bool InsideLevel(Vector3 myPos)
     {
         if (myPos.y < 0.2f)  return false;
@@ -25,51 +32,150 @@ public class LevelManager : MonoBehaviour
         return true;
     }
 
-
-    void Awake()
-    {
-        Ga.me.LevelMan = this;
-    }
-
+    [Title("debug")] 
+    public bool useSpawner;
+    
     void Start()
     {
+        Ga.me.levelManager = this;
+        if (useSpawner) Ga.OnLevelPhase?.Invoke(Level.Phase.Started);
+        else Ga.OnLevelPhase?.Invoke(Level.Phase.Run);
         SceneManager.SetActiveScene(gameObject.scene);
-        // if (enemyPrefabs == null || enemyPrefabs.Length == 0) return;
-        //
-        // numOfEnemies = PlayerPrefs.GetInt(Ga.me.gameData.prefsTestEnemyCount);
-        // SpawnEnemies();
     }
 
+
+    void Update()
+    {
+        if (!useSpawner) return;
+        switch (Ga.me.levelPhase)
+        {
+            case Level.Phase.Started:
+                if (Mathf.Approximately(Ga.me.team.playersBrain.agent.remainingDistance, 0f)) Ga.OnLevelPhase?.Invoke(Level.Phase.Run);
+                break;
+            case Level.Phase.Run:
+                break;
+            case Level.Phase.Outro:
+                if (Mathf.Approximately(Ga.me.team.playersBrain.agent.remainingDistance, 0f)) Ga.OnLevelPhase?.Invoke(Level.Phase.Finished);
+                break;
+            case Level.Phase.Finished:
+                break;
+        }
+    }
+
+    #region EVENTS
+    
+    void OnEnable()
+    {
+        Ga.OnBrainAddRemove += CallEvOnBrainAddRemove;
+        Ga.OnLevelPhase += CallEv_OnLevelPhase;
+    }
+
+    void OnDisable()
+    {
+        Ga.OnBrainAddRemove -= CallEvOnBrainAddRemove;
+        Ga.OnLevelPhase -= CallEv_OnLevelPhase;
+    }
+
+    void CallEvOnBrainAddRemove(Brain brain, GenChange change)
+    {
+        if (!useSpawner) return;
+        switch (change)
+        {
+            case GenChange.Remove:
+                StartCoroutine(delay());
+
+                IEnumerator delay()
+                {
+                    yield return null;
+                    if (parEnemies.childCount == 0) Spawn(); //all enemies are killed and new wave can commence  
+                }
+                break;
+        }
+    }
+
+    void CallEv_OnLevelPhase(Level.Phase phase)
+    {
+        if (!useSpawner) return;
+        switch (phase)
+        {
+            case Level.Phase.Started:
+                navObstacleEnter.SetActive(false);
+                navObstacleExit.SetActive(true);
+                Ga.me.team.playersBrain.myTransform.position = pointPlayerSpawn.position;
+                Ga.me.team.playersBrain.agent.destination = pointPlayerStartMoveTo.position;
+                break;
+            
+            case Level.Phase.Run:
+                navObstacleEnter.SetActive(true);
+                _waveSequence = waveDuration == 0f ? WaveSequenceMode.WaveAfterWave : WaveSequenceMode.Timed;
+                switch (_waveSequence)
+                {
+                    case WaveSequenceMode.Timed:
+                        break;
+                    case WaveSequenceMode.WaveAfterWave:
+                        Spawn();
+                        break;
+                }
+                break;
+            
+            case Level.Phase.Outro:
+                navObstacleExit.SetActive(false);
+                Ga.me.team.playersBrain.agent.destination = pointPlayerExit.position;
+                break;
+            case Level.Phase.Finished:
+                break;
+        }
+    }
+    #endregion
 
     [Button]
-    public void SpawnEnemies()
+    public void DebugSpawnEnemies()
     {
-        StartCoroutine(SpawnDelay());
+        StartCoroutine(SpawnCoroutine(testGroup));
     }
 
-    IEnumerator SpawnDelay()
+    void Spawn()
     {
-        for (int i = 0; i < numOfEnemies; i++)
+        if (_counterWave >= allGroups.Length)
         {
-            spawnSingleEnemy();
-            yield return new WaitForFixedUpdate();
+            //all enemy groups have spawned, this should be end of level
+            Ga.OnLevelPhase?.Invoke(Level.Phase.Outro);
+            return;
         }
-        
-        void spawnSingleEnemy()
+        StartCoroutine(SpawnCoroutine(allGroups[_counterWave]));
+        _counterWave++;
+    }
+    
+    IEnumerator SpawnCoroutine(EnemyGroup enGroup)
+    {
+        int num = Random.Range(enGroup.numOfEnemiesRange.x, enGroup.numOfEnemiesRange.y);
+        for (int i = 0; i < num; i++)
         {
-            bool canSpawn = false;
-            Vector3 spawnPoint = Vector3.zero;
-            while (!canSpawn)
+            Instantiate(enGroup.brainsRandom[Random.Range(0, enGroup.brainsRandom.Length)], Utils.GetRandomPosition(spawnArea), Quaternion.identity, parEnemies);
+            yield return null;
+        }
+        for (int i = 0; i < enGroup.brainsGuaranteed.Length(); i++)
+        {
+            for (int j = 0; j < enGroup.brainsGuaranteed.GetValue(i); j++)
             {
-                spawnPoint = Utils.GetRandomPosition(spawnArea);
-                Collider[] colliders = Physics.OverlapSphere(spawnPoint, 1f, Utils.MyLayer(Ga.me.gameData.layActors));
-                canSpawn = colliders.Length == 0;
+                Instantiate(enGroup.brainsGuaranteed.GetKey(i), Utils.GetRandomPosition(spawnArea), Quaternion.identity, parEnemies);
+                yield return null;
             }
-            
-            Instantiate(enemyPrefabs[Random.Range(0, enemyPrefabs.Length)], spawnPoint, Quaternion.identity);
         }
     }
 
-
+    [System.Serializable]
+    public struct EnemyGroup
+    {
+        [Title("Random")]
+        public Brain[] brainsRandom;
+        public Vector2Int numOfEnemiesRange;
+        [Title("Guaranteed")]
+        public MyDuo<Brain, int> brainsGuaranteed;
+    }
 
 }
+// if (enemyPrefabs == null || enemyPrefabs.Length == 0) return;
+//
+// numOfEnemies = PlayerPrefs.GetInt(Ga.me.gameData.prefsTestEnemyCount);
+// SpawnEnemies();

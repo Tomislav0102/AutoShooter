@@ -318,7 +318,7 @@ public class Mage : MonoBehaviour, IIniBrain
                     
                     IEnumerator glacialShieldWait()
                     {
-                        yield return new WaitForSeconds(_skillGlacialShield.valueGeneric);
+                        yield return new WaitForSeconds(_skillGlacialShield.cooldownTime);
                         _canGlacialShield = true;
                         _spellGlacialShield.visual.PlayDefault();
                     }
@@ -565,7 +565,7 @@ public class Mage : MonoBehaviour, IIniBrain
             case SkillId.Armageddon:
                 SpellMain armageddon = SpellMain.Sp(Br.skills.myUltimate.spell, Br);
                 armageddon.transporter.target = Br.myTransform;
-                armageddon.lifeTime = Br.skills.myUltimate.valueGenericArray[0];
+                armageddon.lifeTime = Br.skills.myUltimate.valueGeneric;
                 BuffStats[] spellBuffs = Br.skills.myUltimate.passData.stats;
                 for (int i = 0; i < spellBuffs.Length; i++)
                 {
@@ -590,7 +590,7 @@ public class Mage : MonoBehaviour, IIniBrain
             case SkillId.Blizzard:
                 SpellMain blizzard = SpellMain.Sp(Br.skills.myUltimate.spell, Br);
                 blizzard.transporter.target = Br.myTransform;
-                blizzard.lifeTime = Br.skills.myUltimate.valueGenericArray[0];
+                blizzard.lifeTime = Br.skills.myUltimate.valueGeneric;
                 BuffStats[] spellBuffsBlizzard = Br.skills.myUltimate.passData.stats;
                 for (int i = 0; i < spellBuffsBlizzard.Length; i++)
                 {

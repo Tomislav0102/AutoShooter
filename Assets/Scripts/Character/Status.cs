@@ -159,7 +159,7 @@ public class Status : MonoBehaviour, IIniBrain
     void LateUpdate()
     {
         if (_buffTimers.Length() == 0) return;
-       _status.position = Ga.me.camRig.cam.WorldToScreenPoint(Br.myTransform.position);
+        _status.position = Br.uiControl.projectedPos;
     }
     
     public void StatusInjectData(GenChange change, BuffEffects buffEffect)

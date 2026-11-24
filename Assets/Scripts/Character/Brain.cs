@@ -1,10 +1,8 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Sirenix.OdinInspector;
 using UnityEngine.AI;
 using UnityEngine.Serialization;
-using Random = UnityEngine.Random;
 
 public class Brain : MonoBehaviour
 {
@@ -18,7 +16,7 @@ public class Brain : MonoBehaviour
     Trap _trap;
     [Title("Body")]
     public GenOrder skin;
-    [SerializeField] GameObject characterGo, healthGo, locoGo, combatGo;
+    [SerializeField] GameObject characterGo, healthGo, locoGo, combatGo, uiGo;
     [HideInInspector] public Character character;
     [HideInInspector] public Skills skills;
     [HideInInspector] public SharedSkills sharedSkills;
@@ -26,6 +24,7 @@ public class Brain : MonoBehaviour
     [HideInInspector] public Status status;
     [HideInInspector] public Loco loco;
     [HideInInspector] public Combat combat;
+    [HideInInspector] public UiControl uiControl;
     
     void Awake()
     {
@@ -65,6 +64,11 @@ public class Brain : MonoBehaviour
             sharedSkills = sharedSk;
             sharedSkills.Br = this;
         }
+        if (uiGo.TryGetComponent(out UiControl uic))
+        {
+            uiControl = uic;
+            uiControl.Br = this;
+        }
         if (healthGo.TryGetComponent(out Health h))
         {
             health = h;
@@ -81,9 +85,12 @@ public class Brain : MonoBehaviour
             combat.Br = this;
         }
         Ga.me.team.JoinTeam(Faction, this);
-        ParticleSystem ps = Instantiate(Ga.me.psSpawn, myTransform.position, Quaternion.Euler(new Vector3(-90f, 0f, 0f)), Ga.me.transform);
-        ps.transform.localScale = 0.01f * character.GetStat(Stats.BodySize) * Vector3.one;
-        ps.Play();
+        if (Ga.me.team.playersBrain != this) //no spawn ps for player (player is teleported at start, so it looks bad)
+        {
+            ParticleSystem ps = Instantiate(Ga.me.psSpawn, myTransform.position, Quaternion.Euler(new Vector3(-90f, 0f, 0f)), Ga.me.transform);
+            ps.transform.localScale = 0.01f * character.GetStat(Stats.BodySize) * Vector3.one;
+            ps.Play();
+        }
         onAllChildrenInitialized?.Invoke();
     }
 

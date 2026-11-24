@@ -19,7 +19,7 @@ public class SharedSkills : MonoBehaviour, IIniBrain
     SoSkill _skillRiposte;
     SoSkill _skillLastStand;
     bool _lastStandCooldownTimerDone = true;
-    bool _lastStandHealthAboveTreshold = true;
+    bool _lastStandHealthAboveThreshold = true;
 
 
     void OnDisable()
@@ -202,16 +202,16 @@ public class SharedSkills : MonoBehaviour, IIniBrain
         {
             if (currentHealthPercentage > 0.25f)
             {
-                _lastStandHealthAboveTreshold = true;
+                _lastStandHealthAboveThreshold = true;
                 return;
             }
             if (_skillLastStand is null) return;
             if (!_lastStandCooldownTimerDone) return;
-            if (!_lastStandHealthAboveTreshold) return;
+            if (!_lastStandHealthAboveThreshold) return;
             _lastStandCooldownTimerDone = false;
-            _lastStandHealthAboveTreshold = false;
+            _lastStandHealthAboveThreshold = false;
             Br.status.StatusInjectData(GenChange.Add, _skillLastStand.passData.effects[0]);
-            StartCoroutine(cooldownTime(_skillLastStand.valueGeneric));
+            StartCoroutine(cooldownTime(_skillLastStand.cooldownTime));
             return;
 
             IEnumerator cooldownTime(float time)
