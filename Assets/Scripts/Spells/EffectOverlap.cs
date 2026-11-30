@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,9 +22,9 @@ public class EffectOverlap : MonoBehaviour, IIniSpell
     public void Hit()
     {
         Collider[] colliders = System.Array.Empty<Collider>();
-        bool eventCall = true;
+        bool hitBrain = false;
         int layerMask = Utils.MyLayer(Spell.isInterrupt ? Ga.me.gameData.laySpell : Ga.me.gameData.layActors);
-        
+
         switch (Spell.colliderType)
         {
             case ColliderType.Sphere:
@@ -41,8 +40,9 @@ public class EffectOverlap : MonoBehaviour, IIniSpell
                         if (false) print(collsNonAlloc[i].name);
                     }
                 }
+
                 break;
-            
+
             case ColliderType.Capsule:
                 Vector3 startPos = Spell.myTransform.position + 0.5f * Spell.myTransform.forward;
                 Vector3 endPos = startPos + Mathf.Max(0, Spell.areaOfEffect - 1) * Spell.myTransform.forward;
@@ -50,14 +50,18 @@ public class EffectOverlap : MonoBehaviour, IIniSpell
                     0.5f, layerMask);
                 break;
         }
-        
-        
+
         foreach (Collider item in colliders)
         {
-            if (_arcCalculator != null && !_arcCalculator.TargetInsideArc(item.transform.position)) continue;
-            Spell.HitGeneric(item, out _, eventCall);
-            eventCall = false;
+            if (_arcCalculator is not null && !_arcCalculator.TargetInsideArc(item.transform.position)) continue;
+            
+            Spell.HitGeneric(item, out Brain targetBrain);
+            if (targetBrain == null || targetBrain == Spell.OwnersBrain || !Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) continue;
+            
+            Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
+            hitBrain = true;
         }
+        if (!hitBrain && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
     }
 
 }

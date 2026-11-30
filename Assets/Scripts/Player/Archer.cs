@@ -49,6 +49,11 @@ public class Archer : MonoBehaviour
     MyDuo<Charge, SoSkill> _chargePair;
     SoSkill _skillHeadshot;
     SoSkill _skillVanishInSmoke;
+    bool _canVanishInSmoke;
+    SoSkill _skillTempo;
+    BuffStats _buffTempo = new BuffStats(Stats.AttackSpeed, BuffType.Added, 2f);
+    List<BuffStats> _allBuffsTempo = new List<BuffStats>();
+    int _maxTempoStacks;
     #endregion
 
     void OnEnable()
@@ -82,6 +87,11 @@ public class Archer : MonoBehaviour
                 break;
             case SkillId.VanishInSmoke:
                 _skillVanishInSmoke = newSkill;
+                _canVanishInSmoke = true;
+                break;
+            case SkillId.Tempo:
+                _skillTempo = newSkill;
+                _maxTempoStacks = (int)(_skillTempo.valueGeneric * 0.5f);
                 break;
             case SkillId.EvasiveRoll: //ultimate 1
                 Br.skills.myUltimate = newSkill;
@@ -92,10 +102,69 @@ public class Archer : MonoBehaviour
     }
     public void CombatEventCallback(CombatEvent combatEvent, Brain otherBrain = null, SpellMain.Specialty specialty = SpellMain.Specialty.General)
     {
-        
+        switch (combatEvent)
+        {
+            case CombatEvent.Strike:
+                break;
+            case CombatEvent.Hit:
+                tempoHit();
+                void tempoHit()
+                {
+                    if (_skillTempo is null) return;  
+                    if (_allBuffsTempo.Count >= _maxTempoStacks) return;
+                    Br.character.CharacterInjectData(GenChange.Add, _buffTempo);
+                    _allBuffsTempo.Add(_buffTempo);
+                }
+                break;
+            case CombatEvent.Miss:
+                tempoMiss();
+                void tempoMiss()
+                {
+                    if (_skillTempo is null) return;
+                    for (int i = 0; i < _allBuffsTempo.Count; i++)
+                    {
+                        Br.character.CharacterInjectData(GenChange.Remove, _allBuffsTempo[i]);
+                    }
+                    _allBuffsTempo.Clear();
+                }
+                break;
+            case CombatEvent.BeginGetHit:
+                break;
+            case CombatEvent.GetHit:
+                break;
+            case CombatEvent.EndGetHit:
+                vanishInSmoke();
+                void vanishInSmoke()
+                {
+                    if (_skillVanishInSmoke is null) return;
+                    if (!_canVanishInSmoke) return;
+                    float duration = 3f + (Br.character.GetStat(Stats.Duration) * 0.01f);
+                    BuffEffects buff = new BuffEffects(Status.Effect.Invisible, 0, duration);
+                    Br.status.StatusInjectData(GenChange.Add, buff);
+                    SpellMain spell = SpellMain.Sp(_skillVanishInSmoke.spell, Br);
+                    spell.InitializeMe(Br);
+                    Br.myTransform.position = Utils.GetRandomPosition(Ga.me.levelManager.spawnArea);
+                    Combat.OnForceTargetSearch?.Invoke();
+                    StartCoroutine(cooldown());
+                    return;
+                    IEnumerator cooldown()
+                    {
+                        _canVanishInSmoke = false;
+                        yield return Utils.GetWait(_skillVanishInSmoke.cooldownTime);
+                        _canVanishInSmoke = true;
+                    }
+                }
+                break;
+            case CombatEvent.Block:
+                break;
+            case CombatEvent.Kill:
+                break;
+            case CombatEvent.Dodge:
+                break;
+        }
     }
     
-    //archers Ultimate is not triggered by animation event
+    //archers Ultimate (Evasion Roll) is not triggered by animation event
     void CallEv_OnUltimateActivated()
     {
         if (_rollCoroutine != null) StopCoroutine(_rollCoroutine);
@@ -166,6 +235,9 @@ public class Archer : MonoBehaviour
         sp.myTransform.position = Utils.LevelV3(spawnPoint.position);
         sp.visual.SetSpawnHeight(spawnPoint.position.y);
         sp.visual.GetComponent<ArcherCharges>().InitializeMe(chargesThisShot);
+        sp.transporter.pierce = Br.character.GetStat(Stats.Piercing);
+        sp.transporter.ricochet = Br.character.GetStat(Stats.Ricochet);
+        sp.transporter.bounce = Br.character.GetStat(Stats.Bounce);
         sp.InitializeMe(Br, pdBase, () =>  onAfterSpell(chargesThisShot));
         return;
 

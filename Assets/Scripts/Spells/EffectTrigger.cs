@@ -31,33 +31,33 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
     public void Hit()
     {
         if (!onFakeStay) return;
-        bool callEvent = true;
+        bool hitBrain = false;
         foreach (Collider item in Spell.collidersDetected)
         {
             if (item == null) continue;
-            Spell.HitGeneric(item, out _, callEvent);
-            callEvent = false;
+            
+            Spell.HitGeneric(item, out Brain targetBrain);
+            if (targetBrain == null || targetBrain == Spell.OwnersBrain) continue;
+            
+            Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
+            hitBrain = true;
         }
+        if (!hitBrain) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
     }
 
 
     public void OnTriggerEnterCallBack(Collider other)
     {
-       // print($"1 {other.gameObject.name}");
         if (_arcCalculator != null && !_arcCalculator.TargetInsideArc(other.transform.position)) return;
-      //  print($"2 {other.gameObject.name}");
         if (other.gameObject.layer == LayerMask.NameToLayer(Ga.me.gameData.laySpellInterrupt)) return;
-     //   print($"3 {other.gameObject.name}");
         if (Spell.collidersDetected.Contains(other)) return;
-    //    print($"4 {other.gameObject.name}");
         Spell.collidersDetected.Add(other);
         if (!onEnter || onFakeStay) return;
-     //  print($"5 {other.gameObject.name}");
 
         if (other.TryGetComponent(out Brain targetBrain))
         {
             Spell.HitGeneric(targetBrain, out _);
-
+            if (Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
             switch (Spell.specialty)
             {
                 case SpellMain.Specialty.Projectile:
@@ -67,12 +67,15 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
                         return;
                     }
                     if (Spell.transporter.CanRicochet(other) || Spell.transporter.CanPierce()) return;
+                    Vector3 normal = Utils.Direction(other.transform.position, Spell.myTransform.position);
+                    if (Spell.transporter.CanBounce(normal)) return;
                     break;
             }
             Spell.MyPhase = SpellMain.Phase.EndStart;
         }
         else if (detectObstacles) 
         {
+            if (Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
             Spell.MyPhase = SpellMain.Phase.EndStart;
         }
        
@@ -81,13 +84,9 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
 
     public void OnTriggerExitCallBack(Collider other)
     {
-       // print(1);
         if (_arcCalculator != null && !_arcCalculator.TargetInsideArc(other.transform.position)) return;
-     //   print(2);
         if (other.gameObject.layer == LayerMask.NameToLayer(Ga.me.gameData.laySpellInterrupt)) return;
-      //  print(3);
         if (!Spell.collidersDetected.Contains(other)) return;
-      // print(4);
         Spell.collidersDetected.Remove(other);
         
         if (!onExit) return;

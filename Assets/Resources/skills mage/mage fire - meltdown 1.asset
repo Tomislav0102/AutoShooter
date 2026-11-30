@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Enemies affected by "Burn" have Vulnerability 25% per skill level
   levelUpEffect: Increases Armor reduction percentage
-  skillName: 73
+  skillId: 73
   icon: {fileID: 0}
   skillType: 1
   level: 1
+  cooldownTime: 0
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}

@@ -20,9 +20,16 @@ public class EffectScreen : MonoBehaviour, IIniSpell
     public void Hit()
     {
         List<Brain> targets = Utils.AllOnScreen(Ga.me.team.ValidTargets(Spell.OwnersBrain.Faction));
+        bool hitBrain = false;
         foreach (Brain item in targets)
         {
-            Spell.HitGeneric<Brain>(item, out _);
+            Spell.HitGeneric<Brain>(item, out Brain targetBrain);
+            if (targetBrain == null || targetBrain == Spell.OwnersBrain || !Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) continue;
+            
+            Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
+            hitBrain = true;
         }
+        if (!hitBrain && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
+
     }
 }

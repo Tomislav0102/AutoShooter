@@ -12,45 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
   m_Name: knight - Grand Crescendo
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
-  infoA: Integers are added, floats are multiplied.
   description: Every strike after first adds 50% base DamPhysical (e.g 1st+0%, 2nd+50%,
     3rd+100%, 4th+150%, ...). After reaching maximum number of strikes it resets.
   levelUpEffect: Increased maximum number of strikes per level of skill.
-  skillName: 30
-  skillNameText: 
-  levelUpText: 
+  skillId: 30
+  icon: {fileID: 0}
   skillType: 0
   level: 0
-  hasStat: 0
-  stats:
-  - change: 0
-    buffType: 0
-    buff:
-      stat: 0
-      value: 0
-      permanent: 0
-      duration: 0
-  - change: 0
-    buffType: 0
-    buff:
-      stat: 0
-      value: 0
-      permanent: 0
-      duration: 0
-  hasExtraDamage: 0
-  extraDamage:
-    <Key>k__BackingField: 
-    <Value>k__BackingField: []
-  hasEffect: 0
-  effects: []
+  cooldownTime: 0
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}
-  hasExtra: 0
+  hasPassData: 0
   passData:
     myBrain: {fileID: 0}
-    canBeBlocked: 0
-    canBeDodged: 0
     hasDamage: 0
     damagePair:
       <Key>k__BackingField: 
@@ -64,15 +39,12 @@ MonoBehaviour:
     dashDirection: {x: 0, y: 0}
     hasManaShield: 0
     manaShieldPoints: 0
-    hasSpell: 0
-    spellPair:
-      <Key>k__BackingField: 
-      <Value>k__BackingField: []
     hasStats: 0
     stats: []
     hasEffect: 0
     effects: []
+  hasAfterSpells: 0
+  afterSpells: []
   hasGeneric: 0
-  numGeneric: 0
-  floatGeneric: 0
-  stringGeneric: 
+  valueGeneric: 0
+  valueGenericArray: []

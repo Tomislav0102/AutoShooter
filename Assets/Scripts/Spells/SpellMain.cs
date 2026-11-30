@@ -43,10 +43,10 @@ public class SpellMain : MonoBehaviour
     public bool isInterrupt;
     [SerializeField] bool canBeBlocked;
     [SerializeField] bool canBeDodged;
-    [SerializeField] bool triggersOnHitEvent;
     [SerializeField] bool ignoreCollisionsWithOwner = true;
     [SerializeField] bool removeBuffsAfterEnd;
     [SerializeField] bool extraLifeTimeForParticles = true;
+    public MyDuo<CombatEvent, bool> combatEventsToRegister;
     HashSet<Brain> _targetsBuff = new HashSet<Brain>();
     [ReadOnly] public bool spellActive;
     [ReadOnly] public string idSpell;
@@ -140,14 +140,17 @@ public class SpellMain : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-      //  if (guid.Equals(System.Guid.Empty)) print($"{gameObject.name} ID is 0, need to assign ID in inspector!");
+        if (!HasId()) print($"{gameObject.name} ID is 0, need to assign ID in inspector!");
         OwnersBrain = brain;
         onEnd += CallEv_OnEnd;
-        if (triggersOnHitEvent) onHitTarget += (Brain brainTargeted) =>
-        {
-            if (brainTargeted == null) OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss);
-            else OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, brainTargeted);
-        };
+        // if (triggersOnHitEvent)
+        // {
+        //     onHitTarget += (Brain brainTargeted) =>
+        //     {
+        //         if (brainTargeted == null) OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss);
+        //         else OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, brainTargeted);
+        //     };
+        // }
         myRigid.isKinematic = true;
         if (isInterrupt) gameObject.layer = LayerMask.NameToLayer(Ga.me.gameData.laySpellInterrupt);
         
@@ -206,7 +209,6 @@ public class SpellMain : MonoBehaviour
 
     #region EVENTS, CALLBACKS
     public System.Action onEnd;
-    public System.Action<Brain> onHitTarget;
     System.Action _onAfterSpell;
     void CallEv_OnEnd()
     {
@@ -265,11 +267,10 @@ public class SpellMain : MonoBehaviour
     }
 
     
-    public void HitGeneric<T>(T targetGeneric, out Brain targetsBrain, bool callOnHitEvent = true) where T : Component
+    public void HitGeneric<T>(T targetGeneric, out Brain targetsBrain) where T : Component
     {
         if (!(targetGeneric.TryGetComponent(out targetsBrain) &&
               Utils.CanTargetFaction(OwnersBrain.Faction, targetsBrain.Faction, myFactionTarget))) return;
-        if (callOnHitEvent) onHitTarget?.Invoke(targetsBrain);
         if (hasReflected(targetsBrain)) return;
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
@@ -318,7 +319,8 @@ public class SpellMain : MonoBehaviour
             switch (specialty)
             {
                 case Specialty.General:
-                    if (Random.value < brain.character.GetStat(Stats.ReflexSpells) * 0.01f)
+                    reflexStat = brain.character.GetStat(Stats.ReflexSpells);
+                    if (Random.value < reflexStat * 0.01f)
                     {
                         reflexCount--;
                         //need logic for this behaviour. Probably new spell instantiated (copy of reflected one) 
@@ -349,7 +351,6 @@ public class SpellMain : MonoBehaviour
             }
             return false;
         }
-
     }
 
     //used by Auras, Zones etc...

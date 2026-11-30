@@ -315,7 +315,7 @@ public class Mage : MonoBehaviour, IIniBrain
                     otherBrain.status.StatusInjectData(GenChange.Add, _skillGlacialShield.passData.effects[0]);
                     _spellGlacialShield.visual.StopDefault();
                     StartCoroutine(glacialShieldWait());
-                    
+                    return;
                     IEnumerator glacialShieldWait()
                     {
                         yield return new WaitForSeconds(_skillGlacialShield.cooldownTime);
@@ -341,7 +341,8 @@ public class Mage : MonoBehaviour, IIniBrain
         }
         psCast.Play();
         StartCoroutine(castSequence());
-
+        return;
+        
         IEnumerator castSequence()
         {
             _isCasting = true;
@@ -379,8 +380,9 @@ public class Mage : MonoBehaviour, IIniBrain
                         if (middleTarget is not null)
                         {
                             Vector3 targetPosition = middleTarget.myTransform.position;
-                            Vector3 direction = Utils.Direction(Br.myTransform.position, targetPosition);
-                            SpellMain carryFireball = SpellMain.Sp(skill.spell, Br.myTransform.position, Quaternion.LookRotation(direction));
+                            Vector3 direction = Utils.Direction(spawnPoint.position, targetPosition);
+                            SpellMain carryFireball = SpellMain.Sp(skill.spell, Utils.LevelV3(spawnPoint.position), Quaternion.LookRotation(direction));
+                            carryFireball.visual.SetSpawnHeight(spawnPoint.position.y, 1f);
                             carryFireball.InitializeMe(Br, () => explosion(targetPosition));
                         }
 

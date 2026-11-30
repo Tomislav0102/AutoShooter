@@ -92,6 +92,7 @@ public class ProjectileTransporter : SpellTransporter
         if (bounce <= 0) return false;
         bounce--;
         Vector3 dir = Vector3.Reflect(Spell.myTransform.forward, normal);
+        dir.y = 0f;
         Spell.myTransform.forward = dir.normalized;
         SetSpeed();
 

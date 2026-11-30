@@ -333,8 +333,6 @@ public class Knight : MonoBehaviour, IIniBrain
 
     public void CombatEventCallback(CombatEvent combatEvent, Brain otherBrain = null, SpellMain.Specialty specialty = SpellMain.Specialty.General)
     {
-        string st = otherBrain == null ? "" : $", target is {otherBrain.name}.";
-        //  print($"{combatEvent} {st}");
         switch (combatEvent)
         {
             case CombatEvent.Strike:
@@ -405,6 +403,7 @@ public class Knight : MonoBehaviour, IIniBrain
             case CombatEvent.Hit:
                 explosiveHit();
                 concussiveWave();
+
                 void explosiveHit()
                 {
                     if (_skillExplosiveHit is null) return;
@@ -415,7 +414,7 @@ public class Knight : MonoBehaviour, IIniBrain
                         damagePair = Br.character.GetDamage(new Element[2] { Element.Physical, Element.Fire }, 1f, _skillExplosiveHit.passData.damagePair)
                     };
                     SpellMain ex = SpellMain.Sp(_skillExplosiveHit.spell, Br.combat.MyTarget);
-                     ex.areaOfEffect += _skillExplosiveHit.level + 1;
+                    ex.areaOfEffect += _skillExplosiveHit.level + 1;
                     ex.InitializeMe(Br, container);
                 }
                 void concussiveWave()
@@ -436,7 +435,7 @@ public class Knight : MonoBehaviour, IIniBrain
                 spectralRicochet();
                 void spectralRicochet()
                 {
-                    if (_skillSpectralRicochet) return;
+                    if (_skillSpectralRicochet is null) return;
                     if (Random.value > _skillSpectralRicochet.valueGeneric) return;
                     Vector3 dir = Utils.Direction(myShield.position, Br.combat.MyTarget == null ? myShield.position + Br.myTransform.forward : Br.combat.MyTarget.myTransform.position);
                     int ricochet = Br.character.GetStat(Stats.Ricochet);
@@ -588,9 +587,7 @@ public class Knight : MonoBehaviour, IIniBrain
                 }
 
         }
-
     }
-    
 
 }
 

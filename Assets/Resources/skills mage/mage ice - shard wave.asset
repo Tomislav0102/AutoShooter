@@ -15,10 +15,11 @@ MonoBehaviour:
   description: Freezing wave that damages (Phys + Ice Dam) and Freezes enemies for
     2s
   levelUpEffect: Increase damage
-  skillName: 76
+  skillId: 76
   icon: {fileID: 0}
   skillType: 0
   level: 0
+  cooldownTime: 0
   hasSpell: 1
   spell: {fileID: 8031170360114623485, guid: e9c65acaea2b8354a8af3cd7bfd9c352, type: 3}
   spellGroup: {fileID: 0}
@@ -45,11 +46,10 @@ MonoBehaviour:
     hasEffect: 1
     effects:
     - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
       effect: 4
-      data:
-        value: 0
-        permanent: 0
-        <Duration>k__BackingField: 1
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 0

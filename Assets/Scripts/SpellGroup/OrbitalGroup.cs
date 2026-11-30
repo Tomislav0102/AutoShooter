@@ -26,13 +26,14 @@ public class OrbitalGroup : SpellGroup
             spell.myTransform.localRotation = Quaternion.AngleAxis(angles[i], Vector3.up);
             spell.myTransform.position += distanceFromAnchor * spell.myTransform.forward;
             spell.InitializeMe(ownersBrain, mainPrefabPair.GetValue(i));
-            spell.onHitTarget += (Brain br) =>
-            {
-                StartCoroutine(delay(spell));
-            };
+            // spell.onHitTarget += (Brain br) =>
+            // {
+            //     StartCoroutine(delay(spell));
+            // };
             spellsRunning[i] = spell;
         }
-
+        return;
+        
         IEnumerator delay(SpellMain spell)
         {
             spell.spellActive = false;

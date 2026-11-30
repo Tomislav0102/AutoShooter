@@ -14,25 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Launches a slow fireball at the enemy in the middle
   levelUpEffect: Increases explosion and area fire radius
-  skillName: 68
+  skillId: 68
   icon: {fileID: 0}
   skillType: 0
   level: 0
-  hasStatx: 1
-  stats:
-  - stat: 18
-    buffType: 0
-    data:
-      value: 3
-      permanent: 1
-      <Duration>k__BackingField: 0
-  hasDamagex: 0
-  damageType: 0
-  damagePair:
-    <Key>k__BackingField: 
-    <Value>k__BackingField: []
-  hasEffectx: 0
-  effects: []
+  cooldownTime: 0
   hasSpell: 1
   spell: {fileID: 458334001699311138, guid: 98f26034fcec66f4dada429998e86f87, type: 3}
   spellGroup: {fileID: 0}
@@ -54,12 +40,12 @@ MonoBehaviour:
     manaShieldPoints: 0
     hasStats: 1
     stats:
-    - stat: 18
+    - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
+      stat: 18
       buffType: 0
-      data:
-        value: 3
-        permanent: 1
-        <Duration>k__BackingField: 0
     hasEffect: 0
     effects: []
   hasAfterSpells: 1

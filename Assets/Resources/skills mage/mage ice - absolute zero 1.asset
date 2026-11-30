@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Moving slows down enemies behind you by 20% in a frost trail
   levelUpEffect: Increases slow percentage and trail width
-  skillName: 81
+  skillId: 81
   icon: {fileID: 0}
   skillType: 1
   level: 1
+  cooldownTime: 0
   hasSpell: 2
   spell: {fileID: 0}
   spellGroup: {fileID: 4097750650632919805, guid: 8b967ff85ff5eb842ad2cf2cf59c388c, type: 3}
@@ -40,18 +41,18 @@ MonoBehaviour:
     manaShieldPoints: 0
     hasStats: 1
     stats:
-    - stat: 6
+    - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
+      stat: 6
       buffType: 1
-      data:
-        value: -30
-        permanent: 0
-        <Duration>k__BackingField: 5
-    - stat: 18
+    - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0
+      stat: 18
       buffType: 0
-      data:
-        value: 0.75
-        permanent: 1
-        <Duration>k__BackingField: 0
     hasEffect: 0
     effects: []
   hasAfterSpells: 0

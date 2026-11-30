@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Leaves a trail of fire on the ground while the player moves
   levelUpEffect: Increases fire duration
-  skillName: 72
+  skillId: 72
   icon: {fileID: 0}
   skillType: 1
   level: 1
+  cooldownTime: 0
   hasSpell: 2
   spell: {fileID: 0}
   spellGroup: {fileID: 4097750650632919805, guid: 8ff03a2ecf095c243921ab413535e7d5, type: 3}

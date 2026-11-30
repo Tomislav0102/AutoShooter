@@ -76,7 +76,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
     Brain _br;
     public MyDuo<Stats, float> _statsFinal = new MyDuo<Stats, float>();
     MyDuo<Stats, float> _ovrStatsFinal = new MyDuo<Stats, float>(); //for BuffType.Set
-    MyDuo<BuffStats, float> _buffTimers = new MyDuo<BuffStats, float>();
+    public MyDuo<BuffStats, float> _buffTimers = new MyDuo<BuffStats, float>();
     BuffStats[] _buffStatsBodySizeChange = System.Array.Empty<BuffStats>();
     MyDuo<Stats, float> _dataBodySizeChange = new MyDuo<Stats, float>();
     
@@ -165,7 +165,6 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             case GenChange.Add:
                 if (buffStats.buffType == BuffType.Added && Mathf.Approximately(buffStats.value, 0f))
                 {
-                    if (Br.debug) print("Buff addition is 0, so its ignored");
                     return;
                 }
                 Stats stat = buffStats.stat;
@@ -184,7 +183,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
                 }
                 onStatChange?.Invoke(buffStats.stat, finalValue);
                 _buffTimers.Add(buffStats, buffStats.Duration);
-                if (Br.debug) print($"{stat} changed from {previousValueDebug} to {GetStat(stat)}");
+               // if (Br.debug) print($"{stat} changed from {previousValueDebug} to {GetStat(stat)}");
                 break;
             case GenChange.Remove:
                 RemoveBuff(buffStats);

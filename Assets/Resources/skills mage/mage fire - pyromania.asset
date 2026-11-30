@@ -15,10 +15,11 @@ MonoBehaviour:
   description: Every enemy currently burning on screen increases your all Elemental
     Damage (including Physical Damage) by 10%
   levelUpEffect: Increases damage percentage per burning enemy
-  skillName: 74
+  skillId: 74
   icon: {fileID: 0}
   skillType: 1
   level: 0
+  cooldownTime: 0
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}

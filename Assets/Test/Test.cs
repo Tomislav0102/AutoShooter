@@ -10,19 +10,18 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
-    public Image img;
-    public Transform par;
+    
     [Button]
     void AddS()
     {
-        Instantiate(Ga.me.uiManager.healthBarPrefab, Ga.me.uiManager.barContainer);
     }
 
     [Button]
     void Remove()
     {
-
+        
     }
+
 
 
     public Brain brain;

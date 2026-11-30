@@ -33,12 +33,7 @@ public class SpellVisual : MonoBehaviour, IIniSpell
                 if (_lightHit != null) _lightHit.enabled = false;
             }
             if (myTiledSpriteRenderer != null) myTiledSpriteRenderer.size = new Vector2(myTiledSpriteRenderer.size.x, value.areaOfEffect);
-            value.onHitTarget += (Brain br) =>
-            {
-                if (psHit != null) psHit.Play();
-                if (_lightDefault != null) StartCoroutine(LightDelay(_lightDefault));
-            };
-
+            
             ParticleSystem.ShapeModule shape;
             if (psDefault != null) shape = psDefault.shape;
             switch (sizeModifier)
@@ -103,6 +98,12 @@ public class SpellVisual : MonoBehaviour, IIniSpell
         if (!Ga.me.gameData.showParticles) return;
         if (psDefault != null) psDefault.Stop();
         if (myMesh != null) myMesh.gameObject.SetActive(false);
+    }
+
+    public void PlayHit()
+    {
+        if (psHit != null) psHit.Play();
+        if (_lightDefault != null) StartCoroutine(LightDelay(_lightDefault));
     }
 
     public void SetSpawnHeight(float height, float targetHeight = -1)

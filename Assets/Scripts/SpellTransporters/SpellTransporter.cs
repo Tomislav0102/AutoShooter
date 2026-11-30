@@ -19,6 +19,11 @@ public class SpellTransporter : MonoBehaviour, IIniSpell
     [BoxGroup, ReadOnly] public int bounce;
     [BoxGroup, ReadOnly] public int pierce;
 
+    public virtual void ReflectProjectile(Brain newBrain)
+    {
+        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Reflected!", Color.dimGray, 3f);
+    }
+
     public virtual bool CanRicochet(Collider other)
     {
         Ga.me.uiManager.FloatText(Spell.myTransform.position, "Ricochet!", Color.cornflowerBlue, 3f);
@@ -33,14 +38,6 @@ public class SpellTransporter : MonoBehaviour, IIniSpell
     {
         Ga.me.uiManager.FloatText(Spell.myTransform.position, "Pierce!", Color.coral, 3f);
         return true;
-    }
-    public virtual void ReflectProjectile(Brain newBrain)
-    {
-        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Reflected!", Color.dimGray, 3f);
-    }
-    public virtual void SplitProjectile(Brain newBrain)
-    {
-        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Split!", Color.dimGray, 3f);
     }
 
 }

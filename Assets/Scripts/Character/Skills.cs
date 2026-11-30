@@ -48,7 +48,7 @@ public class Skills : MonoBehaviour, IIniBrain
             }
             if (useMage)
             {
-                OvrLevelSpecificSkill(SkillId.ManaShield);
+                OvrLevelSpecificSkill(SkillId.Fireball);
             }
             if (useArcher)
             {
@@ -56,8 +56,8 @@ public class Skills : MonoBehaviour, IIniBrain
               // OvrLevelSpecificSkill(SkillId.ChargeIce); 
               // OvrLevelSpecificSkill(SkillId.ChargeExplode);
             // OvrLevelSpecificSkill(SkillId.Headshot);
-               OvrLevelSpecificSkill(SkillId.EvasiveRoll);
-               OvrLevelSpecificSkill(SkillId.VanishInSmoke);
+               // OvrLevelSpecificSkill(SkillId.EvasiveRoll);
+               // OvrLevelSpecificSkill(SkillId.Tempo);
             }
             return;
 

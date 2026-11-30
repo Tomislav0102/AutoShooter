@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Blunt* - Stunned enemies have 50% Vulnerability per skill level
   levelUpEffect: Increases Vulnerability percentage
-  skillName: 40
+  skillId: 40
   icon: {fileID: 0}
   skillType: 1
   level: 0
+  cooldownTime: 0
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}

@@ -32,7 +32,7 @@ public class EffectInterrupt : MonoBehaviour, IIniSpell
             break;
         }
         if (!spellFound) return;
-        Spell.onHitTarget?.Invoke(targetSpell.OwnersBrain);
+        Spell.visual.PlayHit();
         switch (effect)
         {
             case SpellMain.CounteringSpellEffect.Nullify:

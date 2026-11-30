@@ -99,7 +99,8 @@ public enum Stats
     Loot,
     SightRange, //just camera zoom -> like in 'Into The Necrovale'
     //quaternary
-    ReflexSpells, //all spells except melee and projectiles. If spell can't be reflected that is managed by variable 'reflexCount' in 'SpellMain'
+    ReflexSpells, //all spells except melee and projectiles. If spell can't be reflected that is managed by variable '
+                  //reflexCount' in 'SpellMain'
     ReflectMelee, //melee weapons
     ReflectProjectiles, //ranged weapons (not spells), like bows, crossbows, etc...
     ExtraSkillChoice, //default is 3, this number adds to it 
@@ -231,7 +232,7 @@ public enum SkillId
     ChargeSplit,
     ChargeHail,
     PiercingArrow,
-    SideArrow,
+    Tempo,
     VanishInSmoke,
     NA0,
     NA1,

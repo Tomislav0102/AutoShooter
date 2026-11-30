@@ -12,32 +12,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
   m_Name: shared - SlowProjectiles
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
-  infoA: Level of skill starts at 0 (in-game its level1).
   description: 
   levelUpEffect: 
-  skillName: 13
-  skillNameText: 
-  levelUpText: 
+  skillId: 13
+  icon: {fileID: 0}
   skillType: 1
-  animAttackType: 0
   level: 0
-  hasStat: 0
-  stats: []
-  hasExtraDamage: 0
-  extraDamage:
-    <Key>k__BackingField: 
-    <Value>k__BackingField: 
-  hasAttackEffect: 0
-  effect:
-    group: []
+  cooldownTime: 0
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}
-  hasExtra: 0
-  extraStats:
-    <Key>k__BackingField: 
-    <Value>k__BackingField: 
+  hasPassData: 0
+  passData:
+    myBrain: {fileID: 0}
+    hasDamage: 0
+    damagePair:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
+    spellsVelocity: {x: 0, y: 0}
+    hasKnockback: 0
+    knockbackPower: 0
+    knockbackDirection: {x: 0, y: 0}
+    hasDash: 0
+    dashPower: 0
+    dashDirection: {x: 0, y: 0}
+    hasManaShield: 0
+    manaShieldPoints: 0
+    hasStats: 0
+    stats: []
+    hasEffect: 0
+    effects: []
+  hasAfterSpells: 0
+  afterSpells: []
   hasGeneric: 0
-  numGeneric: 0
-  floatGeneric: 0
-  stringGeneric: 
+  valueGeneric: 0
+  valueGenericArray: []

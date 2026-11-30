@@ -1,14 +1,12 @@
-using System;
-using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
 using System.Collections;
 using System.Collections.Generic;
-using Random = UnityEngine.Random;
 
 public class Combat : MonoBehaviour, IIniBrain, ITargetTracker
 {
+    public static System.Action OnForceTargetSearch; //only for archers skill 'Vanish In Smoke'
     [SerializeField] UnityEvent<Brain> brainEv;
     [SerializeField] UnityEvent<Brain> targetEv;
     [SerializeField] UnityEvent<int> animAttackEv;
@@ -21,6 +19,7 @@ public class Combat : MonoBehaviour, IIniBrain, ITargetTracker
         {
             _br = value;
             brainEv.Invoke(value);
+            OnForceTargetSearch += FindTarget;
             StartCoroutine(searchTargetCoroutine(Random.Range(0.1f, 0.2f)));
             return;
             IEnumerator searchTargetCoroutine(float delay)
@@ -28,8 +27,7 @@ public class Combat : MonoBehaviour, IIniBrain, ITargetTracker
                 yield return new WaitForSeconds(delay);
                 while (true)
                 {
-                    List<Brain> foundTargets = Utils.ChooseGroupTransforms(value.myTransform.position, Ga.me.team.ValidTargets(value.Faction));
-                    MyTarget = foundTargets.Count == 0 ? null : foundTargets[0];
+                    FindTarget();
                     yield return Ga.me.wait02;
                 }
             }
@@ -60,24 +58,39 @@ public class Combat : MonoBehaviour, IIniBrain, ITargetTracker
     const int CONST_BlockTimer = 2;
     [HideInInspector] public int counterHit, counterMiss, counterStrike;
 
+    void FindTarget()
+    {
+        List<Brain> foundTargets = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction));
+        MyTarget = foundTargets.Count == 0 ? null : foundTargets[0];
+    }
     
     public void CombatEventRegistered(CombatEvent combatEvent, Brain otherBrain = null, SpellMain.Specialty specialty = SpellMain.Specialty.General)
     {
+        bool debugRegister = false;
+
         switch (combatEvent)
         {
             case CombatEvent.Hit:
                 CombatEventRegistered(CombatEvent.Strike, otherBrain, specialty);
                 counterHit++;
+                debugRegister = true;
                 break;
             case CombatEvent.Miss:
                 CombatEventRegistered(CombatEvent.Strike, otherBrain, specialty);
                 counterMiss++;
+                debugRegister = true;
                 break;
             case CombatEvent.Strike:
                 counterStrike++;
+                debugRegister = true;
                 break;
         }   
         combatRegisterEv.Invoke(combatEvent, otherBrain, specialty);
+        
+        // if (!debugRegister) return;
+        // string st = otherBrain == null ? "" : $", target is {otherBrain.name}."; 
+        // print($"{combatEvent} {st}");
+
     }
 
     public void CheckBlock(out bool blocked, Brain otherBrain)
@@ -105,7 +118,12 @@ public class Combat : MonoBehaviour, IIniBrain, ITargetTracker
 
     public void CheckDodge(out bool dodged, Brain otherBrain)
     {
-        CombatEventRegistered(CombatEvent.Dodge, otherBrain);
+        if (Random.value < Br.character.GetStat(Stats.Dodge))
+        {
+            CombatEventRegistered(CombatEvent.Dodge, otherBrain);
+            dodged = true;
+            return;
+        }
         dodged = false;
     }
     public void FromAnimEv_Attack(int num = 0)
@@ -128,6 +146,7 @@ public class Combat : MonoBehaviour, IIniBrain, ITargetTracker
 
     void OnDestroy()
     {
+        OnForceTargetSearch -= FindTarget;
         StopAllCoroutines();
     }
 }

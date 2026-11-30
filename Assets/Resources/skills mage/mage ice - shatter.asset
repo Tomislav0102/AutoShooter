@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: '"Frozen" or "Rooted" enemies have X% Vulnerability'
   levelUpEffect: Increases shatter damage multiplier
-  skillName: 80
+  skillId: 80
   icon: {fileID: 0}
   skillType: 1
   level: 0
+  cooldownTime: 0
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}
