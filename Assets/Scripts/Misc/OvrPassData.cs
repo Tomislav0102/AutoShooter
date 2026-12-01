@@ -21,6 +21,7 @@ public class PassData
     [ShowIf(nameof(hasDamage))] public MyDuo<Element, float> damagePair;
     //not working, maybe needs bool hasSpellVelocity
     [HideInInspector] public Vector2 spellsVelocity; //ignored if = Vector2.zero
+    [ReadOnly] public bool isCritical;
     
     public bool hasKnockback;
     [ShowIf(nameof(hasKnockback))] public int knockbackPower;

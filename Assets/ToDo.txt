@@ -6,12 +6,8 @@ Implement stat changes on spells/skills (example at Mage subOnStatChange() metho
 Finish implementing status mechanics
 Gold and Xp mechanics
 Buffs on one hit (e.g. next strike does 100% more damage) - now there are two logics that solve it: normal buff and argument in method "GetDamage(Element el)". 
-Ricochet and Pierce - they only affect spells that have 'EffectProjectile' component. 
-                      Other spells that might need those skills (Overload, ChainLightning...) need some workaround.
-                      Maybe those skills need separate component.
 CombatEvents - finish strike/hit/miss for all spells (needed for 'Challenges' later, e.g. kill 100 enemies, burn 1000 enemies etc.)
 Removing OnHit event from SpellMain, 'OrbitalGroup' is the only one that listens to it, fix needed
-Bounce - is this redundant? adds almost nothing to game (except confusing player with reflect/split) but creates complications
 
 SPELLS
 Fix/finish spell velocity 

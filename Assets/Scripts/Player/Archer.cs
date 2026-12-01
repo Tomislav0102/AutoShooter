@@ -54,6 +54,7 @@ public class Archer : MonoBehaviour
     BuffStats _buffTempo = new BuffStats(Stats.AttackSpeed, BuffType.Added, 2f);
     List<BuffStats> _allBuffsTempo = new List<BuffStats>();
     int _maxTempoStacks;
+    SoSkill _skillBore;
     #endregion
 
     void OnEnable()
@@ -92,6 +93,9 @@ public class Archer : MonoBehaviour
             case SkillId.Tempo:
                 _skillTempo = newSkill;
                 _maxTempoStacks = (int)(_skillTempo.valueGeneric * 0.5f);
+                break;
+            case SkillId.Bore:
+                _skillBore = newSkill;
                 break;
             case SkillId.EvasiveRoll: //ultimate 1
                 Br.skills.myUltimate = newSkill;
@@ -223,11 +227,13 @@ public class Archer : MonoBehaviour
         {
             chargesThisShot.Add(Charge.Hail);
         }
-        
+
+        bool crit = Random.value < Br.character.GetStat(Stats.CritChance) * 0.01f;
         PassData pdBase = new PassData()
         {
             hasDamage = true,
             damagePair = Br.character.GetDamage(Element.Physical, 1f, extraDamage),
+            isCritical = crit,
             hasEffect = _skillHeadshot is not null,
             effects = _skillHeadshot is null ? null : _skillHeadshot.passData.effects
         };
@@ -236,6 +242,7 @@ public class Archer : MonoBehaviour
         sp.visual.SetSpawnHeight(spawnPoint.position.y);
         sp.visual.GetComponent<ArcherCharges>().InitializeMe(chargesThisShot);
         sp.transporter.pierce = Br.character.GetStat(Stats.Piercing);
+        if (crit && _skillBore is not null) sp.transporter.pierce += _skillBore.level + 1;
         sp.transporter.ricochet = Br.character.GetStat(Stats.Ricochet);
         sp.transporter.bounce = Br.character.GetStat(Stats.Bounce);
         sp.InitializeMe(Br, pdBase, () =>  onAfterSpell(chargesThisShot));

@@ -183,7 +183,7 @@ public class Health: MonoBehaviour, IIniBrain
                         return;
                     }
                 }
-                Ga.me.uiManager.FloatText(Br.myTransform.position, damageFinal);
+                Ga.me.uiManager.FloatText(Br.myTransform.position, damageFinal, pd.isCritical);
                 return;
 
                 MyDuo<Element, float> damageModified(MyDuo<Element, float> damageRaw)
@@ -195,6 +195,7 @@ public class Health: MonoBehaviour, IIniBrain
                         int resistance = 100 - Br.character.GetStat(Character.StatByElement(el, false));
                         if (resistance > 100) Ga.me.uiManager.FloatText(Br.myTransform.position, $"Vulnerable to {el}", Color.floralWhite, 2.5f);
                         float val = damageRaw.GetValue(i) * resistance * 0.01f;
+                        if (pd.isCritical) val *= pd.myBrain.character.GetStat(Stats.CritMod) * 0.01f + 2f;
                         if (Mathf.Abs(val) > CONST_MinDamageToRegister) finalPair.Add(el, val);
                         else Ga.me.uiManager.FloatText(Br.myTransform.position, "Damage resisted!", Color.gold, 2.5f);
                     }

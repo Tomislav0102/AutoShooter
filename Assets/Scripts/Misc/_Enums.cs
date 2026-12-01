@@ -231,7 +231,7 @@ public enum SkillId
     ChargeExplode,
     ChargeSplit,
     ChargeHail,
-    PiercingArrow,
+    Bore,
     Tempo,
     VanishInSmoke,
     NA0,

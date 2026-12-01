@@ -44,8 +44,10 @@ public class FloatingText : MonoBehaviour, IPoolObject
     Vector3 _startPosition;
     float _startingOffsetY;
     const int CONST_WidthSingle = 100;
+    const int CONST_FontSize = 35;
+    const int CONST_FontSizeCritical = 60;
     
-    public void StartMe(Vector3 spawnPoint, MyDuo<Element, float> damage, float offsetY = 2f)
+    public void StartMe(Vector3 spawnPoint, MyDuo<Element, float> damage, bool isCritical = false, float offsetY = 2f)
     {
         Shared(spawnPoint, offsetY);
         MyDuo<Element, float> effDamage = new MyDuo<Element, float>();
@@ -58,17 +60,18 @@ public class FloatingText : MonoBehaviour, IPoolObject
             Element k = effDamage.GetKey(i);
             float v = effDamage.GetValue(i);
             int index = (int)k;
-            if (v > 0)
+            switch (v)
             {
-                myTexts[index].text = $" <sprite index={index}>{v} ";
-                _startColors[index] = Ga.me.gameData.GetElement((Element)index).col;
+                case > 0:
+                    myTexts[index].text = $" <sprite index={index}>{v} ";
+                    _startColors[index] = Ga.me.gameData.GetElement((Element)index).col;
+                    break;
+                case < 0:// healing
+                    myTexts[index].text =(-v).ToString("0");
+                    _startColors[index] = Ga.me.gameData.colHeal;
+                    break;
             }
-            else if (v < 0) // healing
-            {
-                myTexts[index].text =(-v).ToString("0");
-                _startColors[index] = Ga.me.gameData.colHeal;
-            }
-
+            if (isCritical) myTexts[index].fontSize = CONST_FontSizeCritical;
         }
         
         myTransform.sizeDelta = new Vector2(CONST_WidthSingle * effDamage.Length(), 0);
@@ -89,6 +92,11 @@ public class FloatingText : MonoBehaviour, IPoolObject
         _startPosition = myTransform.position = spawnPoint; 
         _startingOffsetY = offsetY;
         PoolPhase = PoolManager.Phase.Running;
+        for (int i = 0; i < myTexts.Length; i++)
+        {
+            myTexts[i].fontSize = CONST_FontSize;
+            myTexts[i].fontStyle = FontStyles.Normal;
+        }
     }
     
     void LateUpdate()

@@ -23,8 +23,7 @@ public class SpellMain : MonoBehaviour
     {
         General,
         Melee,
-        Projectile,
-        NoReflection
+        Projectile
     }
     public enum CounteringSpellEffect { Nullify, Reflect }
 

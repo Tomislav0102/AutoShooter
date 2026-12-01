@@ -74,10 +74,10 @@ public class UiManager : MonoBehaviour
         _pairPanels.GetValueByKey(panel).transform.SetAsLastSibling();
     }
 
-    public void FloatText(Vector3 spawnPoint, MyDuo<Element, float> damage, float offsetY = 2f)
+    public void FloatText(Vector3 spawnPoint, MyDuo<Element, float> damage, bool isCritical = false)
     {
         if (!Ga.me.gameData.showFloatingInfo) return;
-        Ga.me.pool.FloatingText().StartMe(spawnPoint, damage, offsetY);
+        Ga.me.pool.FloatingText().StartMe(spawnPoint, damage, isCritical, 2f);
     }
     public void FloatText(Vector3 spawnPoint, string st, Color col, float offsetY = 2f)
     {

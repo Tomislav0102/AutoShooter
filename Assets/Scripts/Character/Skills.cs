@@ -57,7 +57,7 @@ public class Skills : MonoBehaviour, IIniBrain
               // OvrLevelSpecificSkill(SkillId.ChargeExplode);
             // OvrLevelSpecificSkill(SkillId.Headshot);
                // OvrLevelSpecificSkill(SkillId.EvasiveRoll);
-               // OvrLevelSpecificSkill(SkillId.Tempo);
+                OvrLevelSpecificSkill(SkillId.Tempo);
             }
             return;
 
