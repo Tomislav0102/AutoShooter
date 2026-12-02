@@ -48,8 +48,7 @@ public class Ga : MonoBehaviour
     [Title("Debug")] 
     public bool debug;
    
-    
-    void Awake()
+    void Awake()    
     {
         me = this;
         waypoints = Utils.AllChildren<Transform>(parWaypoints);

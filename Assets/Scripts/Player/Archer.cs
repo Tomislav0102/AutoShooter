@@ -55,6 +55,7 @@ public class Archer : MonoBehaviour
     List<BuffStats> _allBuffsTempo = new List<BuffStats>();
     int _maxTempoStacks;
     SoSkill _skillBore;
+    SoSkill _skillPointBlankShot;
     #endregion
 
     void OnEnable()
@@ -96,6 +97,9 @@ public class Archer : MonoBehaviour
                 break;
             case SkillId.Bore:
                 _skillBore = newSkill;
+                break;
+            case SkillId.PointBlankShot:
+                _skillPointBlankShot = newSkill;
                 break;
             case SkillId.EvasiveRoll: //ultimate 1
                 Br.skills.myUltimate = newSkill;
@@ -234,6 +238,9 @@ public class Archer : MonoBehaviour
             hasDamage = true,
             damagePair = Br.character.GetDamage(Element.Physical, 1f, extraDamage),
             isCritical = crit,
+            hasPointBlank = _skillPointBlankShot is not null,
+            pointBlankModifier = 1.5f,
+            pointBlankRange = _skillPointBlankShot is null ? 0f : _skillPointBlankShot.valueGeneric + Br.character.GetStat(Stats.Size) * 0.01f,
             hasEffect = _skillHeadshot is not null,
             effects = _skillHeadshot is null ? null : _skillHeadshot.passData.effects
         };

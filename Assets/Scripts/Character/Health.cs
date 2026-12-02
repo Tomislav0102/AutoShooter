@@ -107,7 +107,6 @@ public class Health: MonoBehaviour, IIniBrain
         if (!IsAtFullHealth())  HealthCurrent += Br.character.GetStat(Stats.RegenerationRate) * 0.01f;
     }
 
-
     public void HealthInjectDataManaShield(int val)
     {
         shieldMax = val;
@@ -170,7 +169,6 @@ public class Health: MonoBehaviour, IIniBrain
                     }
                     totalDamage += val;
                 }
-                velocityAddition();
 
                 float shield = ShieldCurrent;
                 ShieldCurrent -= totalDamage;
@@ -189,27 +187,34 @@ public class Health: MonoBehaviour, IIniBrain
                 MyDuo<Element, float> damageModified(MyDuo<Element, float> damageRaw)
                 {
                     MyDuo<Element, float> finalPair = new MyDuo<Element, float>();
+                    float crit = criticalMultiplier();
+                    float pointBlank = pointBlankMultiplier();
                     for (int i = 0; i < damageRaw.Length(); i++)
                     {
                         Element el = damageRaw.GetKey(i);
                         int resistance = 100 - Br.character.GetStat(Character.StatByElement(el, false));
                         if (resistance > 100) Ga.me.uiManager.FloatText(Br.myTransform.position, $"Vulnerable to {el}", Color.floralWhite, 2.5f);
-                        float val = damageRaw.GetValue(i) * resistance * 0.01f;
-                        if (pd.isCritical) val *= pd.myBrain.character.GetStat(Stats.CritMod) * 0.01f + 2f;
+                        float val = damageRaw.GetValue(i) * resistance * 0.01f * crit * pointBlank;
                         if (Mathf.Abs(val) > CONST_MinDamageToRegister) finalPair.Add(el, val);
                         else Ga.me.uiManager.FloatText(Br.myTransform.position, "Damage resisted!", Color.gold, 2.5f);
                     }
                     return finalPair; //can be negative, turns to heal
-                }
-                void velocityAddition()
-                {
-                    if (pd.spellsVelocity.Equals(Vector3.zero)) return;
+                    
+                    float criticalMultiplier()
+                    {
+                        if (!pd.isCritical) return 1f;
+                        return pd.myBrain.character.GetStat(Stats.CritMod) * 0.01f + 2f;
+                    }
+                    float pointBlankMultiplier()
+                    {
+                        if (!pd.hasPointBlank || pd.pointBlankModifier < 1f) return 1f; //point blank can only increase damage
+                        float distance = Utils.Distance(pd.myBrain.myTransform.position, Br.myTransform.position);
+                        if (distance > pd.pointBlankRange) return 1f;
+                        return pd.pointBlankModifier;
+                    }
 
-                    Vector2 result = Utils.MakeV2(pd.spellsVelocity) - Utils.MakeV2(Br.agent.velocity);
-                    float totalDamageDebug = totalDamage;
-                    totalDamage *= result.magnitude;
-                    print($"Velocity changed damage from {totalDamageDebug} to {totalDamage}");
                 }
+
             }
         }
 
@@ -227,10 +232,6 @@ public class Health: MonoBehaviour, IIniBrain
             Br.combat.MyTarget = pd.myBrain;
         }
     }
-
-
-
-
 
     public void Death(Brain brainThatKilledMe)
     {

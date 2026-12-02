@@ -234,7 +234,7 @@ public enum SkillId
     Bore,
     Tempo,
     VanishInSmoke,
-    NA0,
+    PointBlankShot,
     NA1,
     NA2,
     Headshot,
