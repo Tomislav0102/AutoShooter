@@ -20,9 +20,6 @@ public class PassData
     public bool hasDamage;
     [ShowIf(nameof(hasDamage))] public MyDuo<Element, float> damagePair;
     [ReadOnly] public bool isCritical;
-    [ReadOnly] public bool hasPointBlank;
-    [ReadOnly] public float pointBlankModifier;
-    [ReadOnly] public float pointBlankRange;
     
     public bool hasKnockback;
     [ShowIf(nameof(hasKnockback))] public int knockbackPower;
@@ -41,6 +38,8 @@ public class PassData
     public bool hasEffect;
     [ShowIf(nameof(hasEffect))] public BuffEffects[] effects;
 
+    [ReadOnly] public MyDuo<Misc, float> pairMisc = new MyDuo<Misc, float>();
+
     public void DamageIncreasedByReflex(int reflexValue)
     {
         if (!(hasDamage && reflexValue > 100)) return;
@@ -49,6 +48,15 @@ public class PassData
             float val = damagePair.GetValue(i) * reflexValue * 0.01f;
             damagePair.SetValue(i, val);
         }
+    }
+
+    public enum Misc
+    {
+        ArcherPointBlank, //defined by 'ProjectileTransporter'. Float functions as a bool (0f->false, 1f->true)
+        ArcherPointBlankModifier, //defined by 'Combat.Archer'
+        ArcherPointBlankRange, //defined by 'Combat.Archer'
+        ArcherBorePierceCount,
+        ArcherOpeningVolley
     }
 }
 

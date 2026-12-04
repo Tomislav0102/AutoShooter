@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
+  m_Name: archer - charge root
+  m_EditorClassIdentifier: Assembly-CSharp::SoSkill
+  description: Roots single enemy for 0.5 seconds
+  levelUpEffect: Increase chance of spawn (valueGeneric)
+  skillId: 118
+  icon: {fileID: 0}
+  skillType: 0
+  level: 0
+  cooldownTime: 0
+  hasSpell: 1
+  spell: {fileID: 6115204320524444729, guid: 7a4d471fb3d4be14e8348f40d9b5b744, type: 3}
+  spellGroup: {fileID: 0}
+  hasPassData: 1
+  passData:
+    myBrain: {fileID: 0}
+    hasDamage: 0
+    damagePair:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
+    isCritical: 0
+    hasKnockback: 0
+    knockbackPower: 0
+    knockbackDirection: {x: 0, y: 0}
+    hasDash: 0
+    dashPower: 0
+    dashDirection: {x: 0, y: 0}
+    hasManaShield: 0
+    manaShieldPoints: 0
+    hasStats: 1
+    stats:
+    - myBrain: {fileID: 0}
+      value: 0
+      permanent: 0
+      <Duration>k__BackingField: 0.5
+      stat: 6
+      buffType: 1
+    hasEffect: 0
+    effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
+  hasAfterSpells: 0
+  afterSpells: []
+  hasGeneric: 1
+  valueGeneric: 1
+  valueGenericArray: []

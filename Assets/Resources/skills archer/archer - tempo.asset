@@ -15,7 +15,7 @@ MonoBehaviour:
   description: Each successful hit increases Attack Speed by 2, stacking up to (valueGeneric).
     Missing an attack resets all stacks.
   levelUpEffect: Increase cap
-  skillId: 119
+  skillId: 120
   icon: {fileID: 0}
   skillType: 1
   level: 0
@@ -30,7 +30,6 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
     isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
@@ -44,6 +43,9 @@ MonoBehaviour:
     stats: []
     hasEffect: 0
     effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 1

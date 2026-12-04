@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Small chance (effect) to kill enemies instantly
   levelUpEffect: Increase chance
-  skillId: 124
+  skillId: 125
   icon: {fileID: 0}
   skillType: 0
   level: 0
+  cooldownTime: 0
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}
@@ -28,7 +29,7 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
+    isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
     knockbackDirection: {x: 0, y: 0}
@@ -46,6 +47,9 @@ MonoBehaviour:
       permanent: 1
       <Duration>k__BackingField: 0
       effect: 15
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 0

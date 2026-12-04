@@ -52,12 +52,17 @@ public class Skills : MonoBehaviour, IIniBrain
             }
             if (useArcher)
             {
-             //  OvrLevelSpecificSkill(SkillId.ChargeFire);
-              // OvrLevelSpecificSkill(SkillId.ChargeIce); 
+               // OvrLevelSpecificSkill(SkillId.ChargeFire);
+               // OvrLevelSpecificSkill(SkillId.ChargeIce); 
               // OvrLevelSpecificSkill(SkillId.ChargeExplode);
+              //   OvrLevelSpecificSkill(SkillId.ChargeRoot);
+                 OvrLevelSpecificSkill(SkillId.ChargeSplit);
             // OvrLevelSpecificSkill(SkillId.Headshot);
                // OvrLevelSpecificSkill(SkillId.EvasiveRoll);
-                OvrLevelSpecificSkill(SkillId.PointBlankShot);
+              //   OvrLevelSpecificSkill(SkillId.Bore);
+                // OvrLevelSpecificSkill(SkillId.PointBlankShot);
+                // OvrLevelSpecificSkill(SkillId.FlashFoot);
+               //  OvrLevelSpecificSkill(SkillId.OpeningVolley);
             }
             return;
 

@@ -60,7 +60,8 @@ public enum CombatEvent
     EndGetHit, //brain, spell
     Block, //brain, spell
     Kill, //brain
-    Dodge //brain, spell
+    Dodge, //brain, spell
+    CriticalHit //brain
 }
 public enum Stats
 {
@@ -231,14 +232,18 @@ public enum SkillId
     ChargeExplode,
     ChargeSplit,
     ChargeHail,
+    ChargeRoot,
     Bore,
     Tempo,
     VanishInSmoke,
     PointBlankShot,
-    NA1,
-    NA2,
+    FlashFoot,
+    OpeningVolley,
     Headshot,
     Clone,
+    DesperateFocus,
+    ThrillOfHunt,
+    FleetFooting,
     EvasiveRoll,
     Ar01,
     Ar02,

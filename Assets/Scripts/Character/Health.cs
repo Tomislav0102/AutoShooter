@@ -203,14 +203,13 @@ public class Health: MonoBehaviour, IIniBrain
                     float criticalMultiplier()
                     {
                         if (!pd.isCritical) return 1f;
+                        pd.myBrain.combat.CombatEventRegistered(CombatEvent.CriticalHit, Br);
                         return pd.myBrain.character.GetStat(Stats.CritMod) * 0.01f + 2f;
                     }
                     float pointBlankMultiplier()
                     {
-                        if (!pd.hasPointBlank || pd.pointBlankModifier < 1f) return 1f; //point blank can only increase damage
-                        float distance = Utils.Distance(pd.myBrain.myTransform.position, Br.myTransform.position);
-                        if (distance > pd.pointBlankRange) return 1f;
-                        return pd.pointBlankModifier;
+                        if (pd.pairMisc.GetValueByKey(PassData.Misc.ArcherPointBlank) == 0f) return 1f; 
+                        return pd.pairMisc.GetValueByKey(PassData.Misc.ArcherPointBlankModifier);
                     }
 
                 }

@@ -21,7 +21,6 @@ public class SpellPeriod : MonoBehaviour, IIniSpell
     float _timerPeriod;
     bool _isRunning;
 
-
     void Update()
     {
         if (!_isRunning) return;

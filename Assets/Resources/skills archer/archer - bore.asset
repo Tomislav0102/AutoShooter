@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Every critical hit gets piercing
   levelUpEffect: Increases pierce count
-  skillId: 118
+  skillId: 119
   icon: {fileID: 0}
   skillType: 1
   level: 0
@@ -29,7 +29,6 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
     isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
@@ -43,6 +42,9 @@ MonoBehaviour:
     stats: []
     hasEffect: 0
     effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 0

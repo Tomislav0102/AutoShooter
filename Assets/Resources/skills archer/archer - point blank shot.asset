@@ -15,7 +15,7 @@ MonoBehaviour:
   description: Enemies that manage to get within (valueGeneric) meters take 50% bonus
     damage from arrows.
   levelUpEffect: Increases range.
-  skillId: 121
+  skillId: 122
   icon: {fileID: 0}
   skillType: 1
   level: 0
@@ -30,11 +30,7 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
     isCritical: 0
-    hasPointBlank: 0
-    pointBlankModifier: 0
-    pointBlankRange: 0
     hasKnockback: 0
     knockbackPower: 0
     knockbackDirection: {x: 0, y: 0}
@@ -47,6 +43,9 @@ MonoBehaviour:
     stats: []
     hasEffect: 0
     effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 1

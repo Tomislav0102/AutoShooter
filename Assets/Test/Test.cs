@@ -10,10 +10,17 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
-    
+    public Rigidbody rigid;
+    public float speed;
+    bool _started;
+    float _timer;
     [Button]
     void AddS()
     {
+        rigid.transform.position = Vector3.zero;
+        rigid.linearVelocity = speed * Vector3.forward;
+        _started = true;
+        _timer = 0f;
     }
 
     [Button]
@@ -22,7 +29,16 @@ public class Test : SerializedMonoBehaviour
         
     }
 
-
+    void FixedUpdate()
+    {
+        if (!_started) return;
+        _timer += Time.fixedDeltaTime;
+        if (_timer >= 1f)
+        {
+            rigid.linearVelocity = Vector3.zero;
+            _started = false;
+        }
+    }
 
     public Brain brain;
     public BuffStats buffStat;

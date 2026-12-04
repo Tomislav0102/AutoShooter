@@ -56,7 +56,6 @@ public class Ga : MonoBehaviour
         runData = new RunData();
         waitEndFrame = new WaitForEndOfFrame();
         wait01 = Utils.GetWait(0.1f);
-        
         wait02 = Utils.GetWait(0.2f);
         wait03 = Utils.GetWait(0.3f);
         wait10 = Utils.GetWait(1f);

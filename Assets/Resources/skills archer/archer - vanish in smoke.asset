@@ -15,7 +15,7 @@ MonoBehaviour:
   description: Upon taking damage, vanish into Invisibility for 3 seconds and teleport
     near distance
   levelUpEffect: Decrease cooldown period
-  skillId: 120
+  skillId: 121
   icon: {fileID: 0}
   skillType: 1
   level: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
+    isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
     knockbackDirection: {x: 0, y: 0}
@@ -43,6 +43,9 @@ MonoBehaviour:
     stats: []
     hasEffect: 0
     effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 0

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Sirenix.OdinInspector;
 using UnityEngine.Serialization;
+using Random = UnityEngine.Random;
 
 public class EffectTrigger : MonoBehaviour, IIniSpell
 {
@@ -56,6 +57,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
 
         if (other.TryGetComponent(out Brain targetBrain))
         {
+            critCalculation();
             Spell.HitGeneric(targetBrain, out _);
             if (Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
             switch (Spell.specialty)
@@ -72,6 +74,17 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
                     break;
             }
             Spell.MyPhase = SpellMain.Phase.EndStart;
+
+            void critCalculation()
+            {
+                bool crit = Random.value < Spell.OwnersBrain.character.GetStat(Stats.CritChance) * 0.01f;
+                if (Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherOpeningVolley) == 1f && targetBrain.health.IsAtFullHealth()) crit = true;
+                if (crit)
+                {
+                    Spell.pd.isCritical = true;
+                    Spell.transporter.pierce += (int)Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherBorePierceCount);
+                }
+            }
         }
         else if (detectObstacles) 
         {

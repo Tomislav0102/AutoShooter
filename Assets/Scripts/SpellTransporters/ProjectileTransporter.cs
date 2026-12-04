@@ -21,13 +21,15 @@ public class ProjectileTransporter : SpellTransporter
             {
                 case ProjType.Bullet:
                     SetSpeed();
+                    value.pd.pairMisc.Add(PassData.Misc.ArcherPointBlank, 1f);
+                    _pointBlankTargetTime = value.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherPointBlankRange) / speed;
                     break;
             }
         }
     }
-    
-
     [SerializeField] float speed;
+    float _pointBlankTimer;
+    float _pointBlankTargetTime;
     
     void Update()
     {
@@ -49,6 +51,14 @@ public class ProjectileTransporter : SpellTransporter
         {
             case ProjType.Homing:
                 SetSpeed();
+                break;
+            case ProjType.Bullet:
+                if (Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherPointBlank) == 0f) return;
+                _pointBlankTimer += Time.fixedDeltaTime;
+                if (_pointBlankTimer >= _pointBlankTargetTime)
+                {
+                    Spell.pd.pairMisc.SetValueByKey(PassData.Misc.ArcherPointBlank, 0f);
+                }
                 break;
         }
     }
