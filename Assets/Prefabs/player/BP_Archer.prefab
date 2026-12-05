@@ -14745,6 +14745,34 @@ PrefabInstance:
       propertyPath: skillsUpdated.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
+    - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 6959694061214563688}
+    - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: HealthMonitor
+      objectReference: {fileID: 0}
+    - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: Archer, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 8722774275812782565, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: onHealthChange.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 6946829470440141043, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}

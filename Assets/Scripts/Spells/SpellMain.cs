@@ -8,9 +8,11 @@ using UnityEngine.Rendering.Universal;
 
 public class SpellMain : MonoBehaviour
 {
+    #region ID
     bool HasId() => !string.IsNullOrEmpty(idSpell);
     [Button] [HideIf(nameof(HasId))] [GUIColor("red")]
     void SetId() => idSpell = System.Guid.NewGuid().ToString();
+    #endregion
     #region ENUMS
     public enum Phase
     {
@@ -28,6 +30,9 @@ public class SpellMain : MonoBehaviour
     public enum CounteringSpellEffect { Nullify, Reflect }
 
     #endregion
+    System.Action _onAfterSpell;
+    public System.Action<Brain> onBrainHit;
+    bool _oneHitBrainHit; //needed for archers charges
     public bool debug;
     [FoldoutGroup("Refs")] public Transform myTransform;
     [FoldoutGroup("Refs")] public Rigidbody myRigid;
@@ -46,7 +51,6 @@ public class SpellMain : MonoBehaviour
     [SerializeField] bool removeBuffsAfterEnd;
     [SerializeField] bool extraLifeTimeForParticles = true;
     public MyDuo<CombatEvent, bool> combatEventsToRegister;
-    HashSet<Brain> _targetsBuff = new HashSet<Brain>();
     [ReadOnly] public bool spellActive;
     [ReadOnly] public string idSpell;
     [ReadOnly] public PassData pd;
@@ -81,6 +85,7 @@ public class SpellMain : MonoBehaviour
         }
     }
     [ReadOnly, ShowInInspector] Brain _ownersBrain;
+    HashSet<Brain> _targetsBuff = new HashSet<Brain>();
     [SerializeField] float warningDelay;
     public Phase MyPhase
     {
@@ -102,7 +107,29 @@ public class SpellMain : MonoBehaviour
                     MyPhase = terminateOnHit ? Phase.EndEnd : Phase.SpellRuns;
                     break;
                 case Phase.EndEnd:
-                    onEnd?.Invoke();
+                    if (!spellActive) return;
+                    _onAfterSpell?.Invoke();
+                    spellActive = false;
+                    foreach (Brain item in _targetsBuff)
+                    {
+                        if (pd.hasStats)
+                        {
+                            for (int i = 0; i < pd.stats.Length; i++)
+                            {
+                                item.character.CharacterInjectData(GenChange.Remove, pd.stats[i]);
+                            }
+                        }
+                        if (pd.hasEffect)
+                        {
+                            for (int i = 0; i < pd.effects.Length; i++)
+                            {
+                                item.status.StatusInjectData(GenChange.Remove, pd.effects[i]);
+                            }
+                    
+                        }
+                    }
+                    visual.StopDefault();
+                    Destroy(gameObject, extraLifeTimeForParticles ? 5f : 0f);
                     break;
             }
         }
@@ -126,7 +153,6 @@ public class SpellMain : MonoBehaviour
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigExit;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collision> onCollEnter;
 
-
     #region INITIALIZATION
     /// <summary>
     /// Damage is from inspector, no after spell
@@ -141,15 +167,6 @@ public class SpellMain : MonoBehaviour
         }
         if (!HasId()) print($"{gameObject.name} ID is 0, need to assign ID in inspector!");
         OwnersBrain = brain;
-        onEnd += CallEv_OnEnd;
-        // if (triggersOnHitEvent)
-        // {
-        //     onHitTarget += (Brain brainTargeted) =>
-        //     {
-        //         if (brainTargeted == null) OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss);
-        //         else OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, brainTargeted);
-        //     };
-        // }
         myRigid.isKinematic = true;
         if (isInterrupt) gameObject.layer = LayerMask.NameToLayer(Ga.me.gameData.laySpellInterrupt);
         
@@ -206,37 +223,6 @@ public class SpellMain : MonoBehaviour
     }
     #endregion
 
-    #region EVENTS, CALLBACKS
-    public System.Action onEnd;
-    System.Action _onAfterSpell;
-    void CallEv_OnEnd()
-    {
-        if (!spellActive) return;
-        _onAfterSpell?.Invoke();
-        spellActive = false;
-        foreach (Brain item in _targetsBuff)
-        {
-            if (pd.hasStats)
-            {
-                for (int i = 0; i < pd.stats.Length; i++)
-                {
-                    item.character.CharacterInjectData(GenChange.Remove, pd.stats[i]);
-                }
-            }
-            if (pd.hasEffect)
-            {
-                for (int i = 0; i < pd.effects.Length; i++)
-                {
-                    item.status.StatusInjectData(GenChange.Remove, pd.effects[i]);
-                }
-                    
-            }
-        }
-        visual.StopDefault();
-        Destroy(gameObject, extraLifeTimeForParticles ? 5f : 0f);
-    }
-    #endregion
-
     
     void Update()
     {
@@ -270,6 +256,8 @@ public class SpellMain : MonoBehaviour
     {
         if (!(targetGeneric.TryGetComponent(out targetsBrain) &&
               Utils.CanTargetFaction(OwnersBrain.Faction, targetsBrain.Faction, myFactionTarget))) return;
+        if (!_oneHitBrainHit) onBrainHit?.Invoke(targetsBrain);
+        _oneHitBrainHit = true;
         if (hasReflected(targetsBrain)) return;
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
@@ -303,8 +291,6 @@ public class SpellMain : MonoBehaviour
                 Ga.me.uiManager.FloatText(targetsBrain.myTransform.position, "Invulnerable!", Color.brown);
                 return;
             }
-
-            // if (pd.hasDamage && pd.spellsVelocity.Equals(Vector2.zero)) d.spellsVelocity = myRigid.linearVelocity;
             targetsBrain.health.HealthInjectDataDamage(pd, canBeBlocked, canBeDodged, specialty);
         }
 
@@ -317,12 +303,11 @@ public class SpellMain : MonoBehaviour
             int reflexStat;
             switch (specialty)
             {
-                case Specialty.General:
+                case Specialty.General: //canceled feature
                     reflexStat = brain.character.GetStat(Stats.ReflexSpells);
                     if (Random.value < reflexStat * 0.01f)
                     {
                         reflexCount--;
-                        //need logic for this behaviour. Probably new spell instantiated (copy of reflected one) 
                         return true;
                     }
                     break;

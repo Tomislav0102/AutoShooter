@@ -144,6 +144,8 @@ public class Loco : MonoBehaviour, IIniBrain
 
     public void LocoInjectDataKnockback(Vector3 center, int power, Vector2 direction)
     {
+        if (Br.character.GetStat(Stats.MoveSpeed) <= 0) return; //rooted agent, knockback should not work?
+
         Vector3 dirKnockback;
         if (direction.Equals(Vector2.zero)) dirKnockback = Utils.Direction(center, Br.myTransform.position);
         else dirKnockback = Utils.MakeV3(direction);

@@ -10,7 +10,7 @@ CombatEvents - finish strike/hit/miss for all spells (needed for 'Challenges' la
 Removing OnHit event from SpellMain, 'OrbitalGroup' is the only one that listens to it, fix needed
 
 SPELLS
-
+HashSet<Brain> _targetsBuff = new HashSet<Brain>(); is this redundant? (since there's a new filed [ReadOnly] public Brain targetedBrian; 
 KNIGHT
 Seismic Anchorage skill - needs animation
 Fix stab animation (animator is ready)

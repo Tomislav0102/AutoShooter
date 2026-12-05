@@ -57,6 +57,9 @@ public class Archer : MonoBehaviour
     SoSkill _skillFlashFoot;
     BuffStats _buffFlashFoot;
     SoSkill _skillOpeningVolley;
+    SoSkill _skillDesperateFocus;
+    BuffStats[] _buffsDesperateFocus = new BuffStats[2];
+    SoSkill _skillThrillOfHunt;
     #endregion
 
     
@@ -116,6 +119,16 @@ public class Archer : MonoBehaviour
                 break;
             case SkillId.OpeningVolley:
                 _skillOpeningVolley = newSkill;
+                break;
+            case SkillId.DesperateFocus:
+                _skillDesperateFocus = newSkill;
+                break;
+            case SkillId.ThrillOfHunt:
+                _skillThrillOfHunt = newSkill;
+                for (int i = 0; i < 2; i++)
+                {
+                    Br.character.CharacterInjectData(GenChange.Remove, _skillThrillOfHunt.passData.stats[i]);
+                }
                 break;
             case SkillId.EvasiveRoll: //ultimate 1
                 Br.skills.myUltimate = newSkill;
@@ -182,6 +195,19 @@ public class Archer : MonoBehaviour
             case CombatEvent.Block:
                 break;
             case CombatEvent.Kill:
+                thrillOfHunt();
+                void thrillOfHunt()
+                {
+                    if (_skillThrillOfHunt is null) return;
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Br.character.CharacterInjectData(GenChange.Remove, _skillThrillOfHunt.passData.stats[i]);
+                    }
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Br.character.CharacterInjectData(GenChange.Add, _skillThrillOfHunt.passData.stats[i]);
+                    }
+                }
                 break;
             case CombatEvent.Dodge:
                 break;
@@ -233,6 +259,11 @@ public class Archer : MonoBehaviour
         //damage and proc chance are calculated beforehand, other effects on hit
         MyDuo<Element, float> extraDamage = new MyDuo<Element, float>();
         
+        SoSkill skillRoot = _chargePair.GetValueByKey(Charge.Root); //this must trigger first, because rooted enemies can't be knockbacked. If it doesn't then HashSet should be replaced with a List.  
+        if (skillRoot is not null && Random.value < skillRoot.valueGeneric)
+        {
+            chargesThisShot.Add(Charge.Root);
+        }
         SoSkill skillFire = _chargePair.GetValueByKey(Charge.Fire);
         if (skillFire is not null && Random.value < skillFire.valueGeneric)
         {
@@ -256,11 +287,6 @@ public class Archer : MonoBehaviour
         {
             chargesThisShot.Add(Charge.Hail);
         }
-        SoSkill skillRoot = _chargePair.GetValueByKey(Charge.Root);
-        if (skillRoot is not null && Random.value < skillRoot.valueGeneric)
-        {
-            chargesThisShot.Add(Charge.Root);
-        }
         SoSkill skillSplit = _chargePair.GetValueByKey(Charge.Split);
         if (skillSplit is not null && Random.value < skillSplit.valueGeneric)
         {
@@ -275,31 +301,29 @@ public class Archer : MonoBehaviour
         PassData pdBase = new PassData()
         {
             hasDamage = true,
-            damagePair = Br.character.GetDamage(Element.Physical, 1f, extraDamage),
+            damagePair = Br.character.GetDamage(Element.Physical, 150f, extraDamage),
             pairMisc = pairMisc,
             hasEffect = _skillHeadshot is not null,
             effects = _skillHeadshot is null ? null : _skillHeadshot.passData.effects
         };
         
-        SpellMain sp = SpellMain.Sp(Br.skills.myBasic.spell, Br, true);
-        sp.myTransform.position = Utils.LevelV3(spawnPoint.position);
-        sp.visual.SetSpawnHeight(spawnPoint.position.y);
-        sp.visual.GetComponent<ArcherCharges>().InitializeMe(chargesThisShot);
-        sp.transporter.pierce = Br.character.GetStat(Stats.Piercing);
-        sp.transporter.ricochet = Br.character.GetStat(Stats.Ricochet);
-        sp.transporter.bounce = Br.character.GetStat(Stats.Bounce);
-        sp.InitializeMe(Br, pdBase, () =>  onAfterSpell(chargesThisShot));
-        return;
-
-        void onAfterSpell(HashSet<Charge> charges)
+        SpellMain arrowSpell = SpellMain.Sp(Br.skills.myBasic.spell, Br, true);
+        arrowSpell.myTransform.position = Utils.LevelV3(spawnPoint.position);
+        arrowSpell.visual.SetSpawnHeight(spawnPoint.position.y);
+        arrowSpell.visual.GetComponent<ArcherCharges>().InitializeMe(chargesThisShot);
+        arrowSpell.transporter.pierce = Br.character.GetStat(Stats.Piercing);
+        arrowSpell.transporter.ricochet = Br.character.GetStat(Stats.Ricochet);
+        arrowSpell.transporter.bounce = Br.character.GetStat(Stats.Bounce);
+        arrowSpell.onBrainHit += (Brain brainHit) =>
         {
-            if (charges is null || charges.Count == 0) return;
-            foreach (Charge item in charges)
+            if (chargesThisShot is null || chargesThisShot.Count == 0) return;
+            foreach (Charge item in chargesThisShot)
             {
                 switch (item)
                 {
                     case Charge.Fire:
                         fire();
+
                         void fire()
                         {
                             PassData passData = new PassData()
@@ -307,13 +331,15 @@ public class Archer : MonoBehaviour
                                 hasEffect = true,
                                 effects = skillFire.passData.effects
                             };
-                            SpellMain spell = SpellMain.Sp(skillFire.spell, sp.myTransform.position);
+                            SpellMain spell = SpellMain.Sp(skillFire.spell, arrowSpell.myTransform.position);
                             spell.areaOfEffect = skillFire.passData.stats[0].value;
                             spell.InitializeMe(Br, passData);
                         }
+
                         break;
                     case Charge.Ice:
                         ice();
+
                         void ice()
                         {
                             PassData passData = new PassData()
@@ -321,13 +347,15 @@ public class Archer : MonoBehaviour
                                 hasEffect = true,
                                 effects = skillIce.passData.effects
                             };
-                            SpellMain spell = SpellMain.Sp(skillIce.spell, sp.myTransform.position);
+                            SpellMain spell = SpellMain.Sp(skillIce.spell, arrowSpell.myTransform.position);
                             spell.areaOfEffect = skillIce.passData.stats[0].value;
                             spell.InitializeMe(Br, passData);
                         }
+
                         break;
                     case Charge.Explosion:
                         explosion();
+
                         void explosion()
                         {
                             PassData passData = new PassData()
@@ -335,14 +363,16 @@ public class Archer : MonoBehaviour
                                 hasKnockback = true,
                                 knockbackPower = skillExplode.passData.knockbackPower,
                             };
-                            SpellMain spell = SpellMain.Sp(skillExplode.spell, sp.myTransform.position);
+                            SpellMain spell = SpellMain.Sp(skillExplode.spell, arrowSpell.myTransform.position);
                             spell.visual.SetSpawnHeight(1.5f);
                             spell.areaOfEffect = skillExplode.passData.stats[0].value;
                             spell.InitializeMe(Br, passData);
                         }
+
                         break;
                     case Charge.Hail:
                         hail();
+
                         void hail()
                         {
                             PassData passData = new PassData()
@@ -350,99 +380,147 @@ public class Archer : MonoBehaviour
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage()
                             };
-                            SpellMain spell = SpellMain.Sp(skillHail.spell, sp.myTransform.position);
+                            SpellMain spell = SpellMain.Sp(skillHail.spell, arrowSpell.myTransform.position);
                             spell.InitializeMe(Br, passData);
                         }
+
                         break;
                     case Charge.Root:
                         root();
+
                         void root()
-                        {                            
+                        {
                             PassData passData = new PassData()
                             {
                                 hasStats = true,
                                 stats = skillRoot.passData.stats
                             };
-                            SpellMain spell = SpellMain.Sp(skillRoot.spell, sp.myTransform.position);
+                            SpellMain spell = SpellMain.Sp(skillRoot.spell, arrowSpell.myTransform.position);
                             spell.InitializeMe(Br, passData);
                         }
+
                         break;
                     case Charge.Split:
                         split();
-                        void split()
-                        {                            
-                            SpellMain spell = SpellMain.Sp(skillRoot.spell, sp.myTransform.position);
-                            spell.InitializeMe(Br);
-                        }
 
+                        void split()
+                        {
+                            PassData passData = new PassData()
+                            {
+                                hasDamage = true,
+                                damagePair = Br.character.GetDamage(new Element[2] { Element.Physical, Element.Magic }, 0.5f)
+                            };
+                            int splitNum = (int)skillSplit.valueGenericArray[0];
+                            for (int i = 0; i < splitNum; i++)
+                            {
+                                SpellMain spell = SpellMain.Sp(skillSplit.spell, arrowSpell.myTransform.position, Quaternion.Euler(0, Random.Range(0f, 360f), 0f));
+                                if (brainHit != null)
+                                {
+                                    Physics.IgnoreCollision(brainHit.myCollider, spell.mySphereCollider);
+                                    Physics.IgnoreCollision(brainHit.myCollider, spell.myCapsuleCollider);
+                                }
+                                spell.InitializeMe(Br, passData);
+                            }
+                        }
                         break;
                 }
             }
-        }
+        };
+        arrowSpell.InitializeMe(Br, pdBase);
     }
 
-    #region OLD
-    // Shoot_Old();
-    // if (followUp > 0) StartCoroutine(ShootFollowUp());
-    IEnumerator ShootFollowUp()
+    public void HealthMonitor(float currentHealthPercentage)
     {
-        for (int i = 0; i < followUp; i++)
+        desperateFocus();
+        return;
+        
+        void desperateFocus()
         {
-            yield return Ga.me.wait01;
-            Shoot_Old();
-        }
-    }
-    void Shoot_Old()
-    {
-        if (front)
-        {
-            spawnProjectile(0f);
-        }
-        if (back)
-        {
-            spawnProjectile(180f);
-        }
-        if (diagonal)
-        {
+            if (_skillDesperateFocus is null) return;
             for (int i = 0; i < 2; i++)
             {
-                spawnProjectile(45 * (i * 2 - 1));
+               Br.character.CharacterInjectData(GenChange.Remove, _buffsDesperateFocus[i]);
             }
-        }
-        if (side)
-        {
-            for (int i = 0; i < 2; i++)
+            int missingHealth = Br.character.GetStat(Stats.Health) - (int)Br.health.HealthCurrent;
+            if (missingHealth <= 0) return;
+            if (missingHealth > _skillDesperateFocus.valueGeneric) missingHealth = (int)_skillDesperateFocus.valueGeneric;
+            _buffsDesperateFocus = new BuffStats[2]
             {
-                spawnProjectile(90 * (i * 2 - 1));
-            }
-        }
-        
-        Vector3 fw = Br.myTransform.forward;
-        float angle = Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg;
-        spawnProjectile(angle);
-        
-        void spawnProjectile(float rotation)
-        {
-            Vector3 rot = rotation * Vector3.up;
-            PassData container = new PassData()
-            {
-                hasDamage = true,
-                damagePair = Br.character.GetDamage(new Element[2] { Element.Physical , Element.Electricity})
+                new BuffStats(Stats.CritMod, BuffType.Added, missingHealth),
+                new BuffStats(Stats.MoveSpeed, BuffType.Added, missingHealth)
             };
-            int projectile = (int)Br.character.GetStat(Stats.Projectiles);
-            for (int i = 0; i < projectile; i++)
+            for (int i = 0; i < 2; i++)
             {
-                float xOffset = i * CONST_HorGapBetweenProjectiles;
-                SpellMain sp = SpellMain.Sp(Br.skills.myBasic.spell, Br);
-                sp.visual.SetSpawnHeight(spawnPoint.position.y);
-                sp.myTransform.Rotate(rot);
-                sp.myTransform.Translate(xOffset * Vector3.right, Space.Self);
-                float width = projectile * CONST_HorGapBetweenProjectiles;
-                sp.myTransform.Translate((width - CONST_HorGapBetweenProjectiles) * 0.5f * Vector3.left, Space.Self);
-                sp.InitializeMe(Br, container);
+                Br.character.CharacterInjectData(GenChange.Add, _buffsDesperateFocus[i]);
             }
+
         }
     }
-    #endregion
-
 }
+
+
+     #region OLD
+    // // Shoot_Old();
+    // // if (followUp > 0) StartCoroutine(ShootFollowUp());
+    // IEnumerator ShootFollowUp()
+    // {
+    //     for (int i = 0; i < followUp; i++)
+    //     {
+    //         yield return Ga.me.wait01;
+    //         Shoot_Old();
+    //     }
+    // }
+    // void Shoot_Old()
+    // {
+    //     if (front)
+    //     {
+    //         spawnProjectile(0f);
+    //     }
+    //     if (back)
+    //     {
+    //         spawnProjectile(180f);
+    //     }
+    //     if (diagonal)
+    //     {
+    //         for (int i = 0; i < 2; i++)
+    //         {
+    //             spawnProjectile(45 * (i * 2 - 1));
+    //         }
+    //     }
+    //     if (side)
+    //     {
+    //         for (int i = 0; i < 2; i++)
+    //         {
+    //             spawnProjectile(90 * (i * 2 - 1));
+    //         }
+    //     }
+    //     
+    //     Vector3 fw = Br.myTransform.forward;
+    //     float angle = Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg;
+    //     spawnProjectile(angle);
+    //     
+    //     void spawnProjectile(float rotation)
+    //     {
+    //         Vector3 rot = rotation * Vector3.up;
+    //         PassData container = new PassData()
+    //         {
+    //             hasDamage = true,
+    //             damagePair = Br.character.GetDamage(new Element[2] { Element.Physical , Element.Electricity})
+    //         };
+    //         int projectile = (int)Br.character.GetStat(Stats.Projectiles);
+    //         for (int i = 0; i < projectile; i++)
+    //         {
+    //             float xOffset = i * CONST_HorGapBetweenProjectiles;
+    //             SpellMain sp = SpellMain.Sp(Br.skills.myBasic.spell, Br);
+    //             sp.visual.SetSpawnHeight(spawnPoint.position.y);
+    //             sp.myTransform.Rotate(rot);
+    //             sp.myTransform.Translate(xOffset * Vector3.right, Space.Self);
+    //             float width = projectile * CONST_HorGapBetweenProjectiles;
+    //             sp.myTransform.Translate((width - CONST_HorGapBetweenProjectiles) * 0.5f * Vector3.left, Space.Self);
+    //             sp.InitializeMe(Br, container);
+    //         }
+    //     }
+    // }
+     #endregion
+    
+

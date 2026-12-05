@@ -19,6 +19,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   skillType: 0
   level: 0
+  cooldownTime: 0
   hasSpell: 1
   spell: {fileID: 7721372838158206979, guid: c07b1c5d90c5ee941ba84759c837d201, type: 3}
   spellGroup: {fileID: 0}
@@ -30,7 +31,7 @@ MonoBehaviour:
       <Key>k__BackingField: 01000000
       <Value>k__BackingField:
       - 10
-    spellsVelocity: {x: 0, y: 0}
+    isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
     knockbackDirection: {x: 0, y: 0}
@@ -54,6 +55,9 @@ MonoBehaviour:
       permanent: 0
       <Duration>k__BackingField: 5
       effect: 9
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 1
