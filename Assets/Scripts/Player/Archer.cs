@@ -301,7 +301,7 @@ public class Archer : MonoBehaviour
         PassData pdBase = new PassData()
         {
             hasDamage = true,
-            damagePair = Br.character.GetDamage(Element.Physical, 150f, extraDamage),
+            damagePair = Br.character.GetDamage(Element.Physical, 1f, extraDamage),
             pairMisc = pairMisc,
             hasEffect = _skillHeadshot is not null,
             effects = _skillHeadshot is null ? null : _skillHeadshot.passData.effects
