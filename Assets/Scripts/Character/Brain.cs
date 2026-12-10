@@ -25,6 +25,10 @@ public class Brain : MonoBehaviour
     [HideInInspector] public Loco loco;
     [HideInInspector] public Combat combat;
     [HideInInspector] public UiControl uiControl;
+    [Title("Debug")] 
+    public bool debug;
+    public bool canAttack = true;
+    public bool singleAttack;
     
     void Awake()
     {
@@ -95,9 +99,6 @@ public class Brain : MonoBehaviour
     }
 
 
-    [Title("Debug")] 
-    public bool debug;
-    public bool canAttack = true;
 
    // [Button]
     void ChangeSize(float newSize)

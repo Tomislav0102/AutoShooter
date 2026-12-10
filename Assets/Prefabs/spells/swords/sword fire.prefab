@@ -144,6 +144,10 @@ PrefabInstance:
       value: sword fire
       objectReference: {fileID: 0}
     - target: {fileID: 2941170725548325989, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: go
+      value: 
+      objectReference: {fileID: 8180983845744498949}
+    - target: {fileID: 2941170725548325989, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: psDefault
       value: 
       objectReference: {fileID: 3083060425702084808}
@@ -181,6 +185,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: terminateOnHit
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: 'combatEventsToRegister.<Value>k__BackingField.Array.data[0]'
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: 'combatEventsToRegister.<Value>k__BackingField.Array.data[1]'
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

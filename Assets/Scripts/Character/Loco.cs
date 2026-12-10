@@ -54,7 +54,7 @@ public class Loco : MonoBehaviour, IIniBrain
     [field:SerializeField, ReadOnly] public bool IsMoving { get; private set; }
     Coroutine _pushCoroutine;
     bool _magnetActive;
-    enum MoveOverrideType { None, KnockBack, Dash, Magnet }
+    enum MoveOverrideType { None, KnockBack, Dash, ConstantDirectional, Magnet }
     MoveOverrideType _currentMoveOverride = MoveOverrideType.None;
     int _avoidancePriorityDefault;
     
@@ -138,18 +138,37 @@ public class Loco : MonoBehaviour, IIniBrain
 
     public void LocoInjectDataDash(int power, Vector2 direction)
     {
+        if (_currentMoveOverride == MoveOverrideType.ConstantDirectional) return;
         Vector3 dashDirection = direction.Equals(Vector2.zero) ? Br.myTransform.forward : Utils.MakeV3(direction);
         PushMethod(dashDirection, MoveOverrideType.Dash, power);
     }
 
     public void LocoInjectDataKnockback(Vector3 center, int power, Vector2 direction)
     {
+        if (_currentMoveOverride == MoveOverrideType.ConstantDirectional) return;
         if (Br.character.GetStat(Stats.MoveSpeed) <= 0) return; //rooted agent, knockback should not work?
 
         Vector3 dirKnockback;
         if (direction.Equals(Vector2.zero)) dirKnockback = Utils.Direction(center, Br.myTransform.position);
         else dirKnockback = Utils.MakeV3(direction);
        PushMethod(dirKnockback, MoveOverrideType.KnockBack, power);
+    }
+
+    public void LocoInjectDataConstantDirection(GenActivation activation, Vector3 direction)
+    {
+        switch (activation)
+        {
+            case GenActivation.On:
+                _currentMoveOverride = MoveOverrideType.ConstantDirectional;
+                OvrMotion = true;
+                Br.agent.ResetPath();
+                Br.agent.velocity = 10f * direction;
+                break;
+            case GenActivation.Off:
+                _currentMoveOverride = MoveOverrideType.None;
+                OvrMotion = false;
+                break;
+        }
     }
     
     void PushMethod(Vector3 dir, MoveOverrideType moveOverrideType = MoveOverrideType.KnockBack, int intensity = 1)

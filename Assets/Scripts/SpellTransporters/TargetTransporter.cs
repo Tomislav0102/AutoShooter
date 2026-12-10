@@ -19,7 +19,7 @@ public class TargetTransporter : SpellTransporter
     {
         switch (Spell.MyPhase)
         {
-            case SpellMain.Phase.BeginWarning:
+            case SpellMain.Phase.Warning:
                 break;
             case SpellMain.Phase.SpellRuns:
                 if (target != null)
@@ -27,7 +27,7 @@ public class TargetTransporter : SpellTransporter
                   if (followPosition)  Spell.myTransform.position = target.position;
                   if (followRotation)  Spell.myTransform.rotation = target.rotation;
                 }
-                else Spell.MyPhase = SpellMain.Phase.EndStart;
+                else Spell.MyPhase = SpellMain.Phase.OutroParticle;
                 break;
         }
     }

@@ -41,22 +41,22 @@ public class Skills : MonoBehaviour, IIniBrain
             OvrLevelSpecificSkill(myBasic.skillId);
 
             //debugs
-          //  OvrLevelSpecificSkill(SkillId.LastStand);
+            OvrLevelSpecificSkill(SkillId.RotatingSwords);
             if (useKnight)
             {
                 OvrLevelSpecificSkill(SkillId.ConcussiveSurge);
             }
             if (useMage)
             {
-                OvrLevelSpecificSkill(SkillId.Fireball);
+                OvrLevelSpecificSkill(SkillId.MeteorStrike);
             }
             if (useArcher)
             {
               //  OvrLevelSpecificSkill(SkillId.ChargeFire);
               //  OvrLevelSpecificSkill(SkillId.ChargeIce); 
-              // OvrLevelSpecificSkill(SkillId.ChargeExplode);
+               OvrLevelSpecificSkill(SkillId.ChargeExplode);
               //   OvrLevelSpecificSkill(SkillId.ChargeRoot);
-                 OvrLevelSpecificSkill(SkillId.ChargeHail);
+              //   OvrLevelSpecificSkill(SkillId.ChargeHail);
               //   OvrLevelSpecificSkill(SkillId.ChargeSplit);
             // OvrLevelSpecificSkill(SkillId.Headshot);
                // OvrLevelSpecificSkill(SkillId.EvasiveRoll);
@@ -65,7 +65,7 @@ public class Skills : MonoBehaviour, IIniBrain
                 // OvrLevelSpecificSkill(SkillId.FlashFoot);
                //  OvrLevelSpecificSkill(SkillId.OpeningVolley);
                //  OvrLevelSpecificSkill(SkillId.DesperateFocus);
-                 OvrLevelSpecificSkill(SkillId.ThrillOfHunt);
+                 OvrLevelSpecificSkill(SkillId.SpiritFalcon);
             }
             return;
 

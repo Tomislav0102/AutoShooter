@@ -20,7 +20,6 @@ public class ProjectileTransporter : SpellTransporter
             switch (projectileType)
             {
                 case ProjType.Bullet:
-                    SetSpeed();
                     value.pd.pairMisc.Add(PassData.Misc.ArcherPointBlank, 1f);
                     _pointBlankTargetTime = value.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherPointBlankRange) / speed;
                     break;
@@ -30,13 +29,24 @@ public class ProjectileTransporter : SpellTransporter
     [SerializeField] float speed;
     float _pointBlankTimer;
     float _pointBlankTargetTime;
-    
+
+    protected override void CallEv_PhaseChange(SpellMain.Phase phase)
+    {
+        base.CallEv_PhaseChange(phase);
+        switch (phase)
+        {
+            case SpellMain.Phase.SpellRuns:
+                SetSpeed();
+                break;
+        }
+    }
+
     void Update()
     {
+        if (Spell.MyPhase != SpellMain.Phase.SpellRuns) return;
         switch (projectileType)
         {
             case ProjType.Homing:
-                if (!Spell.spellActive ) return;
                 if (target == null) return;
                 Vector3 dir = Utils.Direction(Spell.myTransform.position, target.position);
                 Spell.myTransform.rotation = Quaternion.Slerp(Spell.myTransform.rotation, Quaternion.LookRotation(dir), speed * Time.deltaTime);
@@ -47,6 +57,7 @@ public class ProjectileTransporter : SpellTransporter
     
     void FixedUpdate()
     {
+        if (Spell.MyPhase != SpellMain.Phase.SpellRuns) return;
         switch (projectileType)
         {
             case ProjType.Homing:
@@ -65,8 +76,7 @@ public class ProjectileTransporter : SpellTransporter
 
     void SetSpeed()
     {
-        float sp = Spell.spellActive ? speed : 0f;
-        Spell.myRigid.linearVelocity = sp * Spell.myTransform.forward;
+        Spell.myRigid.linearVelocity = speed * Spell.myTransform.forward;
     }
 
     public override bool CanRicochet(Collider other)

@@ -3,23 +3,18 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using Sirenix.OdinInspector;
-using UnityEngine.Rendering.Universal;
 
 
 public class SpellMain : MonoBehaviour
 {
-    #region ID
-    bool HasId() => !string.IsNullOrEmpty(idSpell);
-    [Button] [HideIf(nameof(HasId))] [GUIColor("red")]
-    void SetId() => idSpell = System.Guid.NewGuid().ToString();
-    #endregion
     #region ENUMS
     public enum Phase
     {
-        BeginWarning,
-        SpellRuns,
-        EndStart,
-        EndEnd,
+        Warning,
+        IntroParticle, //only 'VisualTransporter' needs this. Spell activates after particle/go finishes
+        SpellRuns, //spell is active, triggers and all. Everything (except maybe particles) happens in this phase.
+        OutroParticle, //spell is over, can't interact with anything. Needed for particles only, so they "deactivate" naturally
+        End, //spell is removed from scene (Destroy or return to pool)
     }
     public enum Specialty
     {
@@ -32,14 +27,15 @@ public class SpellMain : MonoBehaviour
     #endregion
     System.Action _onAfterSpell;
     public System.Action<Brain> onBrainHit;
+    public System.Action<Phase> onPhaseChange;
     bool _oneHitBrainHit; //needed for archers charges
     public bool debug;
     [FoldoutGroup("Refs")] public Transform myTransform;
     [FoldoutGroup("Refs")] public Rigidbody myRigid;
     [FoldoutGroup("Refs")] public SphereCollider mySphereCollider;
     [FoldoutGroup("Refs")] public CapsuleCollider myCapsuleCollider;
-    [FoldoutGroup("Refs")] [SerializeField] DecalProjector warning;
     [FoldoutGroup("Refs")] [SerializeField] GameObject effectGo;
+    [FoldoutGroup("Refs")] [SerializeField] WarningControl warning;
     [FoldoutGroup("Refs")] public SpellTransporter transporter;
     [FoldoutGroup("Refs")] public SpellVisual visual;
 
@@ -49,10 +45,15 @@ public class SpellMain : MonoBehaviour
     [SerializeField] bool canBeDodged;
     [SerializeField] bool ignoreCollisionsWithOwner = true;
     [SerializeField] bool removeBuffsAfterEnd;
-    [SerializeField] bool extraLifeTimeForParticles = true;
+    bool _introParticle;
+    [SerializeField] bool outroParticle;
     public MyDuo<CombatEvent, bool> combatEventsToRegister;
-    [ReadOnly] public bool spellActive;
+    #region ID
+    bool HasId() => !string.IsNullOrEmpty(idSpell);
+    [Button] [HideIf(nameof(HasId))] [GUIColor("red")]
+    void SetId() => idSpell = System.Guid.NewGuid().ToString();
     [ReadOnly] public string idSpell;
+    #endregion
     [ReadOnly] public PassData pd;
     public Brain OwnersBrain
     {
@@ -86,30 +87,30 @@ public class SpellMain : MonoBehaviour
     }
     [ReadOnly, ShowInInspector] Brain _ownersBrain;
     HashSet<Brain> _targetsBuff = new HashSet<Brain>();
-    [SerializeField] float warningDelay;
     public Phase MyPhase
     {
         get => _phase;
         set
         {
             _phase = value;
+            onPhaseChange?.Invoke(value);
             switch (value)
             {
-                case Phase.BeginWarning:
-                    if (_timerPhase < warningDelay) warning.enabled = true;
+                case Phase.Warning:
+                    break;
+                case Phase.IntroParticle:
                     break;
                 case Phase.SpellRuns:
                     _timerPhase = 0f;
-                    warning.enabled = false;
-                    visual.PlayDefault();
+                    OwnersBrain = pd.myBrain;
                     break;
-                case Phase.EndStart:
-                    MyPhase = terminateOnHit ? Phase.EndEnd : Phase.SpellRuns;
-                    break;
-                case Phase.EndEnd:
-                    if (!spellActive) return;
+                case Phase.OutroParticle:
+                    if (!terminateOnHit)
+                    {
+                        MyPhase = Phase.SpellRuns;
+                        return;
+                    }
                     _onAfterSpell?.Invoke();
-                    spellActive = false;
                     foreach (Brain item in _targetsBuff)
                     {
                         if (pd.hasStats)
@@ -119,22 +120,42 @@ public class SpellMain : MonoBehaviour
                                 item.character.CharacterInjectData(GenChange.Remove, pd.stats[i]);
                             }
                         }
-                        if (pd.hasEffect)
+                        if (!pd.hasEffect) continue;
+                        for (int i = 0; i < pd.effects.Length; i++)
                         {
-                            for (int i = 0; i < pd.effects.Length; i++)
-                            {
-                                item.status.StatusInjectData(GenChange.Remove, pd.effects[i]);
-                            }
-                    
+                            item.status.StatusInjectData(GenChange.Remove, pd.effects[i]);
                         }
                     }
-                    visual.StopDefault();
-                    Destroy(gameObject, extraLifeTimeForParticles ? 5f : 0f);
+                    if (outroParticle) StartCoroutine(delay());
+                    else MyPhase = Phase.End;
+                    IEnumerator delay()
+                    {
+                        yield return Ga.me.wait50;
+                        MyPhase = Phase.End;
+                    }
+                    break;
+                case Phase.End:
+                    Destroy(gameObject);
                     break;
             }
         }
     }
     [ShowInInspector, ReadOnly] Phase _phase;
+    public bool ForcePause
+    {
+        get => _forcePause;
+        set
+        {
+            _forcePause = value;
+            if (value)
+            {
+                visual.StopDefault();
+                return;
+            }
+            visual.PlayDefault();
+        }
+    } //used by OrbitalSwords spell
+    bool _forcePause;
     float _timerPhase;
     public FactionToTarget myFactionTarget = FactionToTarget.Enemy;
     [InfoBox("Range info: in melee transporter defines 'area of effect'. With enemies, mage and archer defines attack distance.")]
@@ -166,12 +187,9 @@ public class SpellMain : MonoBehaviour
             return;
         }
         if (!HasId()) print($"{gameObject.name} ID is 0, need to assign ID in inspector!");
-        OwnersBrain = brain;
-        myRigid.isKinematic = true;
         if (isInterrupt) gameObject.layer = LayerMask.NameToLayer(Ga.me.gameData.laySpellInterrupt);
-        
         if (transporter.GetComponent<MeleeTransporter>() != null)  areaOfEffect = range;
-        warning.size = new Vector3(areaOfEffect, areaOfEffect, 20);
+        
         mySphereCollider.radius = areaOfEffect * 0.5f;
         myCapsuleCollider.height = areaOfEffect;
         myCapsuleCollider.center = areaOfEffect * 0.5f * Vector3.forward;
@@ -184,17 +202,18 @@ public class SpellMain : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        pd.myBrain = OwnersBrain;
+        pd.myBrain = brain;
         
-        MyPhase = Phase.BeginWarning;
-        spellActive = true;
         transporter.Spell = this;
+        _introParticle = transporter as VisualTransporter;
         visual.Spell = this;
         IIniSpell[] effects = effectGo.GetComponents<IIniSpell>();
         foreach (IIniSpell item in effects)
         {
             item.Spell = this;
         }
+        warning.Spell = this;
+        MyPhase = Phase.Warning;
     }
     /// <summary>
     /// Damage is from code, no after spell
@@ -223,14 +242,15 @@ public class SpellMain : MonoBehaviour
     }
     #endregion
 
-    
     void Update()
     {
-        if (!spellActive) return;
         switch (MyPhase)
         {
-            case Phase.BeginWarning:
-                if (_timerPhase >= warningDelay) MyPhase = Phase.SpellRuns;
+            case Phase.Warning:
+                if (_timerPhase >= warning.warningDelay) MyPhase = Phase.IntroParticle;
+                break;
+            case Phase.IntroParticle:
+                if (!_introParticle) MyPhase = Phase.SpellRuns;
                 break;
             case Phase.SpellRuns:
                 if (lifeTime < 0) return;
@@ -239,29 +259,30 @@ public class SpellMain : MonoBehaviour
                     lifeTime = Mathf.NegativeInfinity;
                     StartCoroutine(delay());
                     return;
+                    
                     IEnumerator delay()
                     {
                         yield return new WaitForFixedUpdate();
-                        MyPhase = Phase.EndEnd;
+                        MyPhase = Phase.OutroParticle;
                     }
                 }
-                if (_timerPhase > lifeTime) MyPhase = Phase.EndEnd;
+                if (_timerPhase > lifeTime) MyPhase = Phase.OutroParticle;
                 break;
         }
         _timerPhase += Time.deltaTime;
     }
 
-    
     public void HitGeneric<T>(T targetGeneric, out Brain targetsBrain) where T : Component
     {
         if (!(targetGeneric.TryGetComponent(out targetsBrain) &&
               Utils.CanTargetFaction(OwnersBrain.Faction, targetsBrain.Faction, myFactionTarget))) return;
         if (!_oneHitBrainHit) onBrainHit?.Invoke(targetsBrain);
         _oneHitBrainHit = true;
+        visual.PlayHit();
         if (hasReflected(targetsBrain)) return;
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
-        if (pd.hasManaShield)  targetsBrain.health.HealthInjectDataManaShield(pd.manaShieldPoints);
+        if (pd.hasManaShield) targetsBrain.health.HealthInjectDataManaShield(pd.manaShieldPoints);
         if (pd.hasDash) targetsBrain.loco.LocoInjectDataDash(pd.dashPower, pd.dashDirection);
 
         if (pd.hasEffect)
@@ -284,16 +305,13 @@ public class SpellMain : MonoBehaviour
         {
             targetsBrain.loco.LocoInjectDataKnockback(pd.myBrain.myTransform.position, pd.knockbackPower, pd.knockbackDirection);
         }
-        if (pd.hasDamage)
+        if (!pd.hasDamage) return;
+        if (targetsBrain.status.HasEffect(Status.Effect.Invulnerable))
         {
-            if (targetsBrain.status.HasEffect(Status.Effect.Invulnerable))
-            {
-                Ga.me.uiManager.FloatText(targetsBrain.myTransform.position, "Invulnerable!", Color.brown);
-                return;
-            }
-            targetsBrain.health.HealthInjectDataDamage(pd, canBeBlocked, canBeDodged, specialty);
+            Ga.me.uiManager.FloatText(targetsBrain.myTransform.position, "Invulnerable!", Color.brown);
+            return;
         }
-
+        targetsBrain.health.HealthInjectDataDamage(pd, canBeBlocked, canBeDodged, specialty);
         return;
 
         bool hasReflected(Brain brain)
@@ -322,7 +340,7 @@ public class SpellMain : MonoBehaviour
                         return true;
                     }
                     break;
-                case Specialty.Projectile: 
+                case Specialty.Projectile:
                     reflexStat = brain.character.GetStat(Stats.ReflectProjectiles);
                     if (Random.value < reflexStat * 0.01f)
                     {
@@ -353,9 +371,10 @@ public class SpellMain : MonoBehaviour
         }
 
     }
+    
     #region TRIGGERS/COLLSIONS
     
-    bool UseTriggers() => spellActive && Random.value < hitChance;
+    bool UseTriggers() => !ForcePause && MyPhase == Phase.SpellRuns && Random.value < hitChance;
     void OnTriggerEnter(Collider other)
     {
         if (UseTriggers()) onTrigEnter.Invoke(other);
@@ -370,6 +389,7 @@ public class SpellMain : MonoBehaviour
     }
     #endregion
 
+    #region STATIC METHODS
     public static SpellMain Sp(SpellMain spell, Brain brain, bool brainsRotation = false)
     {
         return Instantiate(spell, brain.myTransform.position, brainsRotation ? brain.myTransform.rotation : Quaternion.identity, Ga.me.spells.myTransform);
@@ -382,6 +402,8 @@ public class SpellMain : MonoBehaviour
     {
         return Instantiate(spell, pos, rot, Ga.me.spells.myTransform);
     }
+    #endregion
+
 }
 
 

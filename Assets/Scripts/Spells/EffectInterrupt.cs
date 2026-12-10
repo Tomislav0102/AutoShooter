@@ -36,7 +36,7 @@ public class EffectInterrupt : MonoBehaviour, IIniSpell
         switch (effect)
         {
             case SpellMain.CounteringSpellEffect.Nullify:
-                targetSpell.MyPhase = SpellMain.Phase.EndEnd;
+                targetSpell.MyPhase = SpellMain.Phase.End;
                 break;
             case SpellMain.CounteringSpellEffect.Reflect:
                 switch (targetSpell.specialty)

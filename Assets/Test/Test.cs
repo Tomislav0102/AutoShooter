@@ -10,35 +10,37 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
-    public Rigidbody rigid;
-    public float speed;
-    bool _started;
-    float _timer;
+    public Transform[] trs;
+    Vector3 _offset;
     [Button]
     void AddS()
     {
-        rigid.transform.position = Vector3.zero;
-        rigid.linearVelocity = speed * Vector3.forward;
-        _started = true;
-        _timer = 0f;
+        LocoInject(GenActivation.On);
     }
 
     [Button]
     void Remove()
     {
-        
+        LocoInject(GenActivation.Off);
     }
 
-    void FixedUpdate()
+    void LocoInject(GenActivation activation)
     {
-        if (!_started) return;
-        _timer += Time.fixedDeltaTime;
-        if (_timer >= 1f)
+        foreach (Brain validTarget in Ga.me.team.ValidTargets(Faction.GoodGuys))
         {
-            rigid.linearVelocity = Vector3.zero;
-            _started = false;
+            validTarget.loco.LocoInjectDataConstantDirection(activation, transform.forward);
         }
     }
+
+    void Start()
+    {
+        _offset = -trs[1].position + trs[0].position;
+    }
+    void Update()
+    {
+        trs[0].position = trs[1].position + _offset;
+    }
+
 
     public Brain brain;
     public BuffStats buffStat;

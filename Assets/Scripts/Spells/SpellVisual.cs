@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -22,6 +23,7 @@ public class SpellVisual : MonoBehaviour, IIniSpell
         {
             _spell = value;
             if (!Ga.me.gameData.showParticles) return;
+            _spell.onPhaseChange += CallEv_PhaseChange;
             if (psDefault != null)
             {
                 _lightDefault = psDefault.GetComponent<Light>();
@@ -81,7 +83,7 @@ public class SpellVisual : MonoBehaviour, IIniSpell
     [SerializeField] ParticleSystem psHit;
     Light _lightHit;
     [SerializeField] SizeModifierType sizeModifier;
-    [SerializeField] Transform myMesh;
+    [SerializeField] GameObject go;
     [Tooltip("if != null, SizeModifierType should be Other_None")] [SerializeField] SpriteRenderer myTiledSpriteRenderer;
 
 
@@ -91,13 +93,14 @@ public class SpellVisual : MonoBehaviour, IIniSpell
         if (!Ga.me.gameData.showParticles) return;
         if (psDefault != null) psDefault.Play();
         if (_lightDefault != null) StartCoroutine(LightDelay(_lightDefault));
-        if (myMesh != null) myMesh.gameObject.SetActive(true);
+        if (go != null) go.SetActive(true);
     }
+
     public void StopDefault()
     {
         if (!Ga.me.gameData.showParticles) return;
-        if (psDefault != null) psDefault.Stop();
-        if (myMesh != null) myMesh.gameObject.SetActive(false);
+        if (psDefault != null)  psDefault.Stop();
+        if (go != null) go.SetActive(false);
     }
 
     public void PlayHit()
@@ -108,9 +111,10 @@ public class SpellVisual : MonoBehaviour, IIniSpell
 
     public void SetSpawnHeight(float height, float targetHeight = -1)
     {
-        Transform targetTr = myMesh == null ? transform : myMesh;
+        Transform targetTr = go == null ? transform : go.transform;
         targetTr.localPosition = new Vector3(0, height, 0);
         if (targetHeight >= 0) StartCoroutine(goToTargetHeight());
+        return;
 
         IEnumerator goToTargetHeight()
         {
@@ -136,6 +140,29 @@ public class SpellVisual : MonoBehaviour, IIniSpell
             yield return Ga.me.waitEndFrame;
         }
         myLight.enabled = false;
+    }
+
+    void OnDisable()
+    {
+        Spell.onPhaseChange -= CallEv_PhaseChange;
+    }
+
+    void CallEv_PhaseChange(SpellMain.Phase phase)
+    {
+        switch (phase)
+        {
+            case SpellMain.Phase.Warning:
+                break;
+            case SpellMain.Phase.IntroParticle:
+                PlayDefault();
+                break;
+            case SpellMain.Phase.SpellRuns:
+                break;
+            case SpellMain.Phase.OutroParticle:
+            case SpellMain.Phase.End:
+                StopDefault();
+                break;
+        }
     }
 }
 

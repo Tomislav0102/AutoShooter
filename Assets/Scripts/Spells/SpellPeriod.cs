@@ -24,11 +24,7 @@ public class SpellPeriod : MonoBehaviour, IIniSpell
     void Update()
     {
         if (!_isRunning) return;
-        if (Spell != null)
-        {
-            if (!Spell.spellActive) return;
-            if (Spell.MyPhase != SpellMain.Phase.SpellRuns) return;
-        }
+        if (Spell.MyPhase != SpellMain.Phase.SpellRuns) return;
 
         if (rateOfFire == 0)
         {

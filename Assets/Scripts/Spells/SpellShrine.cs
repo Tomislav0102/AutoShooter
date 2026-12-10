@@ -28,11 +28,9 @@ public class SpellShrine : MonoBehaviour, IIniSpell
 
     public void OnEnter(Collider other)
     {
-        if (!Spell.spellActive) return;
         if (other != Ga.me.team.playersBrain.myCollider) return;
         _spell.mySphereCollider.enabled = false;
         Spell.visual.StopDefault();
-        Spell.spellActive = false;
         Ga.me.uiManager.StatsInject(GenChange.Add, myStat);
         Ga.me.team.playersBrain.character.CharacterInjectData(GenChange.Add, _bs);
         StartCoroutine(delay());

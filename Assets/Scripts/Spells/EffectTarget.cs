@@ -12,7 +12,7 @@ public class EffectTarget : MonoBehaviour, IIniSpell
             _spell = value;
             value.mySphereCollider.enabled = false;
             value.myCapsuleCollider.enabled = false;
-            if (value.transporter.target == null || value.transporter.target.GetComponent<Brain>() == null) value.MyPhase = SpellMain.Phase.EndStart;
+            if (value.transporter.target == null || value.transporter.target.GetComponent<Brain>() == null) value.MyPhase = SpellMain.Phase.OutroParticle;
             _anchorBrain = value.transporter.target.GetComponent<Brain>();
 
         }

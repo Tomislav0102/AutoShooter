@@ -40,9 +40,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5839517780424839558}
+  - component: {fileID: 6500565299804752087}
   - component: {fileID: 5322453298534716628}
-  m_Layer: 0
-  m_Name: warning  - Decal Projector
+  m_Layer: 20
+  m_Name: warning
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57,12 +58,30 @@ Transform:
   m_GameObject: {fileID: 965663667156064982}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 10, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 548219163212640640}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!114 &6500565299804752087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965663667156064982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e27e75e65c02ae4f884c121dd34d5bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WarningControl
+  myType: 0
+  mats:
+  - {fileID: 2100000, guid: 065e9ab2fb8f4764db85c834064b4889, type: 2}
+  - {fileID: 2100000, guid: 0eaa634813860334cafcdf466bea8c47, type: 2}
+  warningDelay: 0
+  decal: {fileID: 5322453298534716628}
 --- !u!114 &5322453298534716628
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86,9 +105,9 @@ MonoBehaviour:
     serializedVersion: 0
     m_Bits: 1
   m_ScaleMode: 0
-  m_Offset: {x: 0, y: 0, z: 10}
+  m_Offset: {x: 0, y: 0, z: 0}
   m_Size: {x: 1, y: 1, z: 20}
-  m_FadeFactor: 0.01
+  m_FadeFactor: 0.107
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1642924112247425467
@@ -147,8 +166,8 @@ MonoBehaviour:
   myRigid: {fileID: 8903924178762673374}
   mySphereCollider: {fileID: 6916548065277827116}
   myCapsuleCollider: {fileID: 1553764786334897511}
-  warning: {fileID: 5322453298534716628}
   effectGo: {fileID: 4936140572586544365}
+  warning: {fileID: 6500565299804752087}
   transporter: {fileID: 0}
   visual: {fileID: 2941170725548325989}
   colliderType: 0
@@ -157,11 +176,11 @@ MonoBehaviour:
   canBeDodged: 0
   ignoreCollisionsWithOwner: 1
   removeBuffsAfterEnd: 0
-  extraLifeTimeForParticles: 0
+  outroParticle: 0
   combatEventsToRegister:
     <Key>k__BackingField: 0100000002000000030000000400000005000000060000000700000008000000
     <Value>k__BackingField: 0101010101010101
-  spellActive: 0
+  isForcePaused: 0
   idSpell: 
   pd:
     myBrain: {fileID: 0}
@@ -169,7 +188,7 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
+    isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
     knockbackDirection: {x: 0, y: 0}
@@ -182,7 +201,9 @@ MonoBehaviour:
     stats: []
     hasEffect: 0
     effects: []
-  warningDelay: 0
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   myFactionTarget: 1
   range: 1
   areaOfEffect: 1
@@ -351,7 +372,7 @@ MonoBehaviour:
   psExtra: []
   psHit: {fileID: 0}
   sizeModifier: 0
-  myMesh: {fileID: 0}
+  go: {fileID: 0}
   myTiledSpriteRenderer: {fileID: 0}
 --- !u!54 &6990096043315784028
 Rigidbody:

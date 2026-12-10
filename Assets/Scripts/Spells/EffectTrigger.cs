@@ -73,7 +73,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
                     if (Spell.transporter.CanBounce(normal)) return;
                     break;
             }
-            Spell.MyPhase = SpellMain.Phase.EndStart;
+            Spell.MyPhase = SpellMain.Phase.OutroParticle;
 
             void critCalculation()
             {
@@ -89,7 +89,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
         else if (detectObstacles) 
         {
             if (Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
-            Spell.MyPhase = SpellMain.Phase.EndStart;
+            Spell.MyPhase = SpellMain.Phase.OutroParticle;
         }
        
     }
@@ -116,7 +116,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
                 print($"normal is {collision.GetContact(i).normal}");
             }
         }
-        if (!Spell.transporter.CanBounce(collision.GetContact(0).normal)) Spell.MyPhase = SpellMain.Phase.EndStart;
+        if (!Spell.transporter.CanBounce(collision.GetContact(0).normal)) Spell.MyPhase = SpellMain.Phase.OutroParticle;
     }
 
 

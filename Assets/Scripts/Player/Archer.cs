@@ -1,8 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Sirenix.OdinInspector;
 using UnityEngine.Serialization;
+using Random = UnityEngine.Random;
 
 public class Archer : MonoBehaviour
 {
@@ -60,6 +62,9 @@ public class Archer : MonoBehaviour
     SoSkill _skillDesperateFocus;
     BuffStats[] _buffsDesperateFocus = new BuffStats[2];
     SoSkill _skillThrillOfHunt;
+    SoSkill _skillSlipstream;
+    BuffStats _buffSlipstream;
+    bool _canSlipstream;
     #endregion
 
     
@@ -71,6 +76,27 @@ public class Archer : MonoBehaviour
     {
         Ga.OnUltimateActivated -= CallEv_OnUltimateActivated;
         Br.skills.onSkillIncrease -= SkillIncreaseCallback;
+    }
+
+    void Update()
+    {
+        slipStream();
+        return;
+        
+        void slipStream()
+        {
+            if (_skillSlipstream is null) return;
+            if (Br.loco.IsMoving)
+            {
+                if (!_canSlipstream) Br.character.CharacterInjectData(GenChange.Add, _buffSlipstream);
+                _canSlipstream = true;
+            }
+            else
+            {
+                if (_canSlipstream) Br.character.CharacterInjectData(GenChange.Remove, _buffSlipstream);
+                _canSlipstream = false;
+            }
+        }
     }
 
     void SkillIncreaseCallback(SoSkill newSkill)
@@ -129,6 +155,11 @@ public class Archer : MonoBehaviour
                 {
                     Br.character.CharacterInjectData(GenChange.Remove, _skillThrillOfHunt.passData.stats[i]);
                 }
+                break;
+            case SkillId.Slipstream:
+                _skillSlipstream = newSkill;
+                Br.character.CharacterInjectData(GenChange.Remove, _buffSlipstream);
+                _buffSlipstream = _skillSlipstream.passData.stats[0];
                 break;
             case SkillId.EvasiveRoll: //ultimate 1
                 Br.skills.myUltimate = newSkill;
@@ -279,7 +310,7 @@ public class Archer : MonoBehaviour
         SoSkill skillExplode = _chargePair.GetValueByKey(Charge.Explosion);
         if (skillExplode is not null && Random.value < skillExplode.valueGeneric)
         {
-            extraDamage.AddRange(skillExplode.passData.damagePair);
+            //extraDamage.AddRange(skillExplode.passData.damagePair);
             chargesThisShot.Add(Charge.Explosion);
         }
         SoSkill skillHail = _chargePair.GetValueByKey(Charge.Hail);
@@ -323,7 +354,6 @@ public class Archer : MonoBehaviour
                 {
                     case Charge.Fire:
                         fire();
-
                         void fire()
                         {
                             PassData passData = new PassData()
@@ -335,11 +365,10 @@ public class Archer : MonoBehaviour
                             spell.areaOfEffect = skillFire.passData.stats[0].value;
                             spell.InitializeMe(Br, passData);
                         }
-
                         break;
+                    
                     case Charge.Ice:
                         ice();
-
                         void ice()
                         {
                             PassData passData = new PassData()
@@ -351,15 +380,16 @@ public class Archer : MonoBehaviour
                             spell.areaOfEffect = skillIce.passData.stats[0].value;
                             spell.InitializeMe(Br, passData);
                         }
-
                         break;
+                    
                     case Charge.Explosion:
                         explosion();
-
                         void explosion()
                         {
                             PassData passData = new PassData()
                             {
+                                hasDamage = true,
+                                damagePair = Br.character.GetDamage(Element.Physical, 1f, skillExplode.passData.damagePair),
                                 hasKnockback = true,
                                 knockbackPower = skillExplode.passData.knockbackPower,
                             };
@@ -368,11 +398,10 @@ public class Archer : MonoBehaviour
                             spell.areaOfEffect = skillExplode.passData.stats[0].value;
                             spell.InitializeMe(Br, passData);
                         }
-
                         break;
+                    
                     case Charge.Hail:
                         hail();
-
                         void hail()
                         {
                             PassData passData = new PassData()
@@ -383,11 +412,10 @@ public class Archer : MonoBehaviour
                             SpellMain spell = SpellMain.Sp(skillHail.spell, arrowSpell.myTransform.position);
                             spell.InitializeMe(Br, passData);
                         }
-
                         break;
+                    
                     case Charge.Root:
                         root();
-
                         void root()
                         {
                             PassData passData = new PassData()
@@ -398,11 +426,10 @@ public class Archer : MonoBehaviour
                             SpellMain spell = SpellMain.Sp(skillRoot.spell, arrowSpell.myTransform.position);
                             spell.InitializeMe(Br, passData);
                         }
-
                         break;
+                    
                     case Charge.Split:
                         split();
-
                         void split()
                         {
                             PassData passData = new PassData()
@@ -453,7 +480,6 @@ public class Archer : MonoBehaviour
             {
                 Br.character.CharacterInjectData(GenChange.Add, _buffsDesperateFocus[i]);
             }
-
         }
     }
 }

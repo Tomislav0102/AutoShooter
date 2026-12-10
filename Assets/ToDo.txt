@@ -10,7 +10,7 @@ CombatEvents - finish strike/hit/miss for all spells (needed for 'Challenges' la
 Removing OnHit event from SpellMain, 'OrbitalGroup' is the only one that listens to it, fix needed
 
 SPELLS
-HashSet<Brain> _targetsBuff = new HashSet<Brain>(); is this redundant? (since there's a new filed [ReadOnly] public Brain targetedBrian; 
+
 KNIGHT
 Seismic Anchorage skill - needs animation
 Fix stab animation (animator is ready)
@@ -21,7 +21,6 @@ Implement WeaponType during gameplay
 
 ARCHER
 Ultimate - one ultimate bypasses animation event (evasion roll), others do not. Define mechanics for all of them.
-Charge split - new arrows should not trigger enemy in whose location they spawned
 
 MAGE
 

@@ -1,5 +1,5 @@
 #region Gens
-using System;public enum GenOrder { Primary, Secondary, Tertiary }
+public enum GenOrder { Primary, Secondary, Tertiary }
 public enum GenSize { Small, Medium, Big }
 public enum GenDirection { Enter, Exit }
 public enum GenSide { Left, Center, Right }
@@ -244,8 +244,9 @@ public enum SkillId
     Clone,
     DesperateFocus,
     ThrillOfHunt,
-    FleetFooting,
+    Slipstream,
     EvasiveRoll,
+    SpiritFalcon,
     Ar01,
     Ar02,
     Ar03,

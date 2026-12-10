@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -11,6 +12,7 @@ public class SpellTransporter : MonoBehaviour, IIniSpell
         set
         {
             _spell = value;
+            _spell.onPhaseChange += CallEv_PhaseChange;
         }
     }
     SpellMain _spell;
@@ -40,4 +42,10 @@ public class SpellTransporter : MonoBehaviour, IIniSpell
         return true;
     }
 
+    protected virtual void CallEv_PhaseChange(SpellMain.Phase phase) { }
+
+    protected virtual void OnDisable()
+    {
+        Spell.onPhaseChange -= CallEv_PhaseChange;
+    }
 }

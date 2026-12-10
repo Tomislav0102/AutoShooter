@@ -70,6 +70,7 @@ public class Ga : MonoBehaviour
             levelPhase = phase;
         };
 
+        
 #if (UNITY_EDITOR)
 #else
         SceneManager.LoadScene(gameData.sceneLevel, LoadSceneMode.Additive);

@@ -191,7 +191,7 @@ public class Knight : MonoBehaviour, IIniBrain
         void lethargicDomain()
         {
             if (_skillLethargicDomain is null) return;
-            if (_spellLethargicDomain is not null) _spellLethargicDomain.MyPhase = SpellMain.Phase.EndEnd;
+            if (_spellLethargicDomain is not null) _spellLethargicDomain.MyPhase = SpellMain.Phase.End;
             _spellLethargicDomain = SpellMain.Sp(_skillLethargicDomain.spell, Br);
             _spellLethargicDomain.transporter.target = Br.myTransform;
             _spellLethargicDomain.areaOfEffect += _skillLethargicDomain.passData.stats[0].value;
@@ -205,7 +205,7 @@ public class Knight : MonoBehaviour, IIniBrain
         void ironMirror() //spell has no effect (only visual), all logic is in skill
         {
             if (_skillIronMirror is null) return;
-            if (_spellIronMirror is not null) _spellIronMirror.MyPhase = SpellMain.Phase.EndEnd;
+            if (_spellIronMirror is not null) _spellIronMirror.MyPhase = SpellMain.Phase.End;
             _spellIronMirror = SpellMain.Sp(_skillIronMirror.spell, Br);
             _spellIronMirror.transporter.target = Br.myTransform;
             _spellIronMirror.areaOfEffect = 2f + Br.character.GetStat(Stats.BodySize) * 0.01f;
@@ -493,7 +493,7 @@ public class Knight : MonoBehaviour, IIniBrain
                     if (_queueStatues.Count <= _numMaxStatues) return;
                     SpellMain previous = _queueStatues.Peek();
                     _queueStatues.Dequeue();
-                    previous.MyPhase = SpellMain.Phase.EndEnd;
+                    previous.MyPhase = SpellMain.Phase.End;
                     StartCoroutine(cooldown());
                     return;
                     

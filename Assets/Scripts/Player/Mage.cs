@@ -107,7 +107,7 @@ public class Mage : MonoBehaviour, IIniBrain
         switch (newSkill.skillId)
         {
             case SkillId.ArcaneShield:
-                if (_spellArcaneShield is not null) _spellArcaneShield.MyPhase = SpellMain.Phase.EndEnd;
+                if (_spellArcaneShield is not null) _spellArcaneShield.MyPhase = SpellMain.Phase.End;
                 _skillArcaneShield = newSkill;
                 _spellArcaneShield = SpellMain.Sp(_skillArcaneShield.spell, Br);
                 _spellArcaneShield.transporter.target = Br.myTransform;
@@ -116,14 +116,14 @@ public class Mage : MonoBehaviour, IIniBrain
                 Br.status.StatusInjectData(GenChange.Add, _skillArcaneShield.passData.effects[0]);
                 break;
             case SkillId.ManaShield:
-                if (_spellManaShield is not null) _spellManaShield.MyPhase = SpellMain.Phase.EndEnd;
+                if (_spellManaShield is not null) _spellManaShield.MyPhase = SpellMain.Phase.End;
                 Br.health.HealthInjectDataManaShield(newSkill.passData.manaShieldPoints);
                 _spellManaShield = SpellMain.Sp(newSkill.spell, Br);
                 _spellManaShield.transporter.target = Br.myTransform;
                 _spellManaShield.InitializeMe(Br);
                 break;
             case SkillId.BastionPulse:
-                if (_spellBastionPulse is not  null) _spellBastionPulse.MyPhase = SpellMain.Phase.EndEnd;
+                if (_spellBastionPulse is not  null) _spellBastionPulse.MyPhase = SpellMain.Phase.End;
                 _spellBastionPulse = SpellMain.Sp(newSkill.spell, Br);
                 _spellBastionPulse.transporter.target = Br.myTransform;
                 _spellBastionPulse.pd = newSkill.passData;
@@ -131,7 +131,7 @@ public class Mage : MonoBehaviour, IIniBrain
                 _spellBastionPulse.InitializeMe(Br);
                 break;
             case SkillId.DragonsBreath:
-                if (_spellDragonsBreath is not null) _spellDragonsBreath.MyPhase = SpellMain.Phase.EndEnd;
+                if (_spellDragonsBreath is not null) _spellDragonsBreath.MyPhase = SpellMain.Phase.End;
                 _spellDragonsBreath = SpellMain.Sp(newSkill.spell, Br);
                 _spellDragonsBreath.transporter.target = Br.myTransform;
                 _spellDragonsBreath.areaOfEffect += newSkill.passData.stats[0].value;
