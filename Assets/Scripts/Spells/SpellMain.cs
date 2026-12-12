@@ -283,7 +283,7 @@ public class SpellMain : MonoBehaviour
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
         if (pd.hasManaShield) targetsBrain.health.HealthInjectDataManaShield(pd.manaShieldPoints);
-        if (pd.hasDash) targetsBrain.loco.LocoInjectDataDash(pd.dashPower, pd.dashDirection);
+        if (pd.hasDash) targetsBrain.loco.LocoInjectDash(pd.dashPower, pd.dashDirection);
 
         if (pd.hasEffect)
         {
@@ -303,7 +303,7 @@ public class SpellMain : MonoBehaviour
         }
         if (pd.hasKnockback)
         {
-            targetsBrain.loco.LocoInjectDataKnockback(pd.myBrain.myTransform.position, pd.knockbackPower, pd.knockbackDirection);
+            targetsBrain.loco.LocoInjectKnockback(pd.myBrain.myTransform.position, pd.knockbackPower, pd.knockbackDirection);
         }
         if (!pd.hasDamage) return;
         if (targetsBrain.status.HasEffect(Status.Effect.Invulnerable))

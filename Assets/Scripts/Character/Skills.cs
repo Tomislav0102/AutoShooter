@@ -41,7 +41,7 @@ public class Skills : MonoBehaviour, IIniBrain
             OvrLevelSpecificSkill(myBasic.skillId);
 
             //debugs
-            OvrLevelSpecificSkill(SkillId.RotatingSwords);
+          //  OvrLevelSpecificSkill(SkillId.RotatingSwords);
             if (useKnight)
             {
                 OvrLevelSpecificSkill(SkillId.ConcussiveSurge);

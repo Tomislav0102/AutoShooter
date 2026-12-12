@@ -263,9 +263,8 @@ public class Archer : MonoBehaviour
         
         IEnumerator rollCoroutine()
         {
+            if (!Br.loco.CanChangeMoveOverride(MoveOverrideType.Dash)) yield break;
             Br.character.CharacterInjectData(GenChange.Add, Br.skills.myUltimate.passData.stats[0]);
-            Br.loco.OvrMotion = true;
-            Br.loco.OvrOrientation = true;
             Br.loco.Roll();
             psRoll.Play();
             Vector3 dir = _playerLoco.effJoystickValue == Vector2.zero ? Br.myTransform.forward : Utils.MakeV3(_playerLoco.effJoystickValue);
@@ -277,9 +276,8 @@ public class Archer : MonoBehaviour
                 Br.agent.velocity = 20f * dir;
                 yield return Ga.me.waitEndFrame;
             }
-            Br.loco.OvrMotion = false;
-            Br.loco.OvrOrientation = false;
             psRoll.Stop();
+            Br.loco.CanChangeMoveOverride(MoveOverrideType.None);
         }
 
     }

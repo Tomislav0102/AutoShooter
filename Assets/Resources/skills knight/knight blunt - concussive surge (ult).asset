@@ -18,7 +18,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   skillType: 2
   level: 0
-  cooldownTime: 10
+  cooldownTime: 2
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}
@@ -29,7 +29,7 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
+    isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
     knockbackDirection: {x: 0, y: 0}
@@ -42,6 +42,9 @@ MonoBehaviour:
     stats: []
     hasEffect: 0
     effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 0

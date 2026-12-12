@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,15 +8,16 @@ using UnityEngine.Serialization;
 public class Loco : MonoBehaviour, IIniBrain
 {
     [SerializeField] UnityEvent<Brain> brainEv;
+    [SerializeField] UnityEvent<Vector3> moveOverrideEv; //needed for magnet and const direction
     public Brain Br
     {
         get => _br;
         set
         {
             _br = value;
-            OvrMotion = false;
             OvrOrientation = false;
             _avoidancePriorityDefault = value.agent.avoidancePriority;
+            value.agent.acceleration = float.MaxValue;
             myRenderer =  GetComponentInChildren<Renderer>();
             SetMaterial();
             brainEv.Invoke(value);
@@ -37,9 +37,8 @@ public class Loco : MonoBehaviour, IIniBrain
     [SerializeField] Renderer myRenderer;
     [SerializeField] Material[] myMaterials;
     public Animator anim;
-    [ReadOnly] public float moveSpeed = 1;
-    [SerializeField] protected int knockBackResistance;
-    [field: SerializeField, ReadOnly] public bool OvrMotion { get; set; } //can control player, override agent destination
+    [HideInInspector] public float moveSpeed = 1;
+    [SerializeField] int knockBackResistance;
     public bool OvrOrientation //has player joystickLookAt, agent.updateRotation
     {
         get => _ovrOrientation;
@@ -50,12 +49,16 @@ public class Loco : MonoBehaviour, IIniBrain
         }
     }
     [ShowInInspector, ReadOnly] bool _ovrOrientation;
-    [SerializeField] protected bool isOrientationAlwaysFalse = true;
+    [SerializeField] bool isOrientationAlwaysFalse = true;
+    
     [field:SerializeField, ReadOnly] public bool IsMoving { get; private set; }
     Coroutine _pushCoroutine;
-    bool _magnetActive;
-    enum MoveOverrideType { None, KnockBack, Dash, ConstantDirectional, Magnet }
-    MoveOverrideType _currentMoveOverride = MoveOverrideType.None;
+    public MoveOverrideType MoveOverride
+    {
+        get => _moDebug;
+        private set => _moDebug = value;
+    }
+    [ReadOnly] MoveOverrideType _moDebug;
     int _avoidancePriorityDefault;
     
     #region ANIMATOR
@@ -113,76 +116,52 @@ public class Loco : MonoBehaviour, IIniBrain
     #endregion
 
     #region TOOLS
-    public void Orientation(Vector3 lookAtDirection)
-    {
-        lookAtDirection.y = 0;
-        OrientationFinal(lookAtDirection);
-    }
-    public void Orientation(Transform lookAtPosition)
-    {
-        if (lookAtPosition == null) return;
-        OrientationFinal(Utils.Direction(Br.myTransform.position, lookAtPosition.position));
-    }
-    void OrientationFinal(Vector3 look)
-    {
-        if (look.Equals(Vector3.zero)) return;
-        
-        //instant
-        Br.myTransform.rotation = Quaternion.LookRotation(look);
-        return;
-        
-        //animated
-        Quaternion rot = Quaternion.LookRotation(look);
-        Br.myTransform.rotation = Quaternion.RotateTowards(Br.myTransform.rotation, rot, Ga.me.gameData.agentRotSpeed * Time.deltaTime);
-    }
 
-    public void LocoInjectDataDash(int power, Vector2 direction)
+    public void LocoInjectDash(int power, Vector2 direction)
     {
-        if (_currentMoveOverride == MoveOverrideType.ConstantDirectional) return;
+        if (!CanChangeMoveOverride(MoveOverrideType.Dash)) return;
+        
+        moveOverrideEv?.Invoke(Vector3.zero);
         Vector3 dashDirection = direction.Equals(Vector2.zero) ? Br.myTransform.forward : Utils.MakeV3(direction);
-        PushMethod(dashDirection, MoveOverrideType.Dash, power);
+        PushMethod(dashDirection, power);
     }
 
-    public void LocoInjectDataKnockback(Vector3 center, int power, Vector2 direction)
+    public void LocoInjectKnockback(Vector3 center, int power, Vector2 direction)
     {
-        if (_currentMoveOverride == MoveOverrideType.ConstantDirectional) return;
         if (Br.character.GetStat(Stats.MoveSpeed) <= 0) return; //rooted agent, knockback should not work?
-
+        if (!CanChangeMoveOverride(MoveOverrideType.KnockBack)) return;
+        
+        moveOverrideEv?.Invoke(Vector3.zero);
         Vector3 dirKnockback;
         if (direction.Equals(Vector2.zero)) dirKnockback = Utils.Direction(center, Br.myTransform.position);
         else dirKnockback = Utils.MakeV3(direction);
-       PushMethod(dirKnockback, MoveOverrideType.KnockBack, power);
+        PushMethod(dirKnockback, power);
     }
 
-    public void LocoInjectDataConstantDirection(GenActivation activation, Vector3 direction)
+    public void LocoInjectOther(MoveOverrideType overrideType, Vector3 v3)
     {
-        switch (activation)
-        {
-            case GenActivation.On:
-                _currentMoveOverride = MoveOverrideType.ConstantDirectional;
-                OvrMotion = true;
-                Br.agent.ResetPath();
-                Br.agent.velocity = 10f * direction;
-                break;
-            case GenActivation.Off:
-                _currentMoveOverride = MoveOverrideType.None;
-                OvrMotion = false;
-                break;
-        }
+        if (!CanChangeMoveOverride(overrideType)) return;
+        
+        Br.agent.ResetPath();
+        moveOverrideEv?.Invoke(v3);
     }
+
     
-    void PushMethod(Vector3 dir, MoveOverrideType moveOverrideType = MoveOverrideType.KnockBack, int intensity = 1)
+    void PushMethod(Vector3 dir, int intensity = 1)
     {
         float timer = Ga.me.gameData.dashTime;
-        switch (moveOverrideType)
+        switch (MoveOverride)
         {
             case MoveOverrideType.KnockBack:
-                if (_currentMoveOverride == MoveOverrideType.Dash) return;
                 intensity -= knockBackResistance;
-                if (intensity <= 0) return;
+                if (intensity <= 0)
+                {
+                    CanChangeMoveOverride(MoveOverrideType.None);
+                    moveOverrideEv?.Invoke(Vector3.zero);
+                    return;
+                }
                 break;
         }
-        _currentMoveOverride =  moveOverrideType;
             
         if (_pushCoroutine != null) StopCoroutine(_pushCoroutine);
         _pushCoroutine = StartCoroutine(pushDelay());
@@ -191,21 +170,28 @@ public class Loco : MonoBehaviour, IIniBrain
 
         IEnumerator pushDelay()
         {
-            OvrMotion = true;
             Br.agent.acceleration = 10;
             Br.agent.velocity = intensity * dir;
             _avoidancePriorityDefault = Br.agent.avoidancePriority;
-            if (_currentMoveOverride == MoveOverrideType.Dash) Br.agent.avoidancePriority = 40;
+            if (MoveOverride == MoveOverrideType.Dash) Br.agent.avoidancePriority = 40;
             while (timer > 0f)
             {
                 timer -= Time.deltaTime;
                 yield return Ga.me.waitEndFrame;
             }
-            Br.agent.acceleration = 10000;
-            OvrMotion = false;
-            if (_currentMoveOverride == MoveOverrideType.Dash) Br.agent.avoidancePriority = _avoidancePriorityDefault;
-            _currentMoveOverride = MoveOverrideType.None;
+            Br.agent.acceleration = float.MaxValue;
+            if (MoveOverride == MoveOverrideType.Dash) Br.agent.avoidancePriority = _avoidancePriorityDefault;
+            CanChangeMoveOverride(MoveOverrideType.None);
+            moveOverrideEv?.Invoke(Vector3.zero);
         }
+    }
+
+    public bool CanChangeMoveOverride(MoveOverrideType newOverride)
+    {
+        bool canChange = newOverride == MoveOverrideType.None || (int)MoveOverride < (int)newOverride;
+        if (canChange) MoveOverride = newOverride;
+      //  print($"changed {canChange} from {MoveOverride} to {newOverride}");
+        return canChange;
     }
     public void SetMaterial(Material mat = null)
     {

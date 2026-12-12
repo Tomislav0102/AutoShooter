@@ -16,16 +16,6 @@ public class EnemyCombat : MonoBehaviour, IIniBrain, ITargetTracker
         }
     }
     Brain _br;
-    public Brain MyTarget
-    {
-        get => _myTarget;
-        set
-        {
-            _myTarget = value;
-            enemyLoco.behCurrent = value == null ? enemyLoco.behIdlingDefault: enemyLoco.behFightingDefault;
-        }
-    }
-    Brain _myTarget;
 
     
     [System.Serializable]
@@ -41,7 +31,7 @@ public class EnemyCombat : MonoBehaviour, IIniBrain, ITargetTracker
     
     public AnimAttackType? InAttackRange()
     {
-        if (MyTarget == null) return null;
+        if (Br.combat.MyTarget == null) return null;
         for (int i = 0; i < weapons.Length; i++)
         {
             if (Br.combat.distanceToTarget <= weapons[i].spellMain.range) return weapons[i].animAttackType;
@@ -65,7 +55,6 @@ public class EnemyCombat : MonoBehaviour, IIniBrain, ITargetTracker
         return 0f;
     }
     [SerializeField] Transform spawnPoint;
-    [SerializeField] EnemyLoco enemyLoco;
     [Title("debug")]
     
     

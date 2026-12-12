@@ -38,6 +38,7 @@ public enum AnimAttackType
     //  Cast,
     Ultimate
 }
+public enum MoveOverrideType { None, KnockBack, Dash, ConstantDirectional, Magnet }
 
 public enum ColliderType
 {

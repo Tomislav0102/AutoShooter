@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
@@ -13,19 +14,29 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
         set
         {
             _br = value;
-            behCurrent = behIdlingDefault;
+            _behCurrent = behIdlingDefault;
             value.agent.enabled = true;
             value.agent.angularSpeed = Ga.me.gameData.agentRotSpeed;
-
+            value.agent.updateRotation = false; //orientation is handled by code
         }
     }
     Brain _br;
-
-    public enum Behavior { Stationary, Roam, Patrol, Follow, Chase, Flee }
-    public Behavior behIdlingDefault;
-    public Behavior behFightingDefault;
-    [ReadOnly] public Behavior behCurrent;
+    public Brain MyTarget
+    {
+        set
+        {
+            if (_behCurrent == Behavior.Overriden) return;
+            _behCurrent = value is null ? behIdlingDefault: behFightingDefault;
+        }
+    }
+    enum Behavior { Stationary, Roam, Patrol, Follow, Chase, Flee, Overriden }
+    [SerializeField] Behavior behIdlingDefault;
+    [SerializeField] Behavior behFightingDefault;
+    [ReadOnly, ShowInInspector] Behavior _behCurrent;
+    [SerializeField] bool useLookAt = true;
+    [SerializeField] bool isStationary = false;
     [SerializeField] EnemyCombat eCombat;
+
     #region MOVEMENT SPECIFIC VARIABLES
     float _timerGeneral;
     float _timerStationary, _timerStationaryMaxTime;
@@ -41,14 +52,13 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
     }
     Transform _followTarget;
     const float CONST_FollowDistance = 5f;
+    Vector3 _overrideVector;
     #endregion
-
     
     void Update()
     {
-        Br.loco.OvrOrientation = false;
         AnimAttackType? animAttackType = eCombat.InAttackRange();
-        switch (behCurrent)
+        switch (_behCurrent)
         {
             case Behavior.Stationary:
                 stationary();
@@ -58,7 +68,6 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
                 roam();
                 void roam()
                 {
-                    if (Br.loco.OvrMotion) return;
                     _timerGeneral += Time.deltaTime;
                     if (Br.agent.remainingDistance <= 0.5f || _timerGeneral > 10f)
                     {
@@ -73,10 +82,9 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
                 patrol();
                 void patrol()
                 {
-                    if (Br.loco.OvrMotion) return;
                     if (Ga.me.waypoints == null || Ga.me.waypoints.Length == 0)
                     {
-                        behCurrent = Behavior.Stationary;
+                        _behCurrent = Behavior.Stationary;
                         return;
                     }
 
@@ -94,7 +102,6 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
                 follow();
                 void follow()
                 {
-                    if (Br.loco.OvrMotion) return;
                     if (Utils.Distance(Br.myTransform.position, FollowTarget().position) > CONST_FollowDistance)  Br.agent.destination = FollowTarget().position;
                     else
                     {
@@ -108,8 +115,6 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
                 chase();
                 void chase()
                 {
-                    if (Br.loco.OvrMotion) return;
-                    Br.loco.OvrOrientation = true;
                     if (animAttackType == null)
                     {
                         Br.agent.destination = Br.combat.MyTarget.myTransform.position;
@@ -122,7 +127,6 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
                 flee();
                 void flee()
                 {
-                    if (Br.loco.OvrMotion) return;
                     if (animAttackType == null) return;
                     Vector3 direction = Br.myTransform.position - Br.combat.MyTarget.myTransform.position;
                     direction.y = 0f;
@@ -133,15 +137,33 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
                     Br.agent.destination = hit.position;
                 }
                 break;
+            case Behavior.Overriden:
+                overriden();
+                void overriden()
+                {
+                    Br.loco.AttackAnimation(animAttackType);
+                    Br.loco.Toggle_Move(false);
+                    switch (Br.loco.MoveOverride)
+                    {
+                        case MoveOverrideType.ConstantDirectional:
+                            Br.agent.velocity = _overrideVector;
+                            break;
+                        case MoveOverrideType.Magnet:
+                            if (!Br.agent.hasPath) Br.agent.destination = _overrideVector;
+                            Br.agent.speed = 5;
+                            break;
+                    }
+                    lookAtTarget();
+                }
+                return;
         }
-
+        lookAtTarget();
         Br.loco.AttackAnimation(animAttackType);
-        bool canMove = behCurrent != Behavior.Stationary && animAttackType == null && !Br.loco.IsAttackAnimationPlaying();
+        bool canMove = !isStationary && _behCurrent != Behavior.Stationary && animAttackType == null && !Br.loco.IsAttackAnimationPlaying();
         Br.loco.Toggle_Move(canMove);
-        if (!Br.loco.OvrMotion) Br.agent.speed = canMove ? Br.loco.moveSpeed : 0;
-        if (Br.loco.OvrOrientation) Br.loco.Orientation(Br.combat.MyTarget.myTransform);
-        Br.agent.updateRotation = !Br.loco.OvrOrientation;
-
+        Br.agent.speed = canMove ? Br.loco.moveSpeed : 0;
+        return;
+        
         void stationary()
         {
            // if (!Br.loco.OvrOrientation) return; //maybe will cause bugs
@@ -154,6 +176,30 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
             _stationaryRotAxis = Random.value > 0.5f ? Vector3.up : Vector3.down;
             _timerStationaryMaxTime = _stationaryIsTurning ? StationaryTimeIdle() : StationaryTimeRotating();
             _stationaryIsTurning = !_stationaryIsTurning;
+        }
+
+        void lookAtTarget()
+        {
+            if (!useLookAt) return;
+            if (Br.combat.MyTarget is null) return;
+            
+            Quaternion rot = Quaternion.LookRotation(Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position));
+            float t = Br.agent.angularSpeed * Time.deltaTime * Mathf.Deg2Rad;
+            Br.myTransform.rotation = Quaternion.Slerp(Br.myTransform.rotation, rot, t);
+        }
+    }
+
+    public void ForceMoveOverride(Vector3 v3)
+    {
+        switch (Br.loco.MoveOverride)
+        {
+            case MoveOverrideType.None:
+                _behCurrent = Behavior.Stationary;
+                break;
+            default:
+                _behCurrent = Behavior.Overriden;
+                _overrideVector = v3;
+                break;
         }
     }
 

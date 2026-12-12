@@ -101,18 +101,28 @@ public class PlayerLoco : MonoBehaviour, IIniBrain
             case Level.Phase.Started:
                 break;
             case Level.Phase.Run:
-                float camAngle = Ga.me.camRig.myTransform.eulerAngles.y;
-                effJoystickValue = Quaternion.Euler(0, 0, -camAngle) * Ga.me.uiManager.joystick.value;
-                Vector3 myForward;
-                if (Br.loco.OvrOrientation && Br.combat.MyTarget != null) myForward = Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position);
-                else myForward = Utils.MakeV3(effJoystickValue);
-                Br.loco.Orientation(myForward);
-                if (Br.loco.OvrMotion) return;
-        
-                float dotVer = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.forward);
-                float dotHor = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.right);
-                Br.loco.Direction_Move(dotHor, dotVer);
-                Br.agent.velocity = Br.loco.moveSpeed * Utils.MakeV3(effJoystickValue);
+                if (Br.loco.MoveOverride != MoveOverrideType.None) return;
+                orientation();
+                move();
+
+                void orientation()
+                {
+                    float camAngle = Ga.me.camRig.myTransform.eulerAngles.y;
+                    effJoystickValue = Quaternion.Euler(0, 0, -camAngle) * Ga.me.uiManager.joystick.value;
+                    Vector3 myForward;
+                    if (Br.combat.MyTarget != null) myForward = Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position);
+                    else myForward = Utils.MakeV3(effJoystickValue);
+                    if (myForward.Equals(Vector3.zero)) return;
+                    
+                    Br.myTransform.rotation = Quaternion.LookRotation(myForward);
+                }
+                void move()
+                {
+                    float dotVer = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.forward);
+                    float dotHor = Vector3.Dot(Utils.MakeV3(effJoystickValue), Br.myTransform.right);
+                    Br.loco.Direction_Move(dotHor, dotVer);
+                    Br.agent.velocity = Br.loco.moveSpeed * Utils.MakeV3(effJoystickValue);
+                }
                 break;
             
             case Level.Phase.Outro:

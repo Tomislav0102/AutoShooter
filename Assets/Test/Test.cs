@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,36 +9,60 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
+    public float power = 1f;
+    public NavMeshAgent agent;
     public Transform[] trs;
     Vector3 _offset;
+    bool _on;
+    public GameObject wallSource;
+    Coroutine _coroutine;
     [Button]
     void AddS()
     {
-        LocoInject(GenActivation.On);
+        _coroutine = StartCoroutine(Periods());
+
     }
 
     [Button]
     void Remove()
     {
+        StopCoroutine(_coroutine);
         LocoInject(GenActivation.Off);
     }
 
+    IEnumerator Periods()
+    {
+        while (true)
+        {        
+            LocoInject(GenActivation.On);
+            yield return Ga.me.wait03;
+        }
+    }
     void LocoInject(GenActivation activation)
     {
         foreach (Brain validTarget in Ga.me.team.ValidTargets(Faction.GoodGuys))
         {
-            validTarget.loco.LocoInjectDataConstantDirection(activation, transform.forward);
+            validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.ConstantDirectional : MoveOverrideType.None, power * transform.forward);
+          //  validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.Magnet : MoveOverrideType.None, transform.position);
         }
     }
 
-    void Start()
-    {
-        _offset = -trs[1].position + trs[0].position;
-    }
     void Update()
     {
-        trs[0].position = trs[1].position + _offset;
+        if (!_on) return;
+        agent.velocity = Vector3.right;
+        agent.transform.rotation = Quaternion.Slerp(agent.transform.rotation, Quaternion.LookRotation((trs[0].position - agent.transform.position).normalized), 
+            100 * Time.deltaTime * Mathf.Deg2Rad);
     }
+
+    // void Start()
+    // {
+    //     _offset = -trs[1].position + trs[0].position;
+    // }
+    // void Update()
+    // {
+    //     trs[0].position = trs[1].position + _offset;
+    // }
 
 
     public Brain brain;

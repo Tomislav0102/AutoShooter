@@ -246,6 +246,26 @@ PrefabInstance:
       value: m_SmokeTrail  - explosion
       objectReference: {fileID: 0}
     - target: {fileID: 3915088406101551995, guid: 1c1a81a04eee337458f915a982b3cc25, type: 3}
+      propertyPath: ColorModule.enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3915088406101551995, guid: 1c1a81a04eee337458f915a982b3cc25, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3915088406101551995, guid: 1c1a81a04eee337458f915a982b3cc25, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3915088406101551995, guid: 1c1a81a04eee337458f915a982b3cc25, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3915088406101551995, guid: 1c1a81a04eee337458f915a982b3cc25, type: 3}
+      propertyPath: ColorModule.gradient.maxGradient.ctime1
+      value: 61757
+      objectReference: {fileID: 0}
+    - target: {fileID: 3915088406101551995, guid: 1c1a81a04eee337458f915a982b3cc25, type: 3}
       propertyPath: ColorModule.gradient.maxGradient.key0.b
       value: 0.33263788
       objectReference: {fileID: 0}

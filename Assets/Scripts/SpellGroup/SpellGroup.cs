@@ -32,7 +32,7 @@ public class SpellGroup : MonoBehaviour
         Vector2 knockBackDir2 = Utils.MakeV2(brain.myTransform.forward);
         knockBackDir2.Normalize();
         knockBackDir2 = Utils.RotateV2(knockBackDir2, 45f * (2 * Random.Range(0, 2) - 1));
-        int knockBackPower = Mathf.Min(20, brain.character.GetStat(Stats.KnockBack));
+        int knockBackPower = Mathf.Max(20, brain.character.GetStat(Stats.KnockBack));
         PassData pdContactDamage = new PassData()
         {
             hasDamage = true,
