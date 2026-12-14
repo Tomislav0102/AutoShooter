@@ -27,8 +27,12 @@ public class PassData
     
     public bool hasDash;
     [ShowIf(nameof(hasDash))] public int dashPower;
-    [ShowIf(nameof(hasDash)), ReadOnly] public Vector2 dashDirection; 
-    
+    [ShowIf(nameof(hasDash)), ReadOnly] public Vector2 dashDirection;
+
+    public bool hasConstantDirectionPush;
+    [ShowIf(nameof(hasKnockback))] public int constDirPower;
+    [ShowIf(nameof(hasKnockback)), ReadOnly] public Vector3 constDirection; //ignored if = Vector3.zero
+
     public bool hasManaShield;
     [ShowIf(nameof(hasManaShield))] public int manaShieldPoints;
 

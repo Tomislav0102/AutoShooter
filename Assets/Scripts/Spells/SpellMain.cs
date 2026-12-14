@@ -305,6 +305,10 @@ public class SpellMain : MonoBehaviour
         {
             targetsBrain.loco.LocoInjectKnockback(pd.myBrain.myTransform.position, pd.knockbackPower, pd.knockbackDirection);
         }
+        if (pd.hasConstantDirectionPush)
+        {
+            targetsBrain.loco.LocoInjectOther(MoveOverrideType.ConstantDirectional, pd.constDirPower, pd.constDirection);
+        }
         if (!pd.hasDamage) return;
         if (targetsBrain.status.HasEffect(Status.Effect.Invulnerable))
         {

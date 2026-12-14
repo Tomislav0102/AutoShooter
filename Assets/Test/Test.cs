@@ -7,9 +7,10 @@ using Sirenix.OdinInspector;
 using UnityEngine.AI;
 using UnityEngine.Serialization;
 
+
 public class Test : SerializedMonoBehaviour
 {
-    public float power = 1f;
+    public int power = 1;
     public NavMeshAgent agent;
     public Transform[] trs;
     Vector3 _offset;
@@ -42,8 +43,8 @@ public class Test : SerializedMonoBehaviour
     {
         foreach (Brain validTarget in Ga.me.team.ValidTargets(Faction.GoodGuys))
         {
-            validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.ConstantDirectional : MoveOverrideType.None, power * transform.forward);
-          //  validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.Magnet : MoveOverrideType.None, transform.position);
+            validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.ConstantDirectional : MoveOverrideType.None, power, transform.forward);
+          //  validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.Magnet : MoveOverrideType.None, power, transform.position);
         }
     }
 

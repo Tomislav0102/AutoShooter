@@ -138,12 +138,13 @@ public class Loco : MonoBehaviour, IIniBrain
         PushMethod(dirKnockback, power);
     }
 
-    public void LocoInjectOther(MoveOverrideType overrideType, Vector3 v3)
+    public void LocoInjectOther(MoveOverrideType overrideType, int power, Vector3 v3)
     {
         if (!CanChangeMoveOverride(overrideType)) return;
-        
+        int diff = power - knockBackResistance;
+        if (diff <= 0) return;
         Br.agent.ResetPath();
-        moveOverrideEv?.Invoke(v3);
+        moveOverrideEv?.Invoke(diff * v3);
     }
 
     

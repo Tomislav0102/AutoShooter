@@ -12,8 +12,6 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _EMISSION
-  - _FADING_ON
   - _SOFTPARTICLES_ON
   - _SURFACE_TYPE_TRANSPARENT
   m_InvalidKeywords:
@@ -74,6 +72,7 @@ Material:
     - _LightingEnabled: 0
     - _Mode: 2
     - _QueueOffset: 0
+    - _ReceiveFog: 0
     - _SoftParticlesEnabled: 1
     - _SoftParticlesFarFadeDistance: 0.15
     - _SoftParticlesNearFadeDistance: 0
@@ -104,4 +103,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  version: 10
+  version: 11

@@ -1,10 +1,8 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Sirenix.OdinInspector;
 using UnityEngine.Serialization;
-using Random = UnityEngine.Random;
 
 public class Archer : MonoBehaviour
 {
@@ -165,6 +163,10 @@ public class Archer : MonoBehaviour
                 Br.skills.myUltimate = newSkill;
                 Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.cooldownTime);
                 break;
+            case SkillId.SpiritFalcon: //ultimate 2
+                Br.skills.myUltimate = newSkill;
+                Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.cooldownTime);
+                break;
 
         }
     }
@@ -257,6 +259,7 @@ public class Archer : MonoBehaviour
     //archers Ultimate (Evasion Roll) is not triggered by animation event
     void CallEv_OnUltimateActivated()
     {
+        if (Br.skills.myUltimate.skillId is not SkillId.EvasiveRoll)  return;
         if (_rollCoroutine != null) StopCoroutine(_rollCoroutine);
         _rollCoroutine = StartCoroutine(rollCoroutine());
         return;
@@ -279,7 +282,24 @@ public class Archer : MonoBehaviour
             psRoll.Stop();
             Br.loco.CanChangeMoveOverride(MoveOverrideType.None);
         }
-
+    }
+    public void AnimEv_UltimateCallback(int num = 0)
+    {
+        switch (Br.skills.myUltimate.skillId)
+        {
+            case SkillId.SpiritFalcon:
+                PassData passData = new PassData()
+                {
+                    hasConstantDirectionPush = true,
+                    constDirPower = Mathf.Max(100, Br.character.GetStat(Stats.KnockBack)),
+                    constDirection = new Vector3(0f,  Random.Range(0, 360), 0f)
+                };
+                SpellMain spell = SpellMain.Sp(Br.skills.myUltimate.spell, Br);
+                spell.transporter.target = Br.myTransform;
+                spell.lifeTime = Br.skills.myUltimate.valueGeneric;
+                spell.InitializeMe(Br, passData);
+                break;
+        }
     }
     public void AnimEv_AttackCallback(int num = 0)
     {
