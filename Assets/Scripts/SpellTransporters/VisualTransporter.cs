@@ -28,7 +28,6 @@ public class VisualTransporter : SpellTransporter
     protected override void CallEv_PhaseChange(SpellMain.Phase phase)
     {
         base.CallEv_PhaseChange(phase);
-        print(phase);
         switch (phase)
         {
             case SpellMain.Phase.Warning:

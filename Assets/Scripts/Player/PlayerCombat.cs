@@ -5,35 +5,25 @@ using UnityEngine.Serialization;
 
 public class PlayerCombat : MonoBehaviour, IIniBrain, ITargetTracker
 {
-    public Brain Br
-    {
-        get => _br;
-        set
-        {
-            _br = value;
-        }
-    }
-    Brain _br;
+    public Brain Br { get; set; }
     public Brain MyTarget
     {
-        get => _myTarget;
         set
         {
-            _myTarget = value;
             if (value == null)
             {
                 playerLoco.Alert = Alertness.Relaxed;
                 return;
             }
+            if (playerLoco.Alert == Alertness.IgnoreAnimConstraint) return;
             playerLoco.Alert = Br.combat.distanceToTarget > engageRange ? Alertness.Alarmed : Alertness.Fighting;
         }
     }
-    Brain _myTarget;
 
     public AnimAttackType animAttackType;
     public int engageRange = 10;
     [SerializeField] PlayerLoco playerLoco;
-    public WeaponType weaponType;
+    public ParticleSystem psCast;
 
     void OnEnable()
     {

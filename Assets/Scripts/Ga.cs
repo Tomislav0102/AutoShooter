@@ -37,6 +37,7 @@ public class Ga : MonoBehaviour
     [HideInInspector] public WaitForSeconds wait01;
     [HideInInspector] public WaitForSeconds wait02;
     [HideInInspector] public WaitForSeconds wait03;
+    [HideInInspector] public WaitForSeconds wait05;
     [HideInInspector] public WaitForSeconds wait10;
     [HideInInspector] public WaitForSeconds wait15;
     [HideInInspector] public WaitForSeconds wait20;
@@ -58,12 +59,13 @@ public class Ga : MonoBehaviour
         wait01 = Utils.GetWait(0.1f);
         wait02 = Utils.GetWait(0.2f);
         wait03 = Utils.GetWait(0.3f);
+        wait05 = Utils.GetWait(0.5f);
         wait10 = Utils.GetWait(1f);
         wait15 = Utils.GetWait(1.5f);
         wait20 = Utils.GetWait(2f);
         wait30 = Utils.GetWait(3f);
         wait50 = Utils.GetWait(5f);
-        wait100 = new WaitForSeconds(10);
+        wait100 = Utils.GetWait(10f);
         
         OnLevelPhase += (Level.Phase phase) =>
         {

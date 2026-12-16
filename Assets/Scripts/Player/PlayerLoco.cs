@@ -20,26 +20,25 @@ public class PlayerLoco : MonoBehaviour, IIniBrain
         }
     }
     Brain _br;
-    
+    [SerializeField] bool lookAtTarget = true;
     [SerializeField] MultiRotationConstraint rotationConstraint;
     [SerializeField] PlayerCombat playerCombat;
     
     [SerializeField] ParticleSystem weaponTrail;
     public Alertness Alert
     {
+        get => _alertnessDebug;
         set
         {
-            if (value == _alertness) return;
-            _alertness = value;
+            if (value == _alertnessDebug) return;
+            _alertnessDebug = value;
             Br.loco.anim.SetLayerWeight(1, 1);
             rotationConstraint.weight = 0;
             //  if (weaponTrail != null) weaponTrail.Stop();
-            Br.loco.OvrOrientation = true;
-            switch (_alertness)
+            switch (_alertnessDebug)
             {
                 case Alertness.Relaxed:
                     Br.loco.AttackAnimation(null);
-                    Br.loco.OvrOrientation = false;
                     Br.loco.anim.SetLayerWeight(1, 0);
                     break;
                 case Alertness.Alarmed:
@@ -50,11 +49,13 @@ public class PlayerLoco : MonoBehaviour, IIniBrain
                     Br.loco.AttackAnimation(playerCombat.animAttackType);
                     rotationConstraint.weight = 1;
                     break;
+                case Alertness.IgnoreAnimConstraint:
+                    break;
             }
 
         }
     }
-    [ShowInInspector, ReadOnly] Alertness _alertness;
+    [ShowInInspector, ReadOnly] Alertness _alertnessDebug;
     [HideInInspector] public Vector2 effJoystickValue;
 
     void OnEnable()
@@ -110,7 +111,7 @@ public class PlayerLoco : MonoBehaviour, IIniBrain
                     float camAngle = Ga.me.camRig.myTransform.eulerAngles.y;
                     effJoystickValue = Quaternion.Euler(0, 0, -camAngle) * Ga.me.uiManager.joystick.value;
                     Vector3 myForward;
-                    if (Br.combat.MyTarget != null) myForward = Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position);
+                    if (lookAtTarget && Br.combat.MyTarget != null) myForward = Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position);
                     else myForward = Utils.MakeV3(effJoystickValue);
                     if (myForward.Equals(Vector3.zero)) return;
                     

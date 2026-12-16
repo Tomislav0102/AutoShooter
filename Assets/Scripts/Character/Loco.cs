@@ -15,7 +15,6 @@ public class Loco : MonoBehaviour, IIniBrain
         set
         {
             _br = value;
-            OvrOrientation = false;
             _avoidancePriorityDefault = value.agent.avoidancePriority;
             value.agent.acceleration = float.MaxValue;
             myRenderer =  GetComponentInChildren<Renderer>();
@@ -39,17 +38,6 @@ public class Loco : MonoBehaviour, IIniBrain
     public Animator anim;
     [HideInInspector] public float moveSpeed = 1;
     [SerializeField] int knockBackResistance;
-    public bool OvrOrientation //has player joystickLookAt, agent.updateRotation
-    {
-        get => _ovrOrientation;
-        set
-        {
-            _ovrOrientation = value;
-            if (value && isOrientationAlwaysFalse) OvrOrientation = false;
-        }
-    }
-    [ShowInInspector, ReadOnly] bool _ovrOrientation;
-    [SerializeField] bool isOrientationAlwaysFalse = true;
     
     [field:SerializeField, ReadOnly] public bool IsMoving { get; private set; }
     Coroutine _pushCoroutine;
@@ -190,8 +178,8 @@ public class Loco : MonoBehaviour, IIniBrain
     public bool CanChangeMoveOverride(MoveOverrideType newOverride)
     {
         bool canChange = newOverride == MoveOverrideType.None || (int)MoveOverride < (int)newOverride;
-        if (canChange) MoveOverride = newOverride;
       //  print($"changed {canChange} from {MoveOverride} to {newOverride}");
+        if (canChange) MoveOverride = newOverride;
         return canChange;
     }
     public void SetMaterial(Material mat = null)

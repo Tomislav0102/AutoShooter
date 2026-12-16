@@ -31,6 +31,7 @@ public class Archer : MonoBehaviour
                 _chargePair.Add((Charge)i,  null);
             }
             _playerLoco = value.loco.GetComponent<PlayerLoco>();
+            _playerCombat = GetComponent<PlayerCombat>();
         }
     }
     Brain _br;
@@ -43,6 +44,7 @@ public class Archer : MonoBehaviour
     Coroutine _rollCoroutine;
     [SerializeField] ParticleSystem psRoll;
     PlayerLoco _playerLoco;
+    PlayerCombat _playerCombat;
     #region DATA
     MyDuo<Charge, SoSkill> _chargePair;
     SoSkill _skillHeadshot;
@@ -259,45 +261,71 @@ public class Archer : MonoBehaviour
     //archers Ultimate (Evasion Roll) is not triggered by animation event
     void CallEv_OnUltimateActivated()
     {
-        if (Br.skills.myUltimate.skillId is not SkillId.EvasiveRoll)  return;
-        if (_rollCoroutine != null) StopCoroutine(_rollCoroutine);
-        _rollCoroutine = StartCoroutine(rollCoroutine());
-        return;
-        
-        IEnumerator rollCoroutine()
+        switch (Br.skills.myUltimate.skillId)
         {
-            if (!Br.loco.CanChangeMoveOverride(MoveOverrideType.Dash)) yield break;
-            Br.character.CharacterInjectData(GenChange.Add, Br.skills.myUltimate.passData.stats[0]);
-            Br.loco.Roll();
-            psRoll.Play();
-            Vector3 dir = _playerLoco.effJoystickValue == Vector2.zero ? Br.myTransform.forward : Utils.MakeV3(_playerLoco.effJoystickValue);
-            dir.Normalize();
-            float duration = 0.3f;
-            while (duration > 0)
-            {
-                duration -= Time.deltaTime;
-                Br.agent.velocity = 20f * dir;
-                yield return Ga.me.waitEndFrame;
-            }
-            psRoll.Stop();
-            Br.loco.CanChangeMoveOverride(MoveOverrideType.None);
+            case SkillId.EvasiveRoll:
+                evasiveRoll();
+                void evasiveRoll()
+                {
+                    if (_rollCoroutine != null) StopCoroutine(_rollCoroutine);
+                    _rollCoroutine = StartCoroutine(rollCoroutine());
+                    return;
+        
+                    IEnumerator rollCoroutine()
+                    {
+                        if (!Br.loco.CanChangeMoveOverride(MoveOverrideType.Dash)) yield break;
+                        Br.character.CharacterInjectData(GenChange.Add, Br.skills.myUltimate.passData.stats[0]);
+                        Br.loco.Roll();
+                        psRoll.Play();
+                        Vector3 dir = _playerLoco.effJoystickValue == Vector2.zero ? Br.myTransform.forward : Utils.MakeV3(_playerLoco.effJoystickValue);
+                        dir.Normalize();
+                        float duration = 0.3f;
+                        while (duration > 0)
+                        {
+                            duration -= Time.deltaTime;
+                            Br.agent.velocity = 20f * dir;
+                            yield return Ga.me.waitEndFrame;
+                        }
+                        psRoll.Stop();
+                        Br.loco.CanChangeMoveOverride(MoveOverrideType.None);
+                    }
+                }
+                break;
+            case SkillId.SpiritFalcon:
+                _playerLoco.Alert = Alertness.IgnoreAnimConstraint;
+                break;
         }
+
     }
     public void AnimEv_UltimateCallback(int num = 0)
     {
         switch (Br.skills.myUltimate.skillId)
         {
             case SkillId.SpiritFalcon:
+                _playerCombat.psCast.Play();
+                Vector3 randomDirection = Utils.MakeV3(Random.onUnitCircle);
                 PassData passData = new PassData()
                 {
                     hasConstantDirectionPush = true,
-                    constDirPower = Mathf.Max(100, Br.character.GetStat(Stats.KnockBack)),
-                    constDirection = new Vector3(0f,  Random.Range(0, 360), 0f)
+                    constDirPower = Mathf.Max(3, Br.character.GetStat(Stats.KnockBack)),
+                    constDirection = randomDirection
                 };
-                SpellMain spell = SpellMain.Sp(Br.skills.myUltimate.spell, Br);
+                SpellMain spell = SpellMain.Sp(Br.skills.myUltimate.spell, Br.myTransform.position, Quaternion.LookRotation(randomDirection));
                 spell.transporter.target = Br.myTransform;
                 spell.lifeTime = Br.skills.myUltimate.valueGeneric;
-                spell.InitializeMe(Br, passData);
+                spell.InitializeMe(Br, passData, () =>
+                {
+                    foreach (Brain validTarget in Ga.me.team.ValidTargets(Faction.GoodGuys))
+                    {
+                        validTarget.loco.LocoInjectOther(MoveOverrideType.None, int.MaxValue, Vector3.zero);
+                    }
+                });
+                StartCoroutine(delay());
+                IEnumerator delay()
+                {
+                    yield return Ga.me.wait05;
+                    _playerLoco.Alert = Alertness.Fighting;
+                }
                 break;
         }
     }

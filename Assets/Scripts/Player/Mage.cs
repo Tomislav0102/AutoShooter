@@ -35,7 +35,6 @@ public class Mage : MonoBehaviour, IIniBrain
     }
     Brain _br;
     [SerializeField] Transform spawnPoint;
-    [SerializeField] ParticleSystem psCast;
     PlayerCombat _playerCombat;
     int _numOfObjects;
     bool _isCasting; //debug. all attacks must finish before new animation event triggers a cast coroutine
@@ -339,7 +338,7 @@ public class Mage : MonoBehaviour, IIniBrain
             Debug.LogError("Still casting! Coroutine is taking too long or attack (animation) speed is too fast, fix needed!");
             return;
         }
-        psCast.Play();
+        _playerCombat.psCast.Play();
         StartCoroutine(castSequence());
         return;
         

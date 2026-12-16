@@ -4464,6 +4464,9 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 75cb4e481e204e84787f4542f946348f, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!4 &851573352
 Transform:
   m_ObjectHideFlags: 0
@@ -4654,14 +4657,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 885458251}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.8613345, z: -0, w: 0.5080384}
+  m_LocalRotation: {x: 0, y: 0.32556805, z: 0, w: 0.9455186}
   m_LocalPosition: {x: 12.63, y: 0, z: 6.54}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 336644276}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 118.934, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 38, z: 0}
 --- !u!114 &885458254
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10388,7 +10391,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1912262896}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 1
@@ -10440,7 +10443,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -11157,7 +11160,7 @@ GameObject:
   m_IsActive: 1
 --- !u!212 &2091295716
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -11214,6 +11217,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!4 &2091295717
 Transform:
   m_ObjectHideFlags: 0

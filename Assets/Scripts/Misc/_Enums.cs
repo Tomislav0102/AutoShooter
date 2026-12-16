@@ -50,7 +50,7 @@ public enum DropType { Gold, Xp, Heal, ItemSpell }
 public enum Element { Physical, Fire, Ice, Electricity, Poison, Magic }
 public enum Faction { GoodGuys, BadGuys, Neutral }
 public enum FactionToTarget { Ally, Enemy, Neutral }
-public enum Alertness { Relaxed, Alarmed, Fighting }
+public enum Alertness { Relaxed, Alarmed, Fighting, IgnoreAnimConstraint }
 public enum CombatEvent
 {
     Strike, 

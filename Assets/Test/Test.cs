@@ -20,25 +20,16 @@ public class Test : SerializedMonoBehaviour
     [Button]
     void AddS()
     {
-        _coroutine = StartCoroutine(Periods());
+        LocoInject(GenActivation.On);
 
     }
 
     [Button]
     void Remove()
     {
-        StopCoroutine(_coroutine);
         LocoInject(GenActivation.Off);
     }
 
-    IEnumerator Periods()
-    {
-        while (true)
-        {        
-            LocoInject(GenActivation.On);
-            yield return Ga.me.wait03;
-        }
-    }
     void LocoInject(GenActivation activation)
     {
         foreach (Brain validTarget in Ga.me.team.ValidTargets(Faction.GoodGuys))
