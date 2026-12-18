@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -34,8 +35,8 @@ public class Test : SerializedMonoBehaviour
     {
         foreach (Brain validTarget in Ga.me.team.ValidTargets(Faction.GoodGuys))
         {
-            validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.ConstantDirectional : MoveOverrideType.None, power, transform.forward);
-          //  validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.Magnet : MoveOverrideType.None, power, transform.position);
+          //  validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.ConstantDirectional : MoveOverrideType.None, power, transform.forward);
+          // validTarget.loco.LocoInjectOther(activation == GenActivation.On ? MoveOverrideType.Magnet : MoveOverrideType.None, power, transform.position);
         }
     }
 

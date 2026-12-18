@@ -306,9 +306,9 @@ public class Archer : MonoBehaviour
                 Vector3 randomDirection = Utils.MakeV3(Random.onUnitCircle);
                 PassData passData = new PassData()
                 {
-                    hasConstantDirectionPush = true,
-                    constDirPower = Mathf.Max(3, Br.character.GetStat(Stats.KnockBack)),
-                    constDirection = randomDirection
+                    moveOverride = MoveOverrideType.ConstantDirectional,
+                    moveOvrPower = Mathf.Max(3, Br.character.GetStat(Stats.KnockBack)),
+                    moveOvrVector = randomDirection
                 };
                 SpellMain spell = SpellMain.Sp(Br.skills.myUltimate.spell, Br.myTransform.position, Quaternion.LookRotation(randomDirection));
                 spell.transporter.target = Br.myTransform;
@@ -317,7 +317,7 @@ public class Archer : MonoBehaviour
                 {
                     foreach (Brain validTarget in Ga.me.team.ValidTargets(Faction.GoodGuys))
                     {
-                        validTarget.loco.LocoInjectOther(MoveOverrideType.None, int.MaxValue, Vector3.zero);
+                        validTarget.loco.InjectData(MoveOverrideType.None, int.MaxValue, Vector3.zero);
                     }
                 });
                 StartCoroutine(delay());
@@ -434,10 +434,10 @@ public class Archer : MonoBehaviour
                         {
                             PassData passData = new PassData()
                             {
+                                moveOverride = MoveOverrideType.KnockBack,
+                                moveOvrPower = skillExplode.passData.moveOvrPower,
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage(Element.Physical, 1f, skillExplode.passData.damagePair),
-                                hasKnockback = true,
-                                knockbackPower = skillExplode.passData.knockbackPower,
                             };
                             SpellMain spell = SpellMain.Sp(skillExplode.spell, arrowSpell.myTransform.position);
                             spell.visual.SetSpawnHeight(1.5f);

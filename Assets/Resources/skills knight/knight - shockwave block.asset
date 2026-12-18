@@ -29,19 +29,29 @@ MonoBehaviour:
     damagePair:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
-    spellsVelocity: {x: 0, y: 0}
+    isCritical: 0
     hasKnockback: 1
     knockbackPower: 10
     knockbackDirection: {x: 0, y: 0}
     hasDash: 0
     dashPower: 0
     dashDirection: {x: 0, y: 0}
+    hasConstantDirectionPush: 0
+    constDirPower: 0
+    constDirection: {x: 0, y: 0, z: 0}
+    hasMoveOverride: 1
+    moveOverride: 1
+    moveOvrPower: 10
+    moveOvrVector: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 0
     stats: []
     hasEffect: 0
     effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 0

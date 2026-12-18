@@ -21,8 +21,8 @@ public class SpellGroup : MonoBehaviour
     {
         PassData pdDash = new PassData()
         {
-            hasDash =  true,
-            dashPower = Ga.me.gameData.dashPower
+            moveOverride = MoveOverrideType.Dash,
+            moveOvrPower = Ga.me.gameData.dashPower
         };
         SpellMain dash = Instantiate(Ga.me.spells.dash, brain.myTransform.position, Quaternion.identity, Ga.me.spells.myTransform);
         dash.transporter.target = brain.myTransform;
@@ -35,11 +35,11 @@ public class SpellGroup : MonoBehaviour
         int knockBackPower = Mathf.Max(20, brain.character.GetStat(Stats.KnockBack));
         PassData pdContactDamage = new PassData()
         {
+            moveOverride = MoveOverrideType.KnockBack,
+            moveOvrPower = knockBackPower,
+            moveOvrVector =  knockBackDir2,
             hasDamage = true,
             damagePair = damage,
-            hasKnockback = true,
-            knockbackPower = knockBackPower,
-            knockbackDirection =  knockBackDir2,
         };
         SpellMain contactDam = Instantiate(Ga.me.spells.contactDamage, brain.myTransform.position, Quaternion.identity, Ga.me.spells.myTransform);
         contactDam.transporter.target = brain.myTransform;

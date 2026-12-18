@@ -2928,7 +2928,7 @@ PrefabInstance:
       objectReference: {fileID: 5165482686685167941}
     - target: {fileID: 5419413698751178251, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: singleAttack
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5505578628073212075, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: serializationData.Prefab
@@ -2954,6 +2954,10 @@ PrefabInstance:
       propertyPath: myRenderer
       value: 
       objectReference: {fileID: 5165482686685167941}
+    - target: {fileID: 6301995735441378574, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
+      propertyPath: lookAtTarget
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6301995735441378574, guid: 2d9f21ac9e822054caa226ede5008abe, type: 3}
       propertyPath: myMaterials.Array.size
       value: 2

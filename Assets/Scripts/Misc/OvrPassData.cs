@@ -20,18 +20,11 @@ public class PassData
     public bool hasDamage;
     [ShowIf(nameof(hasDamage))] public MyDuo<Element, float> damagePair;
     [ReadOnly] public bool isCritical;
-    
-    public bool hasKnockback;
-    [ShowIf(nameof(hasKnockback))] public int knockbackPower;
-    [ShowIf(nameof(hasKnockback)), ReadOnly] public Vector2 knockbackDirection; //ignored if = Vector2.zero
-    
-    public bool hasDash;
-    [ShowIf(nameof(hasDash))] public int dashPower;
-    [ShowIf(nameof(hasDash)), ReadOnly] public Vector2 dashDirection;
 
-    public bool hasConstantDirectionPush;
-    [ShowIf(nameof(hasKnockback))] public int constDirPower;
-    [ShowIf(nameof(hasKnockback)), ReadOnly] public Vector3 constDirection; //ignored if = Vector3.zero
+    public MoveOverrideType moveOverride;
+    bool ShowMoveOverride() => moveOverride != MoveOverrideType.None;
+    [ShowIf(nameof(ShowMoveOverride))] public int moveOvrPower;
+    [ReadOnly, ShowIf(nameof(ShowMoveOverride))] public Vector3 moveOvrVector;
 
     public bool hasManaShield;
     [ShowIf(nameof(hasManaShield))] public int manaShieldPoints;

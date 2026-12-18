@@ -26,10 +26,10 @@ public class EffectScreen : MonoBehaviour, IIniSpell
             Spell.HitGeneric<Brain>(item, out Brain targetBrain);
             if (targetBrain == null || targetBrain == Spell.OwnersBrain || !Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) continue;
             
-            Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
+            if (Spell.OwnersBrain.trap is null) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
             hitBrain = true;
         }
-        if (!hitBrain && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
+        if (!hitBrain && Spell.OwnersBrain.trap is null && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
 
     }
 }

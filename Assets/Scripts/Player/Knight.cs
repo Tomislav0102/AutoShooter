@@ -270,10 +270,10 @@ public class Knight : MonoBehaviour, IIniBrain
 
         PassData passData = new PassData()
         {
+            moveOverride = MoveOverrideType.KnockBack,
+            moveOvrPower = Br.character.GetStat(Stats.KnockBack),
             hasDamage = true,
             damagePair = totalDamage,
-            hasKnockback = true,
-            knockbackPower = Br.character.GetStat(Stats.KnockBack),
             hasEffect = addEffect,
             effects = new BuffEffects[2] { executioner, bleeding },
             hasStats = addArmorBreaker,
@@ -513,8 +513,8 @@ public class Knight : MonoBehaviour, IIniBrain
                     if (_skillShockwaveBlock is null) return;
                     PassData passData = new PassData()
                     {
-                        hasKnockback = true,
-                        knockbackPower = Br.character.GetStat(Stats.KnockBack) + _skillShockwaveBlock.passData.knockbackPower,
+                        moveOverride = MoveOverrideType.KnockBack,
+                        moveOvrPower = Br.character.GetStat(Stats.KnockBack) + _skillShockwaveBlock.passData.moveOvrPower,
                     };
                     StartCoroutine(delay());
                     return;

@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
-  m_Name: archer - spirit falcon
+  m_Name: mage arcane - gravity well
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
-  description: Summons a spectral birds for (valueGeneric) that swoop across the map in a random direction and push all enemies
-  levelUpEffect: Increase duration
-  skillId: 131
+  description: Spawns a well that attracts enemies like a magnet. Every new cast (attack) removes old ones and spawns a new ones, always kkeping the same number of wells.
+  levelUpEffect: Increase well count.
+  skillId: 95
   icon: {fileID: 0}
-  skillType: 2
+  skillType: 0
   level: 0
-  cooldownTime: 20
+  cooldownTime: 0
   hasSpell: 1
-  spell: {fileID: 3705539064491271996, guid: 58ecfeca2796b4441ab445deda9bcd11, type: 3}
+  spell: {fileID: 8316620785378533229, guid: f8b81d9f34d107f438abc4a3577d9068, type: 3}
   spellGroup: {fileID: 0}
   hasPassData: 0
   passData:
@@ -39,6 +39,9 @@ MonoBehaviour:
     hasConstantDirectionPush: 0
     constDirPower: 0
     constDirection: {x: 0, y: 0, z: 0}
+    hasMagnet: 0
+    magnetPower: 0
+    magnetPosition: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 0
@@ -50,6 +53,6 @@ MonoBehaviour:
       <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
-  hasGeneric: 1
-  valueGeneric: 8
+  hasGeneric: 0
+  valueGeneric: 0
   valueGenericArray: []

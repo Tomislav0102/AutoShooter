@@ -13,7 +13,7 @@ public class Brain : MonoBehaviour
     public NavMeshAgent agent;
     [SerializeField] Transform fakeShadow;
     [SerializeField] Transform parPs;
-    Trap _trap;
+    [HideInInspector] public Trap trap;
     [Title("Body")]
     public GenOrder skin;
     [SerializeField] GameObject characterGo, healthGo, locoGo, combatGo, uiGo;
@@ -32,10 +32,10 @@ public class Brain : MonoBehaviour
     
     void Awake()
     {
-        _trap = GetComponent<Trap>();
-        if (_trap != null)
+        trap = GetComponent<Trap>();
+        if (trap != null)
         {
-            _trap.Br = this;
+            trap.Br = this;
             return;
         }
         

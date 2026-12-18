@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1179113758840321005, guid: d75cb5f00777a764abfa004b212fcbca, type: 3}
       propertyPath: <Faction>k__BackingField
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3399166547194561352, guid: d75cb5f00777a764abfa004b212fcbca, type: 3}
       propertyPath: spellPrefab
@@ -97,16 +97,19 @@ MonoBehaviour:
     myBrain: {fileID: 0}
     hasDamage: 1
     damagePair:
-      <Key>k__BackingField: 01000000
+      <Key>k__BackingField: 01000000i
       <Value>k__BackingField:
-      - 5
-    spellsVelocity: {x: 0, y: 0}
+      - 20
+    isCritical: 0
     hasKnockback: 0
     knockbackPower: 0
     knockbackDirection: {x: 0, y: 0}
     hasDash: 0
     dashPower: 0
     dashDirection: {x: 0, y: 0}
+    hasConstantDirectionPush: 0
+    constDirPower: 0
+    constDirection: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 0
@@ -114,8 +117,10 @@ MonoBehaviour:
     hasEffect: 1
     effects:
     - myBrain: {fileID: 0}
+      value: 2
+      permanent: 0
+      <Duration>k__BackingField: 3
       effect: 9
-      data:
-        value: 1
-        permanent: 0
-        <Duration>k__BackingField: 5
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []

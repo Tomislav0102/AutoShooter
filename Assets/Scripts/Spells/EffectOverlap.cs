@@ -33,11 +33,11 @@ public class EffectOverlap : MonoBehaviour, IIniSpell
 
                 void optimizedOverlap()
                 {
-                    Collider[] collsNonAlloc = new Collider[10];
-                    int numNonAlloc = Physics.OverlapSphereNonAlloc(Spell.myTransform.position, Spell.areaOfEffect * 0.5f, collsNonAlloc, layerMask);
+                    colliders = new Collider[10];
+                    int numNonAlloc = Physics.OverlapSphereNonAlloc(Spell.myTransform.position, Spell.areaOfEffect * 0.5f, colliders, layerMask);
                     for (int i = 0; i < numNonAlloc; i++)
                     {
-                        if (false) print(collsNonAlloc[i].name);
+                        print(colliders[i].name);
                     }
                 }
 
@@ -58,10 +58,10 @@ public class EffectOverlap : MonoBehaviour, IIniSpell
             Spell.HitGeneric(item, out Brain targetBrain);
             if (targetBrain == null || targetBrain == Spell.OwnersBrain || !Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) continue;
             
-            Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
+            if (Spell.OwnersBrain.trap is null) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
             hitBrain = true;
         }
-        if (!hitBrain && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
+        if (!hitBrain && Spell.OwnersBrain.trap is null && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
     }
 
 }

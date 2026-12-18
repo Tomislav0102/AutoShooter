@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
+  m_Name: archer - spirit falcon (ult)
+  m_EditorClassIdentifier: Assembly-CSharp::SoSkill
+  description: Summons a spectral birds for (valueGeneric) that swoop across the map in a random direction and push all enemies
+  levelUpEffect: Increase duration
+  skillId: 131
+  icon: {fileID: 0}
+  skillType: 2
+  level: 0
+  cooldownTime: 20
+  hasSpell: 1
+  spell: {fileID: 3705539064491271996, guid: 58ecfeca2796b4441ab445deda9bcd11, type: 3}
+  spellGroup: {fileID: 0}
+  hasPassData: 1
+  passData:
+    myBrain: {fileID: 0}
+    hasDamage: 0
+    damagePair:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
+    isCritical: 0
+    moveOverride: 0
+    moveOvrPower: 0
+    moveOvrVector: {x: 0, y: 0, z: 0}
+    hasManaShield: 0
+    manaShieldPoints: 0
+    hasStats: 0
+    stats: []
+    hasEffect: 0
+    effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
+  hasAfterSpells: 0
+  afterSpells: []
+  hasGeneric: 1
+  valueGeneric: 8
+  valueGenericArray: []

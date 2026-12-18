@@ -1,9 +1,7 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Sirenix.OdinInspector;
 using UnityEngine.Serialization;
-using Random = UnityEngine.Random;
 
 public class EffectTrigger : MonoBehaviour, IIniSpell
 {
@@ -40,10 +38,10 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
             Spell.HitGeneric(item, out Brain targetBrain);
             if (targetBrain == null || targetBrain == Spell.OwnersBrain) continue;
             
-            Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
+            if (Spell.OwnersBrain.trap is null) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
             hitBrain = true;
         }
-        if (!hitBrain) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
+        if (!hitBrain && Spell.OwnersBrain.trap is null) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
     }
 
 
@@ -59,7 +57,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
         {
             critCalculation();
             Spell.HitGeneric(targetBrain, out _);
-            if (Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
+            if (Spell.OwnersBrain.trap is null && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, targetBrain, Spell.specialty);
             switch (Spell.specialty)
             {
                 case SpellMain.Specialty.Projectile:
@@ -77,6 +75,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
 
             void critCalculation()
             {
+                if (Spell.OwnersBrain.trap is not null) return;
                 bool crit = Random.value < Spell.OwnersBrain.character.GetStat(Stats.CritChance) * 0.01f;
                 if (Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherOpeningVolley) == 1f && targetBrain.health.IsAtFullHealth()) crit = true;
                 if (crit)
@@ -88,7 +87,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
         }
         else if (detectObstacles) 
         {
-            if (Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
+            if (Spell.OwnersBrain.trap is null && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
             Spell.MyPhase = SpellMain.Phase.OutroParticle;
         }
        

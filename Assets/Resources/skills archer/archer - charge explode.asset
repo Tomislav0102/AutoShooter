@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: archer - charge explode
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
   description: Explosion on hit
-  levelUpEffect: Increase chance of spawn (valueGeneric), radius (stats) and knockback
-    (stats)
+  levelUpEffect: Increase chance of spawn (valueGeneric), radius (stats) and knockback (stats)
   skillId: 115
   icon: {fileID: 0}
   skillType: 0
@@ -28,7 +27,7 @@ MonoBehaviour:
     myBrain: {fileID: 0}
     hasDamage: 1
     damagePair:
-      <Key>k__BackingField: 00000000
+      <Key>k__BackingField: 00000000i
       <Value>k__BackingField:
       - 20
     isCritical: 0
@@ -38,6 +37,13 @@ MonoBehaviour:
     hasDash: 0
     dashPower: 0
     dashDirection: {x: 0, y: 0}
+    hasConstantDirectionPush: 0
+    constDirPower: 0
+    constDirection: {x: 0, y: 0, z: 0}
+    hasMoveOverride: 1
+    moveOverride: 1
+    moveOvrPower: 10
+    moveOvrVector: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 1

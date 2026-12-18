@@ -48,7 +48,7 @@ public class Skills : MonoBehaviour, IIniBrain
             }
             if (useMage)
             {
-                OvrLevelSpecificSkill(SkillId.MeteorStrike);
+                OvrLevelSpecificSkill(SkillId.GravityWell);
             }
             if (useArcher)
             {

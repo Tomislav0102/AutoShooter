@@ -23,7 +23,6 @@ public class SpellVisual : MonoBehaviour, IIniSpell
         {
             _spell = value;
             if (!Ga.me.gameData.showParticles) return;
-            _spell.onPhaseChange += CallEv_PhaseChange;
             if (psDefault != null)
             {
                 _lightDefault = psDefault.GetComponent<Light>();
@@ -142,27 +141,6 @@ public class SpellVisual : MonoBehaviour, IIniSpell
         myLight.enabled = false;
     }
 
-    void OnDisable()
-    {
-        Spell.onPhaseChange -= CallEv_PhaseChange;
-    }
 
-    void CallEv_PhaseChange(SpellMain.Phase phase)
-    {
-        switch (phase)
-        {
-            case SpellMain.Phase.Warning:
-                break;
-            case SpellMain.Phase.IntroParticle:
-                PlayDefault();
-                break;
-            case SpellMain.Phase.SpellRuns:
-                break;
-            case SpellMain.Phase.OutroParticle:
-            case SpellMain.Phase.End:
-                StopDefault();
-                break;
-        }
-    }
 }
 

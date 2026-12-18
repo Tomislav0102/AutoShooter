@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
+  m_Name: mage arcane - rift of reprisal
+  m_EditorClassIdentifier: Assembly-CSharp::SoSkill
+  description: Spawns a rift that absorbs enemy projectiles and converts them into seeking magic darts. Rift despawns after its lifetime runs out.
+  levelUpEffect: Increases rift lifetime.
+  skillId: 94
+  icon: {fileID: 0}
+  skillType: 0
+  level: 0
+  cooldownTime: 0
+  hasSpell: 1
+  spell: {fileID: 1477725482581989170, guid: e2a350d359c9d004cba691c9f2c9a120, type: 3}
+  spellGroup: {fileID: 0}
+  hasPassData: 0
+  passData:
+    myBrain: {fileID: 0}
+    hasDamage: 0
+    damagePair:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
+    isCritical: 0
+    hasKnockback: 0
+    knockbackPower: 0
+    knockbackDirection: {x: 0, y: 0}
+    hasDash: 0
+    dashPower: 0
+    dashDirection: {x: 0, y: 0}
+    hasConstantDirectionPush: 0
+    constDirPower: 0
+    constDirection: {x: 0, y: 0, z: 0}
+    hasMagnet: 0
+    magnetPower: 0
+    magnetPosition: {x: 0, y: 0, z: 0}
+    hasManaShield: 0
+    manaShieldPoints: 0
+    hasStats: 0
+    stats: []
+    hasEffect: 0
+    effects: []
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
+  hasAfterSpells: 0
+  afterSpells: []
+  hasGeneric: 0
+  valueGeneric: 0
+  valueGenericArray: []

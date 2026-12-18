@@ -12,7 +12,6 @@ public class Trap : MonoBehaviour, IIniBrain
         {
             _br = value;
             value.myCollider.enabled = true;
-            value.myCollider.radius = value.character.GetStat(Stats.BodySize) * 0.01f * 0.5f;
             OvrPassData ovr = GetComponent<OvrPassData>();
             if (ovr != null) _pd = ovr.passData; 
             switch (activationType)
@@ -45,7 +44,8 @@ public class Trap : MonoBehaviour, IIniBrain
     void InstantiateSpell()
     {
         SpellMain spellInstantiated = Instantiate(spellPrefab, Br.myTransform.position, Quaternion.identity, Ga.me.spells.myTransform);
-        if (sizeOfTrapDefinesSizeOfSpell) spellInstantiated.areaOfEffect = Br.character.GetStat(Stats.BodySize) * 0.01f;
+        spellInstantiated.lifeTime = -1;
+        if (sizeOfTrapDefinesSizeOfSpell) spellInstantiated.areaOfEffect = Br.myTransform.localScale.x * 0.5f;
         if (_pd == null) spellInstantiated.InitializeMe(Br);
         else spellInstantiated.InitializeMe(Br, _pd);
     }

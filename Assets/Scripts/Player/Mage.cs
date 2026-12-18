@@ -8,6 +8,7 @@ using Random = UnityEngine.Random;
 
 public class Mage : MonoBehaviour, IIniBrain
 {
+    public Transform testTransform;
     public Brain Br
     {
         get => _br;
@@ -58,6 +59,8 @@ public class Mage : MonoBehaviour, IIniBrain
     SoSkill _skillGlacialShield;
     SpellMain _spellGlacialShield;
     bool _canGlacialShield;
+    SoSkill _skillRiftOfReprisal;
+    SoSkill _skillGravityWell;
     #endregion
 
     
@@ -136,10 +139,10 @@ public class Mage : MonoBehaviour, IIniBrain
                 _spellDragonsBreath.areaOfEffect += newSkill.passData.stats[0].value;
                 PassData pd = new PassData()
                 {
+                    moveOverride = MoveOverrideType.KnockBack,
+                    moveOvrPower = Br.character.GetStat(Stats.KnockBack) + newSkill.passData.moveOvrPower,
                     hasDamage = true,
                     damagePair = Br.character.GetDamage(Element.Fire, 0.1f, newSkill.passData.damagePair),
-                    hasKnockback = true,
-                    knockbackPower = newSkill.passData.knockbackPower,
                     hasEffect = true,
                     effects = newSkill.passData.effects,
                 };
@@ -232,6 +235,12 @@ public class Mage : MonoBehaviour, IIniBrain
                 break;
             case SkillId.PermafrostSkin:
                 _skillPermafrostSkin = newSkill;
+                break;
+            case SkillId.RiftOfReprisal:
+                _skillRiftOfReprisal = newSkill;
+                break;
+            case SkillId.GravityWell:
+                _skillGravityWell = newSkill;
                 break;
             case SkillId.Armageddon: //ultimate
             case SkillId.Blizzard: //frozen effect should have a duration of tick time in SpellPeriod component
@@ -420,11 +429,11 @@ public class Mage : MonoBehaviour, IIniBrain
                             {
                                 PassData containerMeteor = new PassData()
                                 {
+                                    moveOverride = MoveOverrideType.KnockBack,
+                                    moveOvrPower = Br.character.GetStat(Stats.KnockBack) + skill.passData.moveOvrPower,
+                                    moveOvrVector = Random.insideUnitSphere.normalized,
                                     hasDamage = true,
                                     damagePair = Br.character.GetDamage(Element.Physical, 1f, skill.passData.damagePair),
-                                    hasKnockback = true,
-                                    knockbackPower = skill.passData.knockbackPower,
-                                    knockbackDirection = Random.insideUnitSphere.normalized
                                 };
                                 SpellMain meteorStrike = SpellMain.Sp(skill.spell, targetsMeteor[targetCounter]);
                                 targetCounter = (1 + targetCounter) % targetsMeteor.Count;
@@ -438,8 +447,8 @@ public class Mage : MonoBehaviour, IIniBrain
                         burn.myBrain = Br;
                         PassData pdFireNova = new PassData()
                         {
-                            hasKnockback = true,
-                            knockbackPower = skill.passData.knockbackPower + Br.character.GetStat(Stats.KnockBack),
+                            moveOverride = MoveOverrideType.KnockBack,
+                            moveOvrPower = Br.character.GetStat(Stats.KnockBack) + skill.passData.moveOvrPower,
                             hasDamage = true,
                             damagePair = Br.character.GetDamage(Element.Physical, 1f, skill.passData.damagePair),
                             hasEffect = true,
@@ -540,6 +549,30 @@ public class Mage : MonoBehaviour, IIniBrain
                         spellIceSpear.transporter.pierce = Br.character.GetStat(Stats.Piercing) + (int)skill.passData.stats[0].value;
                         spellIceSpear.InitializeMe(Br, pdIceSpear);
                         break;
+                    case SkillId.RiftOfReprisal:
+                        break;
+                    case SkillId.GravityWell:
+                        gravityWell();
+                        void gravityWell()
+                        {
+                            SpellMain spell = SpellMain.Sp(skill.spell, testTransform.position, Quaternion.identity);
+                            PassData passData = new PassData()
+                            {
+                                moveOverride = MoveOverrideType.Magnet,
+                                moveOvrPower = 10,
+                                moveOvrVector = testTransform.position,
+                            };
+                            spell.lifeTime = 5;
+                            spell.areaOfEffect = 3;
+                            spell.InitializeMe(Br, passData, () =>
+                            {
+                                foreach (Collider item in spell.collidersDetected)
+                                {
+                                    item.GetComponent<Brain>().loco.InjectData(MoveOverrideType.None, int.MaxValue, Vector3.zero);
+                                }
+                            });
+                        }
+                        break;
                 }
             }
 
@@ -574,10 +607,10 @@ public class Mage : MonoBehaviour, IIniBrain
                 }
                 PassData pdArmageddon = new PassData()
                 {
+                    moveOverride = MoveOverrideType.KnockBack,
+                    moveOvrPower = Br.character.GetStat(Stats.KnockBack) + Br.skills.myUltimate.passData.moveOvrPower,
                     hasDamage = true,
                     damagePair = Br.character.GetDamage(new Element[2] { Element.Physical, Element.Fire }, 1f, Br.skills.myUltimate.passData.damagePair),
-                    hasKnockback = true,
-                    knockbackPower = Br.character.GetStat(Stats.KnockBack),
                     hasEffect =  true,
                     effects = Br.skills.myUltimate.passData.effects
                 };

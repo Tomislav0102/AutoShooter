@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class EffectInterrupt : MonoBehaviour, IIniSpell
 {
@@ -15,7 +16,7 @@ public class EffectInterrupt : MonoBehaviour, IIniSpell
 
     [SerializeField] SpellMain.CounteringSpellEffect effect;
     [SerializeField] SpellMain.Specialty[] spellsToInterrupt;
-
+    [SerializeField] UnityEvent onOtherHitEv;
     
 
     public void OnTriggerEnterCallBack(Collider other)
@@ -53,6 +54,9 @@ public class EffectInterrupt : MonoBehaviour, IIniSpell
                         targetSpell.transporter.ReflectProjectile(Spell.OwnersBrain);
                         break;
                 }
+                break;
+            case SpellMain.CounteringSpellEffect.Other:
+                onOtherHitEv?.Invoke();
                 break;
         }
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using Sirenix.OdinInspector;
+using UnityEngine.Serialization;
 
 
 public class SpellMain : MonoBehaviour
@@ -22,7 +23,7 @@ public class SpellMain : MonoBehaviour
         Melee,
         Projectile
     }
-    public enum CounteringSpellEffect { Nullify, Reflect }
+    public enum CounteringSpellEffect { Nullify, Reflect, Other }
 
     #endregion
     System.Action _onAfterSpell;
@@ -99,6 +100,7 @@ public class SpellMain : MonoBehaviour
                 case Phase.Warning:
                     break;
                 case Phase.IntroParticle:
+                    visual.PlayDefault();
                     break;
                 case Phase.SpellRuns:
                     _timerPhase = 0f;
@@ -110,6 +112,9 @@ public class SpellMain : MonoBehaviour
                         MyPhase = Phase.SpellRuns;
                         return;
                     }
+                    visual.StopDefault();
+                    // mySphereCollider.enabled = false;
+                    // myCapsuleCollider.enabled = false;
                     _onAfterSpell?.Invoke();
                     foreach (Brain item in _targetsBuff)
                     {
@@ -146,9 +151,9 @@ public class SpellMain : MonoBehaviour
         get => _forcePause;
         set
         {
-            _forcePause = value;
             if (value)
             {
+                print(1);
                 visual.StopDefault();
                 return;
             }
@@ -173,6 +178,14 @@ public class SpellMain : MonoBehaviour
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigEnter;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigExit;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collision> onCollEnter;
+    [Button]
+    void ShowCollidersDetected()
+    {
+        foreach (Collider item in collidersDetected)
+        {
+            print(item.name);
+        }
+    }
 
     #region INITIALIZATION
     /// <summary>
@@ -283,8 +296,9 @@ public class SpellMain : MonoBehaviour
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
         if (pd.hasManaShield) targetsBrain.health.HealthInjectDataManaShield(pd.manaShieldPoints);
-        if (pd.hasDash) targetsBrain.loco.LocoInjectDash(pd.dashPower, pd.dashDirection);
-
+        
+        moveOverride(targetsBrain);
+        
         if (pd.hasEffect)
         {
             for (int i = 0; i < pd.effects.Length; i++)
@@ -300,14 +314,6 @@ public class SpellMain : MonoBehaviour
                 targetsBrain.character.CharacterInjectData(GenChange.Add, pd.stats[i]);
                 if (removeBuffsAfterEnd) _targetsBuff.Add(targetsBrain);
             }
-        }
-        if (pd.hasKnockback)
-        {
-            targetsBrain.loco.LocoInjectKnockback(pd.myBrain.myTransform.position, pd.knockbackPower, pd.knockbackDirection);
-        }
-        if (pd.hasConstantDirectionPush)
-        {
-            targetsBrain.loco.LocoInjectOther(MoveOverrideType.ConstantDirectional, pd.constDirPower, pd.constDirection);
         }
         if (!pd.hasDamage) return;
         if (targetsBrain.status.HasEffect(Status.Effect.Invulnerable))
@@ -357,6 +363,20 @@ public class SpellMain : MonoBehaviour
             }
             return false;
         }
+        void moveOverride(Brain brain)
+        {
+            Vector3 v3 = pd.moveOvrVector;
+            switch (pd.moveOverride)
+            {
+                case MoveOverrideType.None:
+                    return;
+                case MoveOverrideType.KnockBack:
+                    if (v3.Equals(Vector3.zero)) v3 = Utils.Direction(OwnersBrain.myTransform.position, brain.myTransform.position);
+                    break;
+            }
+            brain.loco.InjectData(pd.moveOverride, pd.moveOvrPower, v3);
+        }
+
     }
 
     //used by Auras, Zones etc...

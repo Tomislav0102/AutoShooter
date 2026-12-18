@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,7 +39,7 @@ public class Loco : MonoBehaviour, IIniBrain
     public Animator anim;
     [HideInInspector] public float moveSpeed = 1;
     [SerializeField] int knockBackResistance;
-    
+    public bool lookAtTarget = true;
     [field:SerializeField, ReadOnly] public bool IsMoving { get; private set; }
     Coroutine _pushCoroutine;
     public MoveOverrideType MoveOverride
@@ -104,38 +105,34 @@ public class Loco : MonoBehaviour, IIniBrain
     #endregion
 
     #region TOOLS
-
-    public void LocoInjectDash(int power, Vector2 direction)
-    {
-        if (!CanChangeMoveOverride(MoveOverrideType.Dash)) return;
-        
-        moveOverrideEv?.Invoke(Vector3.zero);
-        Vector3 dashDirection = direction.Equals(Vector2.zero) ? Br.myTransform.forward : Utils.MakeV3(direction);
-        PushMethod(dashDirection, power);
-    }
-
-    public void LocoInjectKnockback(Vector3 center, int power, Vector2 direction)
-    {
-        if (Br.character.GetStat(Stats.MoveSpeed) <= 0) return; //rooted agent, knockback should not work?
-        if (!CanChangeMoveOverride(MoveOverrideType.KnockBack)) return;
-        
-        moveOverrideEv?.Invoke(Vector3.zero);
-        Vector3 dirKnockback;
-        if (direction.Equals(Vector2.zero)) dirKnockback = Utils.Direction(center, Br.myTransform.position);
-        else dirKnockback = Utils.MakeV3(direction);
-        PushMethod(dirKnockback, power);
-    }
-
-    public void LocoInjectOther(MoveOverrideType overrideType, int power, Vector3 v3)
+    public void InjectData(MoveOverrideType overrideType, int power, Vector3 vector3)
     {
         if (!CanChangeMoveOverride(overrideType)) return;
         int diff = power - knockBackResistance;
-        if (diff <= 0) return;
-        Br.agent.ResetPath();
-        moveOverrideEv?.Invoke(diff * v3);
+        switch (overrideType)
+        {
+            case MoveOverrideType.KnockBack:
+                if (diff <= 0) return;
+                if (Br.character.GetStat(Stats.MoveSpeed) <= 0) return; //rooted agent, knockback should not work?
+                PushMethod(vector3, diff);
+                break;
+            case MoveOverrideType.Dash:
+                Vector3 dashDirection = vector3.Equals(Vector3.zero) ? Br.myTransform.forward : vector3;
+                PushMethod(dashDirection, power);
+                break;
+            case MoveOverrideType.ConstantDirectional:
+                if (diff <= 0) return;
+                vector3 *= diff;
+                Br.agent.ResetPath();
+                break;
+            case MoveOverrideType.Magnet:
+                if (diff <= 0) return;
+                Br.agent.ResetPath();
+                break;
+        }
+        moveOverrideEv?.Invoke(vector3);
     }
 
-    
     void PushMethod(Vector3 dir, int intensity = 1)
     {
         float timer = Ga.me.gameData.dashTime;

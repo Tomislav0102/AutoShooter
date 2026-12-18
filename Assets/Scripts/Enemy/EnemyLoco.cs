@@ -33,7 +33,6 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
     [SerializeField] Behavior behIdlingDefault;
     [SerializeField] Behavior behFightingDefault;
     [ReadOnly, ShowInInspector] Behavior _behCurrent;
-    [SerializeField] bool useLookAt = true;
     [SerializeField] bool isStationary = false;
     [SerializeField] EnemyCombat eCombat;
 
@@ -166,7 +165,6 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
         
         void stationary()
         {
-           // if (!Br.loco.OvrOrientation) return; //maybe will cause bugs
             if (_stationaryIsTurning) Br.myTransform.Rotate(_stationaryRotAxis, _timerStationary * 0.2f);
 
             _timerStationary += Time.deltaTime;
@@ -180,7 +178,7 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
 
         void lookAtTarget()
         {
-            if (!useLookAt) return;
+            if (!Br.loco.lookAtTarget) return;
             if (Br.combat.MyTarget is null) return;
             
             Quaternion rot = Quaternion.LookRotation(Utils.Direction(Br.myTransform.position, Br.combat.MyTarget.myTransform.position));
