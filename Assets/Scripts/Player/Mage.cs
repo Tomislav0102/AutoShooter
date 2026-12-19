@@ -1,10 +1,8 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Serialization;
-using Random = UnityEngine.Random;
 
 public class Mage : MonoBehaviour, IIniBrain
 {
@@ -42,7 +40,7 @@ public class Mage : MonoBehaviour, IIniBrain
 
     #region SKILLS
     SoSkill _skillPyromania;
-    BuffStats[] _buffsPyromania = Array.Empty<BuffStats>();
+    BuffStats[] _buffsPyromania = System.Array.Empty<BuffStats>();
     SoSkill _skillPermafrostSkin;
     BuffStats _buffPermafrostSkin;
     List<SoSkill> _activeSkills = new List<SoSkill>();
@@ -550,6 +548,42 @@ public class Mage : MonoBehaviour, IIniBrain
                         spellIceSpear.InitializeMe(Br, pdIceSpear);
                         break;
                     case SkillId.RiftOfReprisal:
+                        riftOfReprisal();
+                        void riftOfReprisal()
+                        {
+                            Vector3 pos = Vector3.zero;
+                            bool canSpawn = false;
+                            Collider[] colliders = new Collider[10];
+                            int safeCounter = 0;
+                            while (!canSpawn)
+                            {
+                                pos = Utils.GetRandomPositionOnScreen(Ga.me.levelManager.spawnArea);
+                                int numOfHits = Physics.OverlapSphereNonAlloc(pos, 2f, colliders, Utils.MyLayer(Ga.me.gameData.laySpellInterrupt));
+                                canSpawn = true;
+                                safeCounter++;
+                               // print(safeCounter);
+                                if (safeCounter > 50) return;
+                                for (int i = 0; i < numOfHits; i++)
+                                {
+                                    if (colliders[i].GetComponent<SpellRiftOfReprisal>() is null) continue;
+                                    canSpawn = false;
+                                    break;
+                                }
+                            }
+
+                            SpellMain spell = SpellMain.Sp(skill.spell, pos, Quaternion.identity);
+                            spell.lifeTime = skill.valueGeneric;
+                            spell.InitializeMe(Br);
+                            PassData passData = new PassData()
+                            {
+                                hasDamage = true,
+                                damagePair = Br.character.GetDamage(Element.Magic)
+                            };
+                            SpellRiftOfReprisal rift = spell.GetComponent<SpellRiftOfReprisal>();
+                            int beamNumber = Mathf.Max(3, Br.character.GetStat(Stats.Projectiles));
+                            rift.Spell = spell;
+                            rift.Initialize(passData, beamNumber);
+                        }
                         break;
                     case SkillId.GravityWell:
                         gravityWell();

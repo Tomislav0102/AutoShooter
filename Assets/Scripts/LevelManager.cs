@@ -151,14 +151,14 @@ public class LevelManager : MonoBehaviour
         int num = Random.Range(enGroup.numOfEnemiesRange.x, enGroup.numOfEnemiesRange.y);
         for (int i = 0; i < num; i++)
         {
-            Instantiate(enGroup.brainsRandom[Random.Range(0, enGroup.brainsRandom.Length)], Utils.GetRandomPosition(spawnArea), Quaternion.identity, parEnemies);
+            Instantiate(enGroup.brainsRandom[Random.Range(0, enGroup.brainsRandom.Length)], Utils.GetRandomPositionOnMap(spawnArea), Quaternion.identity, parEnemies);
             yield return null;
         }
         for (int i = 0; i < enGroup.brainsGuaranteed.Length(); i++)
         {
             for (int j = 0; j < enGroup.brainsGuaranteed.GetValue(i); j++)
             {
-                Instantiate(enGroup.brainsGuaranteed.GetKey(i), Utils.GetRandomPosition(spawnArea), Quaternion.identity, parEnemies);
+                Instantiate(enGroup.brainsGuaranteed.GetKey(i), Utils.GetRandomPositionOnMap(spawnArea), Quaternion.identity, parEnemies);
                 yield return null;
             }
         }

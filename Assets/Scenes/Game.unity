@@ -2445,7 +2445,7 @@ Transform:
   m_GameObject: {fileID: 885458251}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.32556805, z: 0, w: 0.9455186}
-  m_LocalPosition: {x: -0.29, y: 0, z: 4.22}
+  m_LocalPosition: {x: -0.44, y: 0, z: 3.37}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5444,7 +5444,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3058784301376628887, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -3.53
       objectReference: {fileID: 0}
     - target: {fileID: 3058784301376628887, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5492,7 +5492,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5022236844178524051, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: singleAttack
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5886414157575731664, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: testTransform
@@ -7216,6 +7216,7 @@ MonoBehaviour:
   swordIce: {fileID: 848990959211647510, guid: 8ad852ff539746d4a85ebec8a1afe7e9, type: 3}
   swordElectricity: {fileID: 8597743067877788286, guid: 5c570555f9e952241bd60953e1bda885, type: 3}
   explosionFire: {fileID: 8836565589368749305, guid: 2643c897d8ad6c34a9ca06a330f4d3d9, type: 3}
+  riftOfReprisalBeam: {fileID: 4667018402019082649, guid: 8d3ace45a280219489a660774749fa2d, type: 3}
   groupWalkTrail: {fileID: 4097750650632919805, guid: 8ff03a2ecf095c243921ab413535e7d5, type: 3}
   groupOrbitalShields: {fileID: 2030511890280774223, guid: 207058c7be783c84781d27fe3ed51235, type: 3}
   groupOrbitalSwords: {fileID: 4935544611848341360, guid: d085c40fd9667b14e8983759559f6b26, type: 3}

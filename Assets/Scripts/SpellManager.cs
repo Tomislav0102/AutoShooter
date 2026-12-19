@@ -10,6 +10,7 @@ public class SpellManager : MonoBehaviour
    public SpellMain contactDamage;
    public SpellMain swordFire, swordIce, swordElectricity;
    public SpellMain explosionFire;
+   public SpellMain riftOfReprisalBeam;
    [Title("Groups")] 
    public SpellGroup groupWalkTrail;
    public SpellGroup groupOrbitalShields;

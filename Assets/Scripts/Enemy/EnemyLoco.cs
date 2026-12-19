@@ -70,7 +70,7 @@ public class EnemyLoco : MonoBehaviour, IIniBrain
                     _timerGeneral += Time.deltaTime;
                     if (Br.agent.remainingDistance <= 0.5f || _timerGeneral > 10f)
                     {
-                        Vector3 newDestination = Utils.GetRandomPosition(Ga.me.levelManager.spawnArea);
+                        Vector3 newDestination = Utils.GetRandomPositionOnMap(Ga.me.levelManager.spawnArea);
                         Br.agent.destination = newDestination;
                         _timerGeneral = 0f;
                     }

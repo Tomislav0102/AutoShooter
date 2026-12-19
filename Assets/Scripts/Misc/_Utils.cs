@@ -147,13 +147,30 @@ public static class Utils
         return result;
     }
 
-    public static Vector3 GetRandomPosition(Transform horizontalSurface)
+    public static Vector3 GetRandomPositionOnMap(Transform horizontalSurface)
     {
         float width = horizontalSurface.localScale.x * 0.5f;
         float length = horizontalSurface.localScale.z * 0.5f;
         float x = horizontalSurface.position.x + UnityEngine.Random.Range(-width, width);
         float z = horizontalSurface.position.z + UnityEngine.Random.Range(-length, length);
         return new Vector3(x, 0f, z);
+    }
+    public static Vector3 GetRandomPositionOnScreen(Transform horizontalSurface)
+    {
+        Vector3 v3 = Vector3.zero;
+        bool posFound = false;
+        int safeCounter = 0;
+        while (!posFound)
+        {
+            v3 = GetRandomPositionOnMap(horizontalSurface);
+            Bounds bounds = new Bounds(v3, 0.5f * Vector3.zero);
+            Plane[] planes = GeometryUtility.CalculateFrustumPlanes(Ga.me.camRig.cam);
+            posFound = GeometryUtility.TestPlanesAABB(planes, bounds);
+            safeCounter++;
+          //  Debug.Log(safeCounter);
+            if (safeCounter > 100) break;
+        }
+        return v3;
     }
 
     public static float[] RadialSpreadAngles(int numOfElements, bool fullCircle = true, int arc = 180)

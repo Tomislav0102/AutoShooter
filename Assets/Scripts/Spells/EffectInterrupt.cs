@@ -56,6 +56,7 @@ public class EffectInterrupt : MonoBehaviour, IIniSpell
                 }
                 break;
             case SpellMain.CounteringSpellEffect.Other:
+                targetSpell.MyPhase = SpellMain.Phase.End;
                 onOtherHitEv?.Invoke();
                 break;
         }

@@ -178,14 +178,14 @@ public class SpellMain : MonoBehaviour
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigEnter;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigExit;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collision> onCollEnter;
-    [Button]
-    void ShowCollidersDetected()
-    {
-        foreach (Collider item in collidersDetected)
-        {
-            print(item.name);
-        }
-    }
+    // [Button]
+    // void ShowCollidersDetected()
+    // {
+    //     foreach (Collider item in collidersDetected)
+    //     {
+    //         print(item.name);
+    //     }
+    // }
 
     #region INITIALIZATION
     /// <summary>
@@ -276,10 +276,15 @@ public class SpellMain : MonoBehaviour
                     IEnumerator delay()
                     {
                         yield return new WaitForFixedUpdate();
+                        terminateOnHit = true;
                         MyPhase = Phase.OutroParticle;
                     }
                 }
-                if (_timerPhase > lifeTime) MyPhase = Phase.OutroParticle;
+                if (_timerPhase > lifeTime)
+                {
+                    terminateOnHit = true;
+                    MyPhase = Phase.OutroParticle;
+                }
                 break;
         }
         _timerPhase += Time.deltaTime;

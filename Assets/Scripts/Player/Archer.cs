@@ -215,7 +215,7 @@ public class Archer : MonoBehaviour
                     Br.status.StatusInjectData(GenChange.Add, buff);
                     SpellMain spell = SpellMain.Sp(_skillVanishInSmoke.spell, Br);
                     spell.InitializeMe(Br);
-                    Br.myTransform.position = Utils.GetRandomPosition(Ga.me.levelManager.spawnArea);
+                    Br.myTransform.position = Utils.GetRandomPositionOnMap(Ga.me.levelManager.spawnArea);
                     Combat.OnForceTargetSearch?.Invoke();
                     StartCoroutine(cooldown());
                     return;
