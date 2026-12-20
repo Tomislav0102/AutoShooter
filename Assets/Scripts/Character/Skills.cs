@@ -48,8 +48,8 @@ public class Skills : MonoBehaviour, IIniBrain
             }
             if (useMage)
             {
-                OvrLevelSpecificSkill(SkillId.GravityWell);
-               // OvrLevelSpecificSkill(SkillId.RiftOfReprisal);
+              //  OvrLevelSpecificSkill(SkillId.GravityWell);
+                OvrLevelSpecificSkill(SkillId.RiftOfReprisal);
             }
             if (useArcher)
             {

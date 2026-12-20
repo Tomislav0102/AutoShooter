@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
   m_Name: mage arcane - gravity well
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
-  description: Spawns a well that attracts enemies like a magnet. Every new cast (attack) removes old ones and spawns a new ones, always kkeping the same number of wells.
-  levelUpEffect: Increase well count.
+  description: Spawns a well that attracts enemies like a magnet. Every new cast (attack) removes old ones and spawns a new ones, always keping the same number of wells.
+  levelUpEffect: Increase well count (valueGeneric).
   skillId: 95
   icon: {fileID: 0}
   skillType: 0
@@ -30,18 +30,9 @@ MonoBehaviour:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
     isCritical: 0
-    hasKnockback: 0
-    knockbackPower: 0
-    knockbackDirection: {x: 0, y: 0}
-    hasDash: 0
-    dashPower: 0
-    dashDirection: {x: 0, y: 0}
-    hasConstantDirectionPush: 0
-    constDirPower: 0
-    constDirection: {x: 0, y: 0, z: 0}
-    hasMagnet: 0
-    magnetPower: 0
-    magnetPosition: {x: 0, y: 0, z: 0}
+    moveOverride: 0
+    moveOvrPower: 0
+    moveOvrVector: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 0
@@ -53,6 +44,6 @@ MonoBehaviour:
       <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
-  hasGeneric: 0
-  valueGeneric: 0
+  hasGeneric: 1
+  valueGeneric: 3
   valueGenericArray: []

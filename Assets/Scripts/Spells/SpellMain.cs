@@ -24,7 +24,12 @@ public class SpellMain : MonoBehaviour
         Projectile
     }
     public enum CounteringSpellEffect { Nullify, Reflect, Other }
-
+    enum Termination
+    {
+        LifeTimeExpiration,
+        HitAnything,
+        HitBrain
+    }
     #endregion
     System.Action _onAfterSpell;
     public System.Action<Brain> onBrainHit;
@@ -105,16 +110,21 @@ public class SpellMain : MonoBehaviour
                 case Phase.SpellRuns:
                     _timerPhase = 0f;
                     OwnersBrain = pd.myBrain;
+                    if (lifeTime == 0f)
+                    {
+                        StartCoroutine(delaySpellRun());
+                        return;
+                    
+                        IEnumerator delaySpellRun()
+                        {
+                            yield return new WaitForFixedUpdate();
+                            MyPhase = Phase.OutroParticle;
+                        }
+                    }
+
                     break;
                 case Phase.OutroParticle:
-                    if (!terminateOnHit)
-                    {
-                        MyPhase = Phase.SpellRuns;
-                        return;
-                    }
                     visual.StopDefault();
-                    // mySphereCollider.enabled = false;
-                    // myCapsuleCollider.enabled = false;
                     _onAfterSpell?.Invoke();
                     foreach (Brain item in _targetsBuff)
                     {
@@ -131,9 +141,9 @@ public class SpellMain : MonoBehaviour
                             item.status.StatusInjectData(GenChange.Remove, pd.effects[i]);
                         }
                     }
-                    if (outroParticle) StartCoroutine(delay());
+                    if (outroParticle) StartCoroutine(delayOutro());
                     else MyPhase = Phase.End;
-                    IEnumerator delay()
+                    IEnumerator delayOutro()
                     {
                         yield return Ga.me.wait50;
                         MyPhase = Phase.End;
@@ -167,11 +177,9 @@ public class SpellMain : MonoBehaviour
     public float range = 1f;
     public float areaOfEffect = 1f;
     [Range(0f, 1f)] public float hitChance = 1f;
+    [SerializeField] Termination termination;
     [InfoBox("Lifetime info: -0 Endless | 0 Instant | +0 Specific")]
     public float lifeTime;
-    bool LifeTimeIs0() => lifeTime == 0f;
-    [Tooltip("if false it will play for 'lifetime' seconds. Does nothing if 'lifetime' == 0.")]
-    [SerializeField, HideIf(nameof(LifeTimeIs0))] bool terminateOnHit = true;
     public HashSet<Collider> collidersDetected = new HashSet<Collider>();
     public Specialty specialty;
     [HideInInspector] public int reflexCount = 2;
@@ -266,25 +274,8 @@ public class SpellMain : MonoBehaviour
                 if (!_introParticle) MyPhase = Phase.SpellRuns;
                 break;
             case Phase.SpellRuns:
-                if (lifeTime < 0) return;
-                if (lifeTime == 0)
-                {
-                    lifeTime = Mathf.NegativeInfinity;
-                    StartCoroutine(delay());
-                    return;
-                    
-                    IEnumerator delay()
-                    {
-                        yield return new WaitForFixedUpdate();
-                        terminateOnHit = true;
-                        MyPhase = Phase.OutroParticle;
-                    }
-                }
-                if (_timerPhase > lifeTime)
-                {
-                    terminateOnHit = true;
-                    MyPhase = Phase.OutroParticle;
-                }
+                if (lifeTime <= 0) return;
+                if (_timerPhase > lifeTime) MyPhase = Phase.OutroParticle;
                 break;
         }
         _timerPhase += Time.deltaTime;
@@ -292,12 +283,14 @@ public class SpellMain : MonoBehaviour
 
     public void HitGeneric<T>(T targetGeneric, out Brain targetsBrain) where T : Component
     {
+        if (termination == Termination.HitAnything) MyPhase = Phase.OutroParticle;
         if (!(targetGeneric.TryGetComponent(out targetsBrain) &&
               Utils.CanTargetFaction(OwnersBrain.Faction, targetsBrain.Faction, myFactionTarget))) return;
         if (!_oneHitBrainHit) onBrainHit?.Invoke(targetsBrain);
         _oneHitBrainHit = true;
         visual.PlayHit();
         if (hasReflected(targetsBrain)) return;
+        if (termination == Termination.HitBrain) MyPhase = Phase.OutroParticle;
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
         if (pd.hasManaShield) targetsBrain.health.HealthInjectDataManaShield(pd.manaShieldPoints);
