@@ -11,24 +11,28 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
-    public int power = 1;
-    public NavMeshAgent agent;
-    public Transform[] trs;
-    Vector3 _offset;
-    bool _on;
-    public GameObject wallSource;
+    public ParticleSystem[] ps;
     Coroutine _coroutine;
     [Button]
     void AddS()
     {
-        LocoInject(GenActivation.On);
-
+       // LocoInject(GenActivation.On);
+       for (int i = 0; i < ps.Length; i++)
+       {
+           ps[i].Play();
+       }
     }
+
 
     [Button]
     void Remove()
     {
-        LocoInject(GenActivation.Off);
+       // LocoInject(GenActivation.Off);
+       for (int i = 0; i < ps.Length; i++)
+       {
+           ps[i].Stop();
+       }
+
     }
 
     void LocoInject(GenActivation activation)
@@ -42,20 +46,7 @@ public class Test : SerializedMonoBehaviour
 
     void Update()
     {
-        if (!_on) return;
-        agent.velocity = Vector3.right;
-        agent.transform.rotation = Quaternion.Slerp(agent.transform.rotation, Quaternion.LookRotation((trs[0].position - agent.transform.position).normalized), 
-            100 * Time.deltaTime * Mathf.Deg2Rad);
     }
-
-    // void Start()
-    // {
-    //     _offset = -trs[1].position + trs[0].position;
-    // }
-    // void Update()
-    // {
-    //     trs[0].position = trs[1].position + _offset;
-    // }
 
 
     public Brain brain;

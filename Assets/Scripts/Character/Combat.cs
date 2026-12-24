@@ -28,7 +28,7 @@ public class Combat : MonoBehaviour, IIniBrain, ITargetTracker
                 while (true)
                 {
                     FindTarget();
-                    yield return Ga.me.wait02;
+                    yield return Ga.me.wait03;
                 }
             }
         }

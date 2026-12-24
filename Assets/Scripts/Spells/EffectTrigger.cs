@@ -71,7 +71,6 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
                     if (Spell.transporter.CanBounce(normal)) return;
                     break;
             }
-            Spell.MyPhase = SpellMain.Phase.OutroParticle;
 
             void critCalculation()
             {

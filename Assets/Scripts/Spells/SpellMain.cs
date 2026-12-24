@@ -140,12 +140,12 @@ public class SpellMain : MonoBehaviour
                         {
                             item.status.StatusInjectData(GenChange.Remove, pd.effects[i]);
                         }
-                    }
-                    if (outroParticle) StartCoroutine(delayOutro());
-                    else MyPhase = Phase.End;
+                    } 
+                    StartCoroutine(delayOutro());
                     IEnumerator delayOutro()
                     {
-                        yield return Ga.me.wait50;
+                        YieldInstruction wait = outroParticle ? Ga.me.wait50 : Ga.me.waitEndFrame;
+                        yield return wait;
                         MyPhase = Phase.End;
                     }
                     break;

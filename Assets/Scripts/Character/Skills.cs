@@ -48,8 +48,8 @@ public class Skills : MonoBehaviour, IIniBrain
             }
             if (useMage)
             {
-              //  OvrLevelSpecificSkill(SkillId.GravityWell);
-                OvrLevelSpecificSkill(SkillId.RiftOfReprisal);
+              //  OvrLevelSpecificSkill(SkillId.ImprovedMagicMissile);
+               // OvrLevelSpecificSkill(SkillId.RiftOfReprisal);
             }
             if (useArcher)
             {
@@ -134,6 +134,11 @@ public class Skills : MonoBehaviour, IIniBrain
             final[i] = replacements[Random.Range(0, replacements.Length)];
         }
         _uiLevelUp.InjectSkills(final);
+    }
+    [Button]
+    void GetImprovedMagicMissile()
+    {
+        OvrLevelSpecificSkill(SkillId.ImprovedMagicMissile);
     }
     #endregion
 

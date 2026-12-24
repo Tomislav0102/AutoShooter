@@ -69,6 +69,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 198052119433049416, guid: 429ff48304d4db946bd190220bdd0ffd, type: 3}
+      propertyPath: NoiseModule.enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198052119433049416, guid: 429ff48304d4db946bd190220bdd0ffd, type: 3}
       propertyPath: InitialModule.startSize.scalar
       value: 1
       objectReference: {fileID: 0}
@@ -93,8 +97,20 @@ PrefabInstance:
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 198052119433049416, guid: 429ff48304d4db946bd190220bdd0ffd, type: 3}
+      propertyPath: InitialModule.gravityModifier.scalar
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198052119433049416, guid: 429ff48304d4db946bd190220bdd0ffd, type: 3}
+      propertyPath: InitialModule.gravityModifier.minMaxState
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 198052119433049416, guid: 429ff48304d4db946bd190220bdd0ffd, type: 3}
       propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 198052119433049416, guid: 429ff48304d4db946bd190220bdd0ffd, type: 3}
+      propertyPath: InitialModule.gravityModifier.maxCurve.m_Curve.Array.size
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 198295233343478200, guid: 429ff48304d4db946bd190220bdd0ffd, type: 3}
       propertyPath: ShapeModule.radius.value

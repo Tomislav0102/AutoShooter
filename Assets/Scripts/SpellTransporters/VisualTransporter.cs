@@ -70,9 +70,9 @@ public class VisualTransporter : SpellTransporter
         {
             case MyType.Lob:
                 target.Rotate(_rndRot);
-                if (!Ga.me.levelManager.InsideLevel(target.position))
+                if (!Ga.me.levelManager.InsideLevel(target.position - 0.5f * Vector3.up))
                 {
-                    Spell.myTransform.position = new Vector3(target.position.x, 0.2f, target.position.z);
+                    Spell.myTransform.position = new Vector3(target.position.x, 0f, target.position.z);
                     Spell.MyPhase = SpellMain.Phase.OutroParticle;
                     _runUpdate = false;
                 }

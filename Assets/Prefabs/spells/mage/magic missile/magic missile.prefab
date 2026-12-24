@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1642924112247425467, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: m_Name
-      value: homing missile
+      value: magic missile
       objectReference: {fileID: 0}
     - target: {fileID: 2941170725548325989, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: psDefault
@@ -228,9 +228,21 @@ PrefabInstance:
       propertyPath: InitialModule.startColor.maxColor.r
       value: 0.7411399
       objectReference: {fileID: 0}
+    - target: {fileID: 1268807887768890889, guid: 196577ad37b8d904e8a63162668e351c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7335113162372805221, guid: 196577ad37b8d904e8a63162668e351c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7335386969092289721, guid: 196577ad37b8d904e8a63162668e351c, type: 3}
       propertyPath: m_Name
       value: m_HolyMissile
+      objectReference: {fileID: 0}
+    - target: {fileID: 7335476481145977721, guid: 196577ad37b8d904e8a63162668e351c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7340341040192010253, guid: 196577ad37b8d904e8a63162668e351c, type: 3}
       propertyPath: m_LocalScale.x

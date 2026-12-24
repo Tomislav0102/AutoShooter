@@ -15,7 +15,7 @@ public class Mage : MonoBehaviour, IIniBrain
             _br = value;
             _playerCombat = GetComponent<PlayerCombat>();
             value.skills.onSkillIncrease += SkillIncreaseCallback;
-            _numOfObjects = value.character.GetStat(Stats.Projectiles);
+            _numOfProjectiles = value.character.GetStat(Stats.Projectiles);
             subOnStatChange();
 
             void subOnStatChange()
@@ -25,7 +25,7 @@ public class Mage : MonoBehaviour, IIniBrain
                     switch (sta)
                     {
                         case Stats.Projectiles:
-                            _numOfObjects = (int)val;
+                            _numOfProjectiles = (int)val;
                             break;
                     }
                 });
@@ -35,7 +35,7 @@ public class Mage : MonoBehaviour, IIniBrain
     Brain _br;
     [SerializeField] Transform spawnPoint;
     PlayerCombat _playerCombat;
-    int _numOfObjects;
+    int _numOfProjectiles;
     bool _isCasting; //debug. all attacks must finish before new animation event triggers a cast coroutine
 
     #region SKILLS
@@ -102,7 +102,6 @@ public class Mage : MonoBehaviour, IIniBrain
     void SkillIncreaseCallback(SoSkill newSkill)
     {
         if (newSkill.skillType == SkillType.Active) _activeSkills.Add(newSkill);
-        setEngageRange();
         switch (newSkill.skillId)
         {
             case SkillId.ArcaneShield:
@@ -233,6 +232,9 @@ public class Mage : MonoBehaviour, IIniBrain
             case SkillId.PermafrostSkin:
                 _skillPermafrostSkin = newSkill;
                 break;
+            case SkillId.ImprovedMagicMissile:
+                _activeSkills.Remove(Br.skills.myBasic);
+                break;
             case SkillId.Armageddon: //ultimate
             case SkillId.Blizzard: //frozen effect should have a duration of tick time in SpellPeriod component
                 Br.skills.myUltimate = newSkill;
@@ -240,8 +242,9 @@ public class Mage : MonoBehaviour, IIniBrain
                 break;
 
         }
+        setEngageRange();
         return;
-        
+
         void setEngageRange()
         {
             float engageRange = 0f;
@@ -350,27 +353,79 @@ public class Mage : MonoBehaviour, IIniBrain
                 switch (skill.skillId)
                 {
                     case SkillId.MageBase:
-                        List<Brain> targetsHoming = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfObjects, skill.spell.range);
-                        if (targetsHoming.Count > 0)
+                        yield return magicMissile();
+                        IEnumerator magicMissile()
                         {
-                            float[] anglesY = Utils.RadialSpreadAngles(_numOfObjects, false);
-                            PassData containerHoming = new PassData()
+                            List<Brain> targetsHoming = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
+                            if (targetsHoming.Count > 0)
+                            {
+                                float[] anglesY = Utils.RadialSpreadAngles(_numOfProjectiles, false);
+                                PassData passData = new PassData()
+                                {
+                                    hasDamage = true,
+                                    damagePair = Br.character.GetDamage(Element.Magic)
+                                };
+                                int counter = 0;
+                                for (int i = 0; i < _numOfProjectiles; i++)
+                                {
+                                    SpellMain spell = SpellMain.Sp(skill.spell, Utils.LevelV3(spawnPoint.position), Br.myTransform.rotation);
+                                    spell.myTransform.rotation *= Quaternion.AngleAxis(anglesY[i], Vector3.up);
+                                    spell.visual.SetSpawnHeight(spawnPoint.position.y, 1f);
+                                    Transform target = targetsHoming[counter].myTransform;
+                                    counter = (1 + counter) % targetsHoming.Count;
+                                    spell.transporter.target = target;
+                                    spell.InitializeMe(Br, passData);
+                                    yield return Ga.me.wait01;
+                                }
+                            }
+                        }
+                        break;
+                    
+                    case SkillId.ImprovedMagicMissile:
+                        yield return improvedMagicMissile();
+                      //lobMagicMissile(Utils.LevelV3(spawnPoint.position), spawnPoint.position.y, null);
+                        IEnumerator improvedMagicMissile()
+                        {
+                            List<Brain> targetsHoming = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
+                            if (targetsHoming.Count > 0)
+                            {
+                                float[] anglesY = Utils.RadialSpreadAngles(_numOfProjectiles, false);
+                                int counter = 0;
+                                for (int i = 0; i < _numOfProjectiles; i++)
+                                {
+                                    SpellMain spell = SpellMain.Sp(skill.spell, Utils.LevelV3(spawnPoint.position), Br.myTransform.rotation);
+                                    spell.myTransform.rotation *= Quaternion.AngleAxis(anglesY[i], Vector3.up);
+                                    spell.visual.SetSpawnHeight(spawnPoint.position.y, 1f);
+                                    Transform target = targetsHoming[counter].myTransform;
+                                    counter = (1 + counter) % targetsHoming.Count;
+                                    spell.transporter.target = target;
+                                    spell.onBrainHit += (Brain b) =>
+                                    {
+                                        magicExplosion(spell.myTransform.position);
+                                        for (int j = 0; j < 3; j++)
+                                        {
+                                            SpellMain lob = SpellMain.Sp(Ga.me.spells.improvedMagicLob, spell.myTransform.position);
+                                            lob.visual.SetSpawnHeight(1.5f);
+                                            lob.InitializeMe(Br, () =>
+                                            {
+                                                magicExplosion(lob.myTransform.position);
+                                            });
+                                        }
+                                    };
+                                    spell.InitializeMe(Br);
+                                    yield return Ga.me.wait01;
+                                }
+                            }
+                        }
+                        void magicExplosion(Vector3 pos)
+                        {
+                            SpellMain spell = SpellMain.Sp(Ga.me.spells.improvedMagicExplosion, pos);
+                            PassData passData = new PassData()
                             {
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage(Element.Magic)
                             };
-                            int counter = 0;
-                            for (int i = 0; i < _numOfObjects; i++)
-                            {
-                                SpellMain homing = SpellMain.Sp(skill.spell, Utils.LevelV3(spawnPoint.position), Br.myTransform.rotation);
-                                homing.myTransform.rotation *= Quaternion.AngleAxis(anglesY[i], Vector3.up);
-                                homing.visual.SetSpawnHeight(spawnPoint.position.y, 1f);
-                                Transform target = targetsHoming[counter].myTransform;
-                                counter = (1 + counter) % targetsHoming.Count;
-                                homing.transporter.target = target;
-                                homing.InitializeMe(Br, containerHoming);
-                                yield return Ga.me.wait01;
-                            }
+                            spell.InitializeMe(Br, passData);
                         }
                         break;
                     case SkillId.Fireball:
@@ -382,7 +437,11 @@ public class Mage : MonoBehaviour, IIniBrain
                             Vector3 direction = Utils.Direction(spawnPoint.position, targetPosition);
                             SpellMain carryFireball = SpellMain.Sp(skill.spell, Utils.LevelV3(spawnPoint.position), Quaternion.LookRotation(direction));
                             carryFireball.visual.SetSpawnHeight(spawnPoint.position.y, 1f);
-                            carryFireball.InitializeMe(Br, () => explosion(targetPosition));
+                            carryFireball.InitializeMe(Br, () =>
+                            {
+                                explosion(targetPosition);
+                                areaFire(targetPosition);
+                            });
                         }
 
                         void explosion(Vector3 pos)
@@ -394,7 +453,7 @@ public class Mage : MonoBehaviour, IIniBrain
                             };
                             SpellMain spell = SpellMain.Sp(skill.afterSpells[0], pos);
                             spell.areaOfEffect += skill.passData.stats[0].value;
-                            spell.InitializeMe(Br, containerExplosion, () => areaFire(pos));
+                            spell.InitializeMe(Br, containerExplosion);
                             Instantiate(Ga.me.psDecalFire, spell.myTransform.position, Quaternion.Euler(new Vector3(-90, 0, 0)), Ga.me.transform);
                         }
 
@@ -450,7 +509,7 @@ public class Mage : MonoBehaviour, IIniBrain
                         spellFireNova.InitializeMe(Br, pdFireNova);
                         break;
                     case SkillId.ChainLightning:
-                        List<Brain> targetsChainLightning = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Random, _numOfObjects, skill.spell.range);
+                        List<Brain> targetsChainLightning = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Random, _numOfProjectiles, skill.spell.range);
                         Vector3[] targetPositions = new Vector3[targetsChainLightning.Count];
                         for (int i = 0; i < targetsChainLightning.Count; i++)
                         {
@@ -480,14 +539,14 @@ public class Mage : MonoBehaviour, IIniBrain
                         }
                         break;
                     case SkillId.Overload:
-                        List<Brain> targetsOverload = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfObjects, skill.spell.range);
+                        List<Brain> targetsOverload = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
                         PassData containerOverload = new PassData()
                         {
                             hasDamage = true,
                             damagePair = Br.character.GetDamage(Element.Electricity)
                         };
                         int counterOverload = 0;
-                        for (int i = 0; i < _numOfObjects; i++)
+                        for (int i = 0; i < _numOfProjectiles; i++)
                         {
                             Brain target = targetsOverload[counterOverload];
                             counterOverload = (1 + counterOverload) % targetsOverload.Count;
@@ -594,6 +653,7 @@ public class Mage : MonoBehaviour, IIniBrain
             _isCasting = false;
         }
 
+
         Vector3 finalPositionOnScreen(string spellId, float overlapRadius, int spellLayer)
         {
             Vector3 pos = Vector3.zero;
@@ -605,14 +665,16 @@ public class Mage : MonoBehaviour, IIniBrain
                 pos = Utils.GetRandomPositionOnScreen(Ga.me.levelManager.spawnArea);
                 int numOfHits = Physics.OverlapSphereNonAlloc(pos, overlapRadius, colliders, spellLayer);
                 canSpawn = true;
-                safeCounter++;
-                // print(safeCounter);
+                safeCounter++; 
+              //  print(safeCounter);
                 if (safeCounter > 50) break;
                 for (int i = 0; i < numOfHits; i++)
                 {
-                    if (colliders[i].GetComponent<SpellMain>().idSpell == spellId) continue;
-                    canSpawn = false;
-                    break;
+                    if (colliders[i].GetComponent<SpellMain>().idSpell == spellId)
+                    {
+                        canSpawn = false;
+                        break;
+                    }
                 }
             }
 

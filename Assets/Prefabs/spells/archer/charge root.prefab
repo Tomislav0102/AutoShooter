@@ -256,6 +256,10 @@ PrefabInstance:
       propertyPath: InitialModule.startLifetime.scalar
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 486759793061224090, guid: 46c28e7fc0f402e4cb4caa3a7859d226, type: 3}
+      propertyPath: SubModule.subEmitters.Array.data[1].emitter
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 486786594147774284, guid: 46c28e7fc0f402e4cb4caa3a7859d226, type: 3}
       propertyPath: playOnAwake
       value: 0
@@ -279,6 +283,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 289029440162195454, guid: 46c28e7fc0f402e4cb4caa3a7859d226, type: 3}
+    - {fileID: 331974206567737963, guid: 46c28e7fc0f402e4cb4caa3a7859d226, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 46c28e7fc0f402e4cb4caa3a7859d226, type: 3}

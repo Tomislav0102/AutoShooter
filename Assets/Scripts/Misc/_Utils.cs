@@ -85,35 +85,37 @@ public static class Utils
         return  result;
     }
 
-    public static List<Brain> ChooseGroupTransforms(Vector3 fromPosition, 
-                                                    HashSet<Brain> allTargets, 
-                                                    GenDistance distanceType = GenDistance.Closest, 
-                                                    int count = 1, 
-                                                    float maxRange = float.MaxValue,
+    public static List<Brain> ChooseGroupTransforms(Vector3 fromPosition,
+                                                    HashSet<Brain> allTargets,
+                                                    GenDistance distanceType = GenDistance.Closest,
+                                                    int count = 1,
+                                                    float maxRange = float.PositiveInfinity,
                                                     bool seeInvisible = false)
     {
-        List<Brain> result =  new List<Brain>();
+        List<Brain> result = new List<Brain>();
         if (allTargets.Count == 0 || count <= 0) return result;
-        
-        Vector2 from2D = MakeV2(fromPosition);
+
+        float sqrMaxRange = maxRange * maxRange;
         Dictionary<Brain, float> dic = new Dictionary<Brain, float>();
         foreach (Brain item in allTargets)
         {
             if (!seeInvisible && item.status.HasEffect(Status.Effect.Invisible)) continue;
-            float distance = Vector2.Distance(from2D, MakeV2(item.myTransform.position));
-            if (distance <= maxRange) dic.Add(item, distance);
+            float distance = (item.myTransform.position - fromPosition).sqrMagnitude;
+            if (distance <= sqrMaxRange) dic.Add(item, distance);
         }
         if (dic.Count == 0) return result;
-        
+
         List<KeyValuePair<Brain, float>> sorted = dic.ToList();
         sorted.Sort((pair1, pair2) => pair1.Value.CompareTo(pair2.Value));
-        List<Brain> tempResults = new List<Brain>();
+        Brain[] tempResults = new Brain[sorted.Count];
+        int counter = 0;
         foreach (KeyValuePair<Brain, float> item in sorted)
         {
-            tempResults.Add(item.Key);
+            tempResults[counter] = item.Key;
+            counter++;
         }
-        
-        int effCount = Mathf.Min(count, tempResults.Count);
+
+        int effCount = Mathf.Min(count, tempResults.Length);
         switch (distanceType)
         {
             case GenDistance.Closest:
@@ -122,22 +124,22 @@ public static class Utils
                     result.Add(tempResults[i]);
                 }
                 break;
-            
+
             case GenDistance.Furthest:
                 for (int i = 0; i < effCount; i++)
                 {
-                    result.Add(tempResults[tempResults.Count - 1 - i]);
+                    result.Add(tempResults[tempResults.Length - 1 - i]);
                 }
                 break;
 
             case GenDistance.Random:
-                List<Brain> rdn = Utils.RandomListByType(tempResults);
+                List<Brain> rdn = Utils.RandomListByType(tempResults.ToList());
                 for (int i = 0; i < effCount; i++)
                 {
                     result.Add(rdn[i]);
                 }
                 break;
-            
+
             case GenDistance.Middle:
                 int mid = dic.Count / 2;
                 result.Add(tempResults[mid]);

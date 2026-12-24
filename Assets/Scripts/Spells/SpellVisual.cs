@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -34,6 +35,7 @@ public class SpellVisual : MonoBehaviour, IIniSpell
                 if (_lightHit != null) _lightHit.enabled = false;
             }
             if (myTiledSpriteRenderer != null) myTiledSpriteRenderer.size = new Vector2(myTiledSpriteRenderer.size.x, value.areaOfEffect);
+            if (trailRenderer != null) trailRenderer.widthMultiplier = value.areaOfEffect;
             
             ParticleSystem.ShapeModule shape;
             if (psDefault != null) shape = psDefault.shape;
@@ -78,12 +80,15 @@ public class SpellVisual : MonoBehaviour, IIniSpell
 
     [SerializeField] ParticleSystem psDefault;
     [SerializeField] ParticleSystem[] psExtra;
+    [SerializeField] ParticleSystem psEnd;
     Light _lightDefault;
     [SerializeField] ParticleSystem psHit;
     Light _lightHit;
     [SerializeField] SizeModifierType sizeModifier;
     [SerializeField] GameObject go;
-    [Tooltip("if != null, SizeModifierType should be Other_None")] [SerializeField] SpriteRenderer myTiledSpriteRenderer;
+    [InfoBox("if != null, SizeModifierType should be Other_None")] 
+    [SerializeField] SpriteRenderer myTiledSpriteRenderer;
+    [SerializeField] TrailRenderer trailRenderer;
 
 
 
@@ -99,6 +104,7 @@ public class SpellVisual : MonoBehaviour, IIniSpell
     {
         if (!Ga.me.gameData.showParticles) return;
         if (psDefault != null)  psDefault.Stop();
+        if (psEnd != null) psEnd.Play();
         if (go != null) go.SetActive(false);
     }
 

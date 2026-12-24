@@ -2473,12 +2473,10 @@ MonoBehaviour:
     PrefabModificationsReferencedUnityObjects: []
     PrefabModifications: []
     SerializationNodes: []
-  power: 3
-  agent: {fileID: 885458257}
-  trs:
+  ps:
   - {fileID: 0}
   - {fileID: 0}
-  wallSource: {fileID: 0}
+  - {fileID: 0}
   brain: {fileID: 0}
   buffStat:
     myBrain: {fileID: 0}
@@ -3538,6 +3536,79 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1209135309}
   m_CullTransparentMesh: 1
+--- !u!1001 &1231945273
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3104194862630325535, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6784017098485979047, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_Name
+      value: Distance tool
+      objectReference: {fileID: 0}
+    - target: {fileID: 6784017098485979047, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9db30bd7b5cfa23439f7aa41db46666b, type: 3}
 --- !u!1 &1245212697
 GameObject:
   m_ObjectHideFlags: 0
@@ -5444,7 +5515,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3058784301376628887, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.53
+      value: 4.15
       objectReference: {fileID: 0}
     - target: {fileID: 3058784301376628887, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5452,7 +5523,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3058784301376628887, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.44
       objectReference: {fileID: 0}
     - target: {fileID: 3058784301376628887, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5488,7 +5559,7 @@ PrefabInstance:
       objectReference: {fileID: 4819009179854940467, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
     - target: {fileID: 5022236844178524051, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: canAttack
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5022236844178524051, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: singleAttack
@@ -5504,6 +5575,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7004424216783605443, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
       propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8786564642651905934, guid: 57d4bc743fff8fa47bb43e86a0e28073, type: 3}
+      propertyPath: showHealthNumbers
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -7217,6 +7292,8 @@ MonoBehaviour:
   swordElectricity: {fileID: 8597743067877788286, guid: 5c570555f9e952241bd60953e1bda885, type: 3}
   explosionFire: {fileID: 8836565589368749305, guid: 2643c897d8ad6c34a9ca06a330f4d3d9, type: 3}
   riftOfReprisalBeam: {fileID: 4667018402019082649, guid: 8d3ace45a280219489a660774749fa2d, type: 3}
+  improvedMagicLob: {fileID: 1017709206070773819, guid: 9d9cfd975e7f0d94a9a1c1d25c199503, type: 3}
+  improvedMagicExplosion: {fileID: 7176336951388632181, guid: 9db03c620a1297146a563c3720492a4b, type: 3}
   groupWalkTrail: {fileID: 4097750650632919805, guid: 8ff03a2ecf095c243921ab413535e7d5, type: 3}
   groupOrbitalShields: {fileID: 2030511890280774223, guid: 207058c7be783c84781d27fe3ed51235, type: 3}
   groupOrbitalSwords: {fileID: 4935544611848341360, guid: d085c40fd9667b14e8983759559f6b26, type: 3}
@@ -7694,3 +7771,4 @@ SceneRoots:
   - {fileID: 521345989}
   - {fileID: 30288}
   - {fileID: 1740644862}
+  - {fileID: 1231945273}

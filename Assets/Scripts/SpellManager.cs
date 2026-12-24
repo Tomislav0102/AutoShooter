@@ -11,6 +11,7 @@ public class SpellManager : MonoBehaviour
    public SpellMain swordFire, swordIce, swordElectricity;
    public SpellMain explosionFire;
    public SpellMain riftOfReprisalBeam;
+   public SpellMain improvedMagicLob, improvedMagicExplosion;
    [Title("Groups")] 
    public SpellGroup groupWalkTrail;
    public SpellGroup groupOrbitalShields;

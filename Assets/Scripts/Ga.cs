@@ -81,7 +81,6 @@ public class Ga : MonoBehaviour
 #endif
     }
 
-    
     public void BtnRestart()
     {
         SceneManager.LoadScene(gameData.sceneGame);
