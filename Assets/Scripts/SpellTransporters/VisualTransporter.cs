@@ -62,7 +62,6 @@ public class VisualTransporter : SpellTransporter
         }
     }
 
-
     void Update()
     {
         if (!_runUpdate) return;

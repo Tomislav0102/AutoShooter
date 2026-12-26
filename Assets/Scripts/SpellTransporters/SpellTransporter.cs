@@ -20,27 +20,8 @@ public class SpellTransporter : MonoBehaviour, IIniSpell
     [BoxGroup, ReadOnly] public int ricochet;
     [BoxGroup, ReadOnly] public int bounce;
     [BoxGroup, ReadOnly] public int pierce;
+    [HideInInspector] public int reflexCount = 2;
 
-    public virtual void ReflectProjectile(Brain newBrain)
-    {
-        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Reflected!", Color.dimGray, 3f);
-    }
-
-    public virtual bool CanRicochet(Collider other)
-    {
-        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Ricochet!", Color.cornflowerBlue, 3f);
-        return true;
-    }
-    public virtual bool CanBounce(Vector3 normal)
-    {
-        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Bounce!", Color.aquamarine, 3f);
-        return true;
-    }
-    public virtual bool CanPierce()
-    {
-        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Pierce!", Color.coral, 3f);
-        return true;
-    }
 
     protected virtual void CallEv_PhaseChange(SpellMain.Phase phase) { }
 

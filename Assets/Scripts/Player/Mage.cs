@@ -2,11 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class Mage : MonoBehaviour, IIniBrain
 {
-    public Transform testTransform;
     public Brain Br
     {
         get => _br;
@@ -347,6 +345,7 @@ public class Mage : MonoBehaviour, IIniBrain
         
         IEnumerator castSequence()
         {
+            if (Br.combat.MyTarget == null) yield break;
             _isCasting = true;
             foreach (SoSkill skill in _activeSkills)
             {
@@ -380,10 +379,8 @@ public class Mage : MonoBehaviour, IIniBrain
                             }
                         }
                         break;
-                    
                     case SkillId.ImprovedMagicMissile:
                         yield return improvedMagicMissile();
-                      //lobMagicMissile(Utils.LevelV3(spawnPoint.position), spawnPoint.position.y, null);
                         IEnumerator improvedMagicMissile()
                         {
                             List<Brain> targetsHoming = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
@@ -509,95 +506,111 @@ public class Mage : MonoBehaviour, IIniBrain
                         spellFireNova.InitializeMe(Br, pdFireNova);
                         break;
                     case SkillId.ChainLightning:
-                        List<Brain> targetsChainLightning = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Random, _numOfProjectiles, skill.spell.range);
-                        Vector3[] targetPositions = new Vector3[targetsChainLightning.Count];
-                        for (int i = 0; i < targetsChainLightning.Count; i++)
+                        yield return chainLightning();
+                        IEnumerator chainLightning()
                         {
-                            targetPositions[i] = targetsChainLightning[i].myTransform.position;
-                        }
-                        for (int i = 0; i < targetsChainLightning.Count; i++)
-                        {
-                            chainLightningMethod(i == 0 ? Br.myTransform.position : targetPositions[i - 1], targetPositions[i], i);
-                            yield return new WaitForFixedUpdate();
-                            yield return new WaitForFixedUpdate();
-                        }
-
-                        void chainLightningMethod(Vector3 from, Vector3 to, int index) //index -> every consecutive strike does half damage
-                        {
-                            Vector3 direction = to - from;
-                            SpellMain chainLightning = SpellMain.Sp(skill.spell, from, Quaternion.LookRotation(direction.normalized));
-                            chainLightning.areaOfEffect = direction.magnitude;
-                            float dam = Br.character.GetStat(Stats.DamElectricity);
-                            dam /= (index * index + 1);
-                            PassData container = new PassData()
+                            List<Brain> potentialTargets = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Random, _numOfProjectiles, skill.spell.range);
+                            Vector3[] targetPositions = new Vector3[potentialTargets.Count];
+                            for (int i = 0; i < potentialTargets.Count; i++)
                             {
-                                hasDamage = true,
-                                damagePair = new MyDuo<Element, float>(new Element[1] { Element.Electricity }, new float[1] { dam })
-                            };
-                            // print($"at {index} damage is {dam}");
-                            chainLightning.InitializeMe(Br, container);
+                                targetPositions[i] = potentialTargets[i].myTransform.position;
+                            }
+                            for (int i = 0; i < potentialTargets.Count; i++)
+                            {
+                                singleLightning(i == 0 ? Br.myTransform.position : targetPositions[i - 1], targetPositions[i], i);
+                                yield return new WaitForFixedUpdate();
+                                yield return new WaitForFixedUpdate();
+                            }
+
+                            void singleLightning(Vector3 from, Vector3 to, int index) //index -> every consecutive strike does half damage
+                            {
+                                Vector3 direction = to - from;
+                                SpellMain spell = SpellMain.Sp(skill.spell, from, Quaternion.LookRotation(direction.normalized));
+                                spell.areaOfEffect = direction.magnitude;
+                                float dam = Br.character.GetStat(Stats.DamElectricity);
+                                dam /= (index * index + 1);
+                                PassData passData = new PassData()
+                                {
+                                    hasDamage = true,
+                                    damagePair = new MyDuo<Element, float>(new Element[1] { Element.Electricity }, new float[1] { dam })
+                                };
+                                // print($"at {index} damage is {dam}");
+                                spell.InitializeMe(Br, passData);
+                            }
                         }
                         break;
                     case SkillId.Overload:
-                        List<Brain> targetsOverload = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
-                        PassData containerOverload = new PassData()
+                        yield return overload();
+                        IEnumerator overload()
                         {
-                            hasDamage = true,
-                            damagePair = Br.character.GetDamage(Element.Electricity)
-                        };
-                        int counterOverload = 0;
-                        for (int i = 0; i < _numOfProjectiles; i++)
-                        {
-                            Brain target = targetsOverload[counterOverload];
-                            counterOverload = (1 + counterOverload) % targetsOverload.Count;
-                            Vector3 distance = target.myTransform.position - Br.myTransform.position;
-                            SpellMain overload = SpellMain.Sp(skill.spell, Br.myTransform.position, Quaternion.LookRotation(distance.normalized));
-                            overload.areaOfEffect = distance.magnitude;
-                            overload.transporter.target = target.myTransform;
-                            overload.InitializeMe(Br, containerOverload);
-                            yield return Ga.me.wait01;
+                            List<Brain> potentialTargets = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
+                            PassData passData = new PassData()
+                            {
+                                hasDamage = true,
+                                damagePair = Br.character.GetDamage(Element.Electricity)
+                            };
+                            int counterOverload = 0;
+                            int finalNumOfProjectiles = potentialTargets.Count == 0 ? 0 : _numOfProjectiles;
+                            for (int i = 0; i < finalNumOfProjectiles; i++)
+                            {
+                                Brain target = potentialTargets[counterOverload];
+                                counterOverload = (1 + counterOverload) % potentialTargets.Count;
+                                Vector3 distance = target.myTransform.position - Br.myTransform.position;
+                                SpellMain spell = SpellMain.Sp(skill.spell, Br.myTransform.position, Quaternion.LookRotation(distance.normalized));
+                                spell.areaOfEffect = distance.magnitude;
+                                spell.transporter.target = target.myTransform;
+                                spell.InitializeMe(Br, passData);
+                                yield return Ga.me.wait01;
+                            }
                         }
                         break;
                     case SkillId.LightningBolt:
-                        List<Brain> targetsLightStrike = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Furthest, 1, skill.spell.range);
-                        Brain furthestTarget = targetsLightStrike.Count == 0 ? null : targetsLightStrike[0];
-                        if (furthestTarget is not null)
+                        lightningBolt();
+                        void lightningBolt()
                         {
-                            PassData containerLightning = new PassData()
+                            List<Brain> potentialTargets = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Furthest, 1, skill.spell.range);
+                            if (potentialTargets.Count == 0) return;
+                            PassData passData = new PassData()
                             {
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage(Element.Electricity, 1f, skill.passData.damagePair)
                             };
-                            SpellMain lightning = SpellMain.Sp(skill.spell, furthestTarget);
-                            lightning.InitializeMe(Br, containerLightning);
+                            SpellMain spell = SpellMain.Sp(skill.spell, potentialTargets[0]);
+                            spell.InitializeMe(Br, passData);
                         }
                         break;
                     case SkillId.ShardWave:
-                        BuffEffects effectShard = skill.passData.effects[0];
-                        effectShard.myBrain = Br;
-                        PassData containerShardWave = new PassData()
+                        shardWave();
+                        void shardWave()
                         {
-                            hasDamage = true,
-                            damagePair = Br.character.GetDamage(new Element[2] { Element.Physical, Element.Ice }, 1f, skill.passData.damagePair),
-                            hasEffect = true,
-                            effects = new BuffEffects[1] { effectShard }
-                        };
-                        SpellMain spellShardWave = SpellMain.Sp(skill.spell, Br, true);
-                        spellShardWave.InitializeMe(Br, containerShardWave);
+                            BuffEffects effect = new BuffEffects(Status.Effect.Frozen, 0, 2f + Br.character.GetStat(Stats.Duration));
+                            PassData passData = new PassData()
+                            {
+                                hasDamage = true,
+                                damagePair = Br.character.GetDamage(new Element[2] { Element.Physical, Element.Ice }, 1f, skill.passData.damagePair),
+                                hasEffect = true,
+                                effects = new BuffEffects[1] { effect }
+                            };
+                            SpellMain spell = SpellMain.Sp(skill.spell, Br, true);
+                            spell.InitializeMe(Br, passData);
+                        }
                         break;
                     case SkillId.IceSpear:
-                        if (Br.combat.MyTarget is null) yield break;
-                        PassData pdIceSpear = new PassData()
+                        iceSpear();
+                        void iceSpear()
                         {
-                            hasDamage = true,
-                            damagePair = Br.character.GetDamage(new Element[2] { Element.Physical , Element.Ice }, 1f, skill.passData.damagePair),
-                        };
-                        SpellMain spellIceSpear = SpellMain.Sp(skill.spell, Utils.LevelV3(spawnPoint.position));
-                        Vector3 directionIceSpear = Utils.Direction(spawnPoint.position, Br.combat.MyTarget.myTransform.position);
-                        spellIceSpear.myTransform.rotation = Quaternion.LookRotation(directionIceSpear);
-                        spellIceSpear.visual.SetSpawnHeight(spawnPoint.position.y, 1.5f);
-                        spellIceSpear.transporter.pierce = Br.character.GetStat(Stats.Piercing) + (int)skill.passData.stats[0].value;
-                        spellIceSpear.InitializeMe(Br, pdIceSpear);
+                            PassData passData = new PassData()
+                            {
+                                hasDamage = true,
+                                damagePair = Br.character.GetDamage(new Element[2] { Element.Physical , Element.Ice }, 1f, skill.passData.damagePair),
+                            };
+                            SpellMain spell = SpellMain.Sp(skill.spell, Utils.LevelV3(spawnPoint.position));
+                            Vector3 direction = Utils.Direction(spawnPoint.position, Br.combat.MyTarget.myTransform.position);
+                            spell.myTransform.rotation = Quaternion.LookRotation(direction);
+                            spell.visual.SetSpawnHeight(spawnPoint.position.y, 1.5f);
+                            spell.transporter.pierce = Br.character.GetStat(Stats.Piercing) + (int)skill.passData.stats[0].value;
+                            spell.InitializeMe(Br, passData);
+                        }
                         break;
                     case SkillId.RiftOfReprisal:
                         riftOfReprisal();
@@ -652,7 +665,6 @@ public class Mage : MonoBehaviour, IIniBrain
             yield return Ga.me.waitEndFrame;
             _isCasting = false;
         }
-
 
         Vector3 finalPositionOnScreen(string spellId, float overlapRadius, int spellLayer)
         {

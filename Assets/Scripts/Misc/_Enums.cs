@@ -85,24 +85,18 @@ public enum Stats
     ResistElectricity,
     ResistPoison,
     ResistMagic,
-    //secondary - adds to spell variables
-    Size, 
-    Duration,
     KnockBack,
     CritChance,
     CritMod,
+    //secondary - adds to spell variables
+    Size, 
+    Duration,
     Projectiles,
     Piercing,
     Ricochet,
     Bounce,
     //tertiary
-    Xp,
-    Gold,
-    Loot,
-    SightRange, //just camera zoom -> like in 'Into The Necrovale'
-    //quaternary
-    ReflexSpells, //all spells except melee and projectiles. If spell can't be reflected that is managed by variable '
-                  //reflexCount' in 'SpellMain'
+    ReflexSpells, //removed feature
     ReflectMelee, //melee weapons
     ReflectProjectiles, //ranged weapons (not spells), like bows, crossbows, etc...
     ExtraSkillChoice, //default is 3, this number adds to it 

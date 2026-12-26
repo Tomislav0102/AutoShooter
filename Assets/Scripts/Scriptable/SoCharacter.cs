@@ -36,6 +36,8 @@ public class SoCharacter : SerializedScriptableObject
         baseStats[Stats.Health] = 1000;
         baseStats[Stats.RegenerationRate] = 0;
         baseStats[Stats.KnockBack] = 0;
+        baseStats[Stats.CritChance] = 0;
+        baseStats[Stats.CritMod] = 0;
         baseStats[Stats.Projectiles] = 1;
         baseStats[Stats.Bounce] = 0;
         baseStats[Stats.Bounce] = 0;

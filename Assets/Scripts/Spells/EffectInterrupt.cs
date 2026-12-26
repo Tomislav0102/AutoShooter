@@ -17,7 +17,6 @@ public class EffectInterrupt : MonoBehaviour, IIniSpell
     [SerializeField] SpellMain.CounteringSpellEffect effect;
     [SerializeField] SpellMain.Specialty[] spellsToInterrupt;
     [SerializeField] UnityEvent onOtherHitEv;
-    
 
     public void OnTriggerEnterCallBack(Collider other)
     {
@@ -45,13 +44,17 @@ public class EffectInterrupt : MonoBehaviour, IIniSpell
                     case SpellMain.Specialty.General:
                         break;
                     case SpellMain.Specialty.Melee: 
-                        targetSpell.reflexCount--;
+                        targetSpell.transporter.reflexCount--;
                         targetSpell.OwnersBrain = Spell.OwnersBrain;
                         targetSpell.HitGeneric(Spell.OwnersBrain, out _);
                         break;
                     case SpellMain.Specialty.Projectile:
-                        targetSpell.reflexCount--;
-                        targetSpell.transporter.ReflectProjectile(Spell.OwnersBrain);
+                        ProjectileTransporter pt = targetSpell.transporter as ProjectileTransporter;
+                        if (pt is not null)
+                        {
+                            targetSpell.transporter.reflexCount--;
+                            pt.ReflectProjectile(Spell.OwnersBrain);
+                        }
                         break;
                 }
                 break;

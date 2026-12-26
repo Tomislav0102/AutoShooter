@@ -24,16 +24,6 @@ public class SpellVisual : MonoBehaviour, IIniSpell
         {
             _spell = value;
             if (!Ga.me.gameData.showParticles) return;
-            if (psDefault != null)
-            {
-                _lightDefault = psDefault.GetComponent<Light>();
-                if (_lightDefault != null) _lightDefault.enabled = false;
-            }
-            if (psHit != null)
-            {
-                _lightHit = psHit.GetComponent<Light>();
-                if (_lightHit != null) _lightHit.enabled = false;
-            }
             if (myTiledSpriteRenderer != null) myTiledSpriteRenderer.size = new Vector2(myTiledSpriteRenderer.size.x, value.areaOfEffect);
             if (trailRenderer != null) trailRenderer.widthMultiplier = value.areaOfEffect;
             
@@ -78,12 +68,11 @@ public class SpellVisual : MonoBehaviour, IIniSpell
     }
     SpellMain _spell;
 
+    
     [SerializeField] ParticleSystem psDefault;
     [SerializeField] ParticleSystem[] psExtra;
     [SerializeField] ParticleSystem psEnd;
-    Light _lightDefault;
     [SerializeField] ParticleSystem psHit;
-    Light _lightHit;
     [SerializeField] SizeModifierType sizeModifier;
     [SerializeField] GameObject go;
     [InfoBox("if != null, SizeModifierType should be Other_None")] 
@@ -96,7 +85,6 @@ public class SpellVisual : MonoBehaviour, IIniSpell
     {
         if (!Ga.me.gameData.showParticles) return;
         if (psDefault != null) psDefault.Play();
-        if (_lightDefault != null) StartCoroutine(LightDelay(_lightDefault));
         if (go != null) go.SetActive(true);
     }
 
@@ -111,7 +99,6 @@ public class SpellVisual : MonoBehaviour, IIniSpell
     public void PlayHit()
     {
         if (psHit != null) psHit.Play();
-        if (_lightDefault != null) StartCoroutine(LightDelay(_lightDefault));
     }
 
     public void SetSpawnHeight(float height, float targetHeight = -1)
@@ -132,21 +119,5 @@ public class SpellVisual : MonoBehaviour, IIniSpell
             }
         }
     }
-
-    IEnumerator LightDelay(Light myLight)
-    {
-      //  if (myLight == null) yield break;
-        myLight.enabled = true;
-        float time = 0.4f;
-        float intensity = myLight.intensity;
-        while (myLight.intensity > 0f)
-        {
-            myLight.intensity -= Time.deltaTime * intensity /  time;
-            yield return Ga.me.waitEndFrame;
-        }
-        myLight.enabled = false;
-    }
-
-
 }
 

@@ -6,13 +6,13 @@ Implement stat changes on spells/skills (example at Mage subOnStatChange() metho
 Finish implementing status mechanics
 Gold and Xp mechanics
 Buffs on one hit (e.g. next strike does 100% more damage) - now there are two logics that solve it: normal buff and argument in method "GetDamage(Element el)". 
-CombatEvents - finish strike/hit/miss for all spells (needed for 'Challenges' later, e.g. kill 100 enemies, burn 1000 enemies etc.)
 Removing OnHit event from SpellMain, 'OrbitalGroup' is the only one that listens to it, fix needed
 
-SPELLS
+SPELL
+Overlap between Specialty, Termination and ProjectileTransporter. Will cause bugs, fix mandatory!
 
-PARTICLE SYSTEM
-need ps for "visual - iron fortress"
+STATS
+Duration - define how and when it is added to spells. Some spells are long duration (1 point Duration = 1 sec), other are very short so that rule makes the Stat too powerful
 
 KNIGHT
 Seismic Anchorage skill - needs animation

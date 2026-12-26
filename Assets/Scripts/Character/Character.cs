@@ -49,7 +49,6 @@ public class Character : SerializedMonoBehaviour, IIniBrain
                 _dataBodySizeChange.Add(Stats.Size, 2f);
                 _dataBodySizeChange.Add(Stats.KnockBack, 0.1f);
                 _dataBodySizeChange.Add(Stats.Health, 0.5f);
-                _dataBodySizeChange.Add(Stats.SightRange, 0.1f);
                 onStatChange += (Stats st, float val) =>
                 {
                     switch (st)
@@ -220,7 +219,65 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             _statsFinal.Add(item.Key, item.Value);
         }
     }
-    
+    public void ModifySpellStats(SpellMain spell,  BuffStats[] buffStats = null)
+    {
+        float size = 0f;
+        float duration = 0f;
+        ProjectileTransporter pt = spell.transporter as ProjectileTransporter;
+        bool isBullet = pt is not null && pt.projectileType == ProjectileTransporter.ProjType.Bullet;
+        int pierce = 0;
+        int ricochet = 0;
+        int bounce = 0;
+
+        characterPart();
+        skillPart();
+        total();
+        return;
+
+        void characterPart()
+        {
+            if (spell.statsInfluencing.GetValueByKey(Stats.Size)) size += GetStat(Stats.Size);
+            if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) duration += GetStat(Stats.Duration);
+            if (!isBullet) return;
+            pierce += GetStat(Stats.Piercing);
+            ricochet += GetStat(Stats.Ricochet);
+            bounce += GetStat(Stats.Bounce);
+        }
+        void skillPart()
+        {
+            if (buffStats is null) return;
+            foreach (BuffStats item in buffStats)
+            {
+                switch (item.stat)
+                {
+                    case Stats.Size:
+                        size += item.value;
+                        break;
+                    case Stats.Duration:
+                        duration += item.value;
+                        break;
+                    case Stats.Piercing:
+                        if (isBullet) pierce += (int)item.value;
+                        break;
+                    case Stats.Ricochet:
+                        if (isBullet) ricochet += (int)item.value;
+                        break;
+                    case Stats.Bounce:
+                        if (isBullet) bounce += (int)item.value;
+                        break;
+                }
+            }
+        }
+        void total()
+        {
+            spell.areaOfEffect += size;
+            spell.lifeTime += duration;
+            if (!isBullet) return;
+            spell.transporter.pierce += pierce;
+            spell.transporter.ricochet += ricochet;
+            spell.transporter.bounce += bounce;
+        }
+    }
 
 }
 

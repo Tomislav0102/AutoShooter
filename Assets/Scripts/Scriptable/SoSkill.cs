@@ -24,13 +24,11 @@ public class SoSkill : ScriptableObject
     [ShowIf(nameof(ShowSpell))] public SpellMain spell;
     [ShowIf(nameof(ShowSpellGroup))] public SpellGroup spellGroup;
     bool ShowSpellInfo() => hasSpell != HasSpell.None;
-    public bool hasPassData;
-    [ShowIf(nameof(hasPassData))] public PassData passData;
+    public PassData passData;
     [ShowIf(nameof(ShowSpellInfo))] public bool hasAfterSpells;
     bool ShowHasAfters() => hasAfterSpells == true && ShowSpellInfo();
     [ShowIf(nameof(ShowHasAfters))] public SpellMain[] afterSpells;
     [Title("Generic")]
-    [InfoBox("Special use cases. Array is used when more that one value is needed.")]
     public bool hasGeneric; 
     [ShowIf(nameof(hasGeneric))] public float valueGeneric;
     [ShowIf(nameof(hasGeneric))] public float[] valueGenericArray;

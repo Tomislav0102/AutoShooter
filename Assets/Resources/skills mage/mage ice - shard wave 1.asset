@@ -12,8 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
   m_Name: mage ice - shard wave 1
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
-  description: Freezing wave that damages (Phys + Ice Dam) and Freezes enemies for
-    2s
+  description: Freezing wave that damages (Phys + Ice Dam) and Freezes enemies for 2s
   levelUpEffect: Increase damage
   skillId: 76
   icon: {fileID: 0}
@@ -23,22 +22,18 @@ MonoBehaviour:
   hasSpell: 1
   spell: {fileID: 8031170360114623485, guid: e9c65acaea2b8354a8af3cd7bfd9c352, type: 3}
   spellGroup: {fileID: 0}
-  hasPassData: 1
   passData:
     myBrain: {fileID: 0}
     hasDamage: 1
     damagePair:
-      <Key>k__BackingField: 0000000002000000
+      <Key>k__BackingField: 0000000002000000i
       <Value>k__BackingField:
       - 20
       - 30
-    spellsVelocity: {x: 0, y: 0}
-    hasKnockback: 0
-    knockbackPower: 0
-    knockbackDirection: {x: 0, y: 0}
-    hasDash: 0
-    dashPower: 0
-    dashDirection: {x: 0, y: 0}
+    isCritical: 0
+    moveOverride: 0
+    moveOvrPower: 0
+    moveOvrVector: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 0
@@ -48,8 +43,11 @@ MonoBehaviour:
     - myBrain: {fileID: 0}
       value: 0
       permanent: 0
-      <Duration>k__BackingField: 0
+      <Duration>k__BackingField: 2
       effect: 4
+    pairMisc:
+      <Key>k__BackingField: 
+      <Value>k__BackingField: []
   hasAfterSpells: 0
   afterSpells: []
   hasGeneric: 0

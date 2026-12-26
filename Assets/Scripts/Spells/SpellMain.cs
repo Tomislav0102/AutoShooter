@@ -54,6 +54,7 @@ public class SpellMain : MonoBehaviour
     bool _introParticle;
     [SerializeField] bool outroParticle;
     public MyDuo<CombatEvent, bool> combatEventsToRegister;
+    public MyDuo<Stats, bool> statsInfluencing; //pierce, ricochet and bounce are defined by ProjectileTransporter
     #region ID
     bool HasId() => !string.IsNullOrEmpty(idSpell);
     [Button] [HideIf(nameof(HasId))] [GUIColor("red")]
@@ -182,7 +183,6 @@ public class SpellMain : MonoBehaviour
     public float lifeTime;
     public HashSet<Collider> collidersDetected = new HashSet<Collider>();
     public Specialty specialty;
-    [HideInInspector] public int reflexCount = 2;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigEnter;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigExit;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collision> onCollEnter;
@@ -283,14 +283,14 @@ public class SpellMain : MonoBehaviour
 
     public void HitGeneric<T>(T targetGeneric, out Brain targetsBrain) where T : Component
     {
-        if (termination == Termination.HitAnything) MyPhase = Phase.OutroParticle;
+        if (specialty != Specialty.Projectile && termination == Termination.HitAnything) MyPhase = Phase.OutroParticle;
         if (!(targetGeneric.TryGetComponent(out targetsBrain) &&
               Utils.CanTargetFaction(OwnersBrain.Faction, targetsBrain.Faction, myFactionTarget))) return;
         if (!_oneHitBrainHit) onBrainHit?.Invoke(targetsBrain);
         _oneHitBrainHit = true;
         visual.PlayHit();
         if (hasReflected(targetsBrain)) return;
-        if (termination == Termination.HitBrain) MyPhase = Phase.OutroParticle;
+        if (specialty != Specialty.Projectile && termination == Termination.HitBrain) MyPhase = Phase.OutroParticle;
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
         if (pd.hasManaShield) targetsBrain.health.HealthInjectDataManaShield(pd.manaShieldPoints);
@@ -324,7 +324,7 @@ public class SpellMain : MonoBehaviour
 
         bool hasReflected(Brain brain)
         {
-            if (reflexCount < 0) return false;
+            if (transporter.reflexCount < 0) return false;
 
             int reflexStat;
             switch (specialty)
@@ -333,7 +333,7 @@ public class SpellMain : MonoBehaviour
                     reflexStat = brain.character.GetStat(Stats.ReflexSpells);
                     if (Random.value < reflexStat * 0.01f)
                     {
-                        reflexCount--;
+                        transporter.reflexCount--;
                         return true;
                     }
                     break;
@@ -341,7 +341,7 @@ public class SpellMain : MonoBehaviour
                     reflexStat = brain.character.GetStat(Stats.ReflectMelee);
                     if (Random.value < reflexStat * 0.01f)
                     {
-                        reflexCount--;
+                        transporter.reflexCount--;
                         OwnersBrain = brain;
                         pd.DamageIncreasedByReflex(reflexStat);
                         HitGeneric(OwnersBrain, out _);
@@ -349,12 +349,14 @@ public class SpellMain : MonoBehaviour
                     }
                     break;
                 case Specialty.Projectile:
+                    ProjectileTransporter projectileTransporter = transporter as ProjectileTransporter;
+                    if (projectileTransporter is null) return false;
                     reflexStat = brain.character.GetStat(Stats.ReflectProjectiles);
                     if (Random.value < reflexStat * 0.01f)
                     {
-                        reflexCount--;
+                        transporter.reflexCount--;
                         pd.DamageIncreasedByReflex(reflexStat);
-                        transporter.ReflectProjectile(brain);
+                        projectileTransporter.ReflectProjectile(brain);
                         return true;
                     }
                     break;

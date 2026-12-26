@@ -11,6 +11,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
         set
         {
             _spell = value;
+            _projectileTransporter = value.transporter as ProjectileTransporter;
             if (value.colliderType == ColliderType.Sphere) _arcCalculator = GetComponent<ArcCalculator>();
             if (solidCollider == null) return;
         
@@ -25,6 +26,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
     [SerializeField] bool onFakeStay;
     [SerializeField] bool onExit;
     ArcCalculator _arcCalculator;
+    ProjectileTransporter _projectileTransporter;
     [SerializeField] SphereCollider solidCollider;
 
     public void Hit()
@@ -66,22 +68,12 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
                         Spell.collidersDetected.Clear();
                         return;
                     }
-                    if (Spell.transporter.CanRicochet(other) || Spell.transporter.CanPierce()) return;
+                    if (_projectileTransporter is not null && _projectileTransporter.CanRicochet(other)) return;
+                    if (_projectileTransporter is not null && _projectileTransporter.CanPierce()) return;
                     Vector3 normal = Utils.Direction(other.transform.position, Spell.myTransform.position);
-                    if (Spell.transporter.CanBounce(normal)) return;
+                    if (_projectileTransporter is not null && _projectileTransporter.CanBounce(normal)) return;
+                    Spell.MyPhase = SpellMain.Phase.OutroParticle;
                     break;
-            }
-
-            void critCalculation()
-            {
-                if (Spell.OwnersBrain.trap is not null) return;
-                bool crit = Random.value < Spell.OwnersBrain.character.GetStat(Stats.CritChance) * 0.01f;
-                if (Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherOpeningVolley) == 1f && targetBrain.health.IsAtFullHealth()) crit = true;
-                if (crit)
-                {
-                    Spell.pd.isCritical = true;
-                    Spell.transporter.pierce += (int)Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherBorePierceCount);
-                }
             }
         }
         else if (detectObstacles) 
@@ -89,7 +81,18 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
             if (Spell.OwnersBrain.trap is null && Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Miss)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Miss, null, Spell.specialty);
             Spell.MyPhase = SpellMain.Phase.OutroParticle;
         }
-       
+        void critCalculation()
+        {
+            if (Spell.OwnersBrain.trap is not null) return;
+            bool crit = Random.value < Spell.OwnersBrain.character.GetStat(Stats.CritChance) * 0.01f;
+            if (Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherOpeningVolley) == 1f && targetBrain.health.IsAtFullHealth()) crit = true;
+            if (crit)
+            {
+                Spell.pd.isCritical = true;
+                Spell.transporter.pierce += (int)Spell.pd.pairMisc.GetValueByKey(PassData.Misc.ArcherBorePierceCount);
+            }
+        }
+
     }
 
 
@@ -106,6 +109,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
     
     public void OnCollisionEnterCallBack(Collision collision)
     {
+        if (_projectileTransporter is null) return;
         if (Spell.debug)
         {
             print(Spell.gameObject.name + " collided with " + collision.gameObject.name);
@@ -114,7 +118,7 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
                 print($"normal is {collision.GetContact(i).normal}");
             }
         }
-        if (!Spell.transporter.CanBounce(collision.GetContact(0).normal)) Spell.MyPhase = SpellMain.Phase.OutroParticle;
+        if (!_projectileTransporter.CanBounce(collision.GetContact(0).normal)) Spell.MyPhase = SpellMain.Phase.OutroParticle;
     }
 
 

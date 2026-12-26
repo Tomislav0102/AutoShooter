@@ -4,12 +4,12 @@ using UnityEngine;
 
 public class ProjectileTransporter : SpellTransporter
 {
-    enum  ProjType
+    public enum  ProjType
     {
         Bullet,
-        Homing
+        Homing //can't have piercing, ricochet or bounce
     }
-    [SerializeField] ProjType projectileType;
+    public ProjType projectileType;
     public override SpellMain Spell
     {
         get => base.Spell;
@@ -79,9 +79,9 @@ public class ProjectileTransporter : SpellTransporter
         Spell.myRigid.linearVelocity = speed * Spell.myTransform.forward;
     }
 
-    public override bool CanRicochet(Collider other)
+    public bool CanRicochet(Collider other)
     {
-        if (ricochet <= 0) return false;
+        if (ricochet == 0) return false;
         float range = 3f;
         Collider[] colliders = Physics.OverlapSphere(Spell.myTransform.position, range, Utils.MyLayer(Ga.me.gameData.layActors));
         List<Transform> myTargets = new List<Transform>();
@@ -94,54 +94,56 @@ public class ProjectileTransporter : SpellTransporter
                 myTargets.Add(item.transform);
             }
         }
+        if (myTargets.Count == 0) return false;
         
-        if (myTargets.Count > 0)
-        {
-            target = myTargets[Random.Range(0, myTargets.Count)];
-            Vector3 dir = target.position - Spell.myTransform.position;
-            ricochet--;
-            Spell.myTransform.forward = dir.normalized;
-            SetSpeed();
-        }
-        else return false;
-        
-        return base.CanRicochet(other);
+        target = myTargets[Random.Range(0, myTargets.Count)];
+        Vector3 dir = target.position - Spell.myTransform.position;
+        SubtractCounter(ref ricochet);
+        Spell.myTransform.forward = dir.normalized;
+        SetSpeed();
+        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Ricochet!", Color.cornflowerBlue, 3f);
+        return true;
     }
-    public override bool CanBounce(Vector3 normal)
+    public bool CanBounce(Vector3 normal)
     {
-        if (bounce <= 0) return false;
-        bounce--;
+        if (bounce == 0) return false;
+        SubtractCounter(ref bounce);
         Vector3 dir = Vector3.Reflect(Spell.myTransform.forward, normal);
         dir.y = 0f;
         Spell.myTransform.forward = dir.normalized;
         SetSpeed();
-
-        return base.CanBounce(normal);
+        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Bounce!", Color.aquamarine, 3f);
+        return true;
     }
-    public override bool CanPierce()
+    public bool CanPierce()
     {
-        if (pierce <= 0) return false;
+        if (pierce == 0) return false;
         if (projectileType == ProjType.Homing)
         {
             projectileType = ProjType.Bullet;
             SetSpeed();
         }
-        pierce--;
-        
-        return base.CanPierce();
+        SubtractCounter(ref pierce);
+        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Pierce!", Color.coral, 3f);
+        return true;
     }
 
-    public override void ReflectProjectile(Brain newBrain)
+    public void ReflectProjectile(Brain newBrain)
     {
-        base.ReflectProjectile(newBrain);
         Spell.OwnersBrain = newBrain;
         Spell.myTransform.rotation *= Quaternion.Euler(0f, 180f, 0f);
         if (projectileType == ProjType.Homing)
         {
             projectileType = ProjType.Bullet;
         }
-
         SetSpeed();
+        Ga.me.uiManager.FloatText(Spell.myTransform.position, "Reflected!", Color.dimGray, 3f);
+    }
+
+    void SubtractCounter(ref int counter)
+    {
+        counter--;
+        if (counter < 0) counter = 0;
     }
 
 }
