@@ -73,8 +73,7 @@ public class EnemyCombat : MonoBehaviour, IIniBrain, ITargetTracker
                         damagePair = Br.character.GetDamage()
                     };
                     SpellMain spell = SpellMain.Sp(GetSpellByAttackType(AnimAttackType.Melee), Br, true);
-                    BuffStats buff = new BuffStats(Stats.Size, BuffType.Added, 1.1f * GetRangeByAttackType(AnimAttackType.Melee));
-                    Br.character.ModifySpellStats(spell, new BuffStats[1] { buff });
+                    Br.character.ModifySpellStats(spell);
                     spell.InitializeMe(Br, passData);
                 }
                 break;

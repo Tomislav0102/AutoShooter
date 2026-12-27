@@ -24,6 +24,7 @@ public class EffectTarget : MonoBehaviour, IIniSpell
 
     public void Hit()
     {
+        if (Spell.ForcePause) return;
         Spell.HitGeneric(_anchorBrain, out _);
         if (Spell.OwnersBrain.trap is not null) return;
         if (Spell.combatEventsToRegister.GetValueByKey(CombatEvent.Hit)) Spell.OwnersBrain.combat.CombatEventRegistered(CombatEvent.Hit, _anchorBrain, Spell.specialty);

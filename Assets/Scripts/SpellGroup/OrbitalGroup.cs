@@ -25,6 +25,7 @@ public class OrbitalGroup : SpellGroup
             SpellMain spell = Instantiate(mainPrefabPair.GetKey(i), myTransform.position, Quaternion.identity, myTransform);
             spell.myTransform.localRotation = Quaternion.AngleAxis(angles[i], Vector3.up);
             spell.myTransform.position += distanceFromAnchor * spell.myTransform.forward;
+            ownersBrain.character.ModifySpellStats(spell);
             spell.InitializeMe(ownersBrain, mainPrefabPair.GetValue(i));
             spell.onBrainHit += (Brain br) =>
             {
@@ -37,7 +38,7 @@ public class OrbitalGroup : SpellGroup
         IEnumerator delay(SpellMain spell)
         {
             spell.ForcePause = true;
-            yield return new WaitForSeconds(3);
+            yield return Ga.me.wait50;
             spell.ForcePause = false;
         }
     }

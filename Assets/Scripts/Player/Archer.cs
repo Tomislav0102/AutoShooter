@@ -162,9 +162,6 @@ public class Archer : MonoBehaviour
                 _buffSlipstream = _skillSlipstream.passData.stats[0];
                 break;
             case SkillId.EvasiveRoll: //ultimate 1
-                Br.skills.myUltimate = newSkill;
-                Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.cooldownTime);
-                break;
             case SkillId.SpiritFalcon: //ultimate 2
                 Br.skills.myUltimate = newSkill;
                 Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.cooldownTime);
@@ -408,11 +405,10 @@ public class Archer : MonoBehaviour
                                 effects = skillFire.passData.effects
                             };
                             SpellMain spell = SpellMain.Sp(skillFire.spell, arrowSpell.myTransform.position);
-                            spell.areaOfEffect = skillFire.passData.stats[0].value;
+                            Br.character.ModifySpellStats(spell, skillFire.passData.stats);
                             spell.InitializeMe(Br, passData);
                         }
                         break;
-                    
                     case Charge.Ice:
                         ice();
                         void ice()
@@ -427,7 +423,6 @@ public class Archer : MonoBehaviour
                             spell.InitializeMe(Br, passData);
                         }
                         break;
-                    
                     case Charge.Explosion:
                         explosion();
                         void explosion()
@@ -445,7 +440,6 @@ public class Archer : MonoBehaviour
                             spell.InitializeMe(Br, passData);
                         }
                         break;
-                    
                     case Charge.Hail:
                         hail();
                         void hail()
@@ -459,7 +453,6 @@ public class Archer : MonoBehaviour
                             spell.InitializeMe(Br, passData);
                         }
                         break;
-                    
                     case Charge.Root:
                         root();
                         void root()
@@ -473,7 +466,6 @@ public class Archer : MonoBehaviour
                             spell.InitializeMe(Br, passData);
                         }
                         break;
-                    
                     case Charge.Split:
                         split();
                         void split()
@@ -483,7 +475,7 @@ public class Archer : MonoBehaviour
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage(new Element[2] { Element.Physical, Element.Magic }, 0.5f)
                             };
-                            int splitNum = (int)skillSplit.valueGenericArray[0];
+                            int splitNum = Br.character.ProjectileNum(skillSplit);
                             for (int i = 0; i < splitNum; i++)
                             {
                                 SpellMain spell = SpellMain.Sp(skillSplit.spell, arrowSpell.myTransform.position, Quaternion.Euler(0, Random.Range(0f, 360f), 0f));

@@ -95,7 +95,6 @@ public class EffectTrigger : MonoBehaviour, IIniSpell
 
     }
 
-
     public void OnTriggerExitCallBack(Collider other)
     {
         if (_arcCalculator != null && !_arcCalculator.TargetInsideArc(other.transform.position)) return;

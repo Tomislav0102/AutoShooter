@@ -19,6 +19,7 @@ public class EffectScreen : MonoBehaviour, IIniSpell
     
     public void Hit()
     {
+        if (Spell.ForcePause) return;
         List<Brain> targets = Utils.AllOnScreen(Ga.me.team.ValidTargets(Spell.OwnersBrain.Faction));
         bool hitBrain = false;
         foreach (Brain item in targets)

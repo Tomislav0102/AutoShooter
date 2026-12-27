@@ -8,7 +8,6 @@ using Random = UnityEngine.Random;
 
 public class Knight : MonoBehaviour, IIniBrain
 {
-    public ParticleSystem.MinMaxGradient mm;
     public Brain Br
     {
         get => _br;
@@ -118,10 +117,32 @@ public class Knight : MonoBehaviour, IIniBrain
             case SkillId.LethargicDomain:
                 _skillLethargicDomain = newSkill;
                 lethargicDomain();
+                void lethargicDomain()
+                {
+                    if (_spellLethargicDomain is not null) _spellLethargicDomain.MyPhase = SpellMain.Phase.End;
+                    _spellLethargicDomain = SpellMain.Sp(_skillLethargicDomain.spell, Br);
+                    _spellLethargicDomain.transporter.target = Br.myTransform;
+                    _spellLethargicDomain.areaOfEffect += _skillLethargicDomain.passData.stats[0].value;
+                    PassData pd = new PassData()
+                    {
+                        hasStats = true,
+                        stats = new BuffStats[1] { _skillLethargicDomain.passData.stats[1] }
+                    };
+                    _spellLethargicDomain.InitializeMe(Br, pd);
+                }
                 break;
             case SkillId.IronMirror:
                 _skillIronMirror =  newSkill;
                 ironMirror();
+                void ironMirror() //spell has no effect (only visual), all logic is in skill
+                {
+                    if (_spellIronMirror is not null) _spellIronMirror.MyPhase = SpellMain.Phase.End;
+                    _spellIronMirror = SpellMain.Sp(_skillIronMirror.spell, Br);
+                    _spellIronMirror.transporter.target = Br.myTransform;
+                    _spellIronMirror.areaOfEffect = 2f + Br.character.GetStat(Stats.BodySize) * 0.01f;
+                    _spellIronMirror.InitializeMe(Br);
+                    Br.character.CharacterInjectData(GenChange.Add, _skillIronMirror.passData.stats[0]);
+                }
                 break;
             case SkillId.HeavyImpact:
                 _skillHeavyImpact = newSkill;
@@ -188,30 +209,6 @@ public class Knight : MonoBehaviour, IIniBrain
         }
         return;
 
-        void lethargicDomain()
-        {
-            if (_skillLethargicDomain is null) return;
-            if (_spellLethargicDomain is not null) _spellLethargicDomain.MyPhase = SpellMain.Phase.End;
-            _spellLethargicDomain = SpellMain.Sp(_skillLethargicDomain.spell, Br);
-            _spellLethargicDomain.transporter.target = Br.myTransform;
-            _spellLethargicDomain.areaOfEffect += _skillLethargicDomain.passData.stats[0].value;
-            PassData pd = new PassData()
-            {
-                hasStats = true,
-                stats = new BuffStats[1] { _skillLethargicDomain.passData.stats[1] }
-            };
-            _spellLethargicDomain.InitializeMe(Br, pd);
-        }
-        void ironMirror() //spell has no effect (only visual), all logic is in skill
-        {
-            if (_skillIronMirror is null) return;
-            if (_spellIronMirror is not null) _spellIronMirror.MyPhase = SpellMain.Phase.End;
-            _spellIronMirror = SpellMain.Sp(_skillIronMirror.spell, Br);
-            _spellIronMirror.transporter.target = Br.myTransform;
-            _spellIronMirror.areaOfEffect = 2f + Br.character.GetStat(Stats.BodySize) * 0.01f;
-            _spellIronMirror.InitializeMe(Br);
-            Br.character.CharacterInjectData(GenChange.Add, _skillIronMirror.passData.stats[0]);
-        }
     }
 
     #region SKILLS
@@ -281,7 +278,6 @@ public class Knight : MonoBehaviour, IIniBrain
         };
 
         SpellMain melee = SpellMain.Sp(Br.skills.myBasic.spell, Br, true);
-        melee.range += Br.character.GetStat(Stats.Size) * 0.01f;
         melee.InitializeMe(Br, passData);
 
         Br.character.CharacterInjectData(GenChange.Remove, _buffStatsCrescendoStrike);

@@ -14,27 +14,25 @@ public class SpellRiftOfReprisal : MonoBehaviour, IIniSpell
     }
     SpellMain _spell;
     PassData _passData;
-    int _beamNum;
-    public List<SpellMain> _beams;
+    List<SpellMain> _beams;
     const int CONST_MaxBeams = 10;
 
-    public void Initialize(PassData passData, int beamNum)
+    public void Initialize(PassData passData)
     {
         _passData = passData;
-        _beamNum = beamNum;
         _beams = new List<SpellMain>();
     }
     public void OnHit()
     {
-        if (_beams.Count >= CONST_MaxBeams) return;
-        for (int i = 0; i < _beamNum; i++)
+        int beamsThisHit = Random.Range(1, 4);
+        for (int i = 0; i < beamsThisHit; i++)
         {
+            if (_beams.Count >= CONST_MaxBeams) return;
             SpellMain spell = SpellMain.Sp(Ga.me.spells.riftOfReprisalBeam,
                 Spell.myTransform.position,
                 Quaternion.Euler(0, Random.Range(0f, 360f), 0f));
             spell.InitializeMe(Spell.OwnersBrain, _passData);
             _beams.Add(spell);
-            if (_beams.Count >= CONST_MaxBeams) break;
         }
     }
     

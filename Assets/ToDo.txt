@@ -6,10 +6,10 @@ Implement stat changes on spells/skills (example at Mage subOnStatChange() metho
 Finish implementing status mechanics
 Gold and Xp mechanics
 Buffs on one hit (e.g. next strike does 100% more damage) - now there are two logics that solve it: normal buff and argument in method "GetDamage(Element el)". 
-Removing OnHit event from SpellMain, 'OrbitalGroup' is the only one that listens to it, fix needed
 
 SPELL
 Overlap between Specialty, Termination and ProjectileTransporter. Will cause bugs, fix mandatory!
+Area of effect - when influenced by Size and skill stats is Area replaced or increased?
 
 STATS
 Duration - define how and when it is added to spells. Some spells are long duration (1 point Duration = 1 sec), other are very short so that rule makes the Stat too powerful

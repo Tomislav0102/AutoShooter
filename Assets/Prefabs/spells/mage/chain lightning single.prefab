@@ -2594,6 +2594,10 @@ PrefabInstance:
       propertyPath: triggersOnHitEvent
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: 'statsInfluencing.<Value>k__BackingField.Array.data[2]'
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -2654,3 +2658,4 @@ MonoBehaviour:
   ricochet: 0
   bounce: 0
   pierce: 0
+  reflexCount: 2

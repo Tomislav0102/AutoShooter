@@ -34,7 +34,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!212 &499061897823340444
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -91,6 +91,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &3631558089142357664
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -165,6 +166,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8140797277388057660, guid: 299a95a8fa4cf1e4f953ea3f2f0bf5f4, type: 3}
   m_PrefabInstance: {fileID: 3631558089142357664}
   m_PrefabAsset: {fileID: 0}
+--- !u!198 &5130193011359968850 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 8455501203957850354, guid: 299a95a8fa4cf1e4f953ea3f2f0bf5f4, type: 3}
+  m_PrefabInstance: {fileID: 3631558089142357664}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6456826149557699421
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -221,6 +227,10 @@ PrefabInstance:
       propertyPath: go
       value: 
       objectReference: {fileID: 1629643967803047832}
+    - target: {fileID: 2941170725548325989, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: psDefault
+      value: 
+      objectReference: {fileID: 5130193011359968850}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: id
       value: 941725178
@@ -247,6 +257,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: terminateOnHit
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: 'statsInfluencing.<Value>k__BackingField.Array.data[1]'
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
@@ -348,3 +362,4 @@ MonoBehaviour:
   ricochet: 0
   bounce: 0
   pierce: 0
+  reflexCount: 2

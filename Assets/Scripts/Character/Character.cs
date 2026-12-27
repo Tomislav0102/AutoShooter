@@ -219,6 +219,29 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             _statsFinal.Add(item.Key, item.Value);
         }
     }
+    public int ProjectileNum(SoSkill skill)
+    {
+        int num = 0;
+        characterPart();
+        skillPart();
+        num = Mathf.Clamp(num, 1, 10);
+        return num;
+
+        void characterPart()
+        {
+            num += GetStat(Stats.Projectiles);
+        }
+        void skillPart()
+        {
+            if (skill is null) return;
+            if (skill.passData.stats is null) return;
+            foreach (BuffStats item in skill.passData.stats)
+            {
+                if (item.stat != Stats.Projectiles) continue;
+                num += (int)item.value;
+            }
+        }
+    }
     public void ModifySpellStats(SpellMain spell,  BuffStats[] buffStats = null)
     {
         float size = 0f;
@@ -236,8 +259,8 @@ public class Character : SerializedMonoBehaviour, IIniBrain
 
         void characterPart()
         {
-            if (spell.statsInfluencing.GetValueByKey(Stats.Size)) size += GetStat(Stats.Size);
-            if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) duration += GetStat(Stats.Duration);
+            size += GetStat(Stats.Size);
+            duration += GetStat(Stats.Duration);
             if (!isBullet) return;
             pierce += GetStat(Stats.Piercing);
             ricochet += GetStat(Stats.Ricochet);
@@ -270,8 +293,8 @@ public class Character : SerializedMonoBehaviour, IIniBrain
         }
         void total()
         {
-            spell.areaOfEffect += size;
-            spell.lifeTime += duration;
+            if (spell.statsInfluencing.GetValueByKey(Stats.Size)) spell.areaOfEffect += size;
+            if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) spell.lifeTime += duration;
             if (!isBullet) return;
             spell.transporter.pierce += pierce;
             spell.transporter.ricochet += ricochet;

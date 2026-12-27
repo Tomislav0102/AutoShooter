@@ -157,21 +157,24 @@ public class SpellMain : MonoBehaviour
         }
     }
     [ShowInInspector, ReadOnly] Phase _phase;
+    
+    //used by OrbitalSwords spell
+    bool _forcePause;
     public bool ForcePause
     {
         get => _forcePause;
         set
         {
+            _oneHitBrainHit = false;
+            _forcePause = value;
             if (value)
             {
-                print(1);
                 visual.StopDefault();
                 return;
             }
             visual.PlayDefault();
         }
-    } //used by OrbitalSwords spell
-    bool _forcePause;
+    } 
     float _timerPhase;
     public FactionToTarget myFactionTarget = FactionToTarget.Enemy;
     [InfoBox("Range info: in melee transporter defines 'area of effect'. With enemies, mage and archer defines attack distance.")]
@@ -287,7 +290,7 @@ public class SpellMain : MonoBehaviour
         if (!(targetGeneric.TryGetComponent(out targetsBrain) &&
               Utils.CanTargetFaction(OwnersBrain.Faction, targetsBrain.Faction, myFactionTarget))) return;
         if (!_oneHitBrainHit) onBrainHit?.Invoke(targetsBrain);
-        _oneHitBrainHit = true;
+       // _oneHitBrainHit = true;
         visual.PlayHit();
         if (hasReflected(targetsBrain)) return;
         if (specialty != Specialty.Projectile && termination == Termination.HitBrain) MyPhase = Phase.OutroParticle;

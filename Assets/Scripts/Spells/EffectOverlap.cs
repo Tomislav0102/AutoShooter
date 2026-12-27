@@ -21,6 +21,7 @@ public class EffectOverlap : MonoBehaviour, IIniSpell
 
     public void Hit()
     {
+        if (Spell.ForcePause) return;
         Collider[] colliders = System.Array.Empty<Collider>();
         bool hitBrain = false;
         int layerMask = Utils.MyLayer(Spell.isInterrupt ? Ga.me.gameData.laySpell : Ga.me.gameData.layActors);

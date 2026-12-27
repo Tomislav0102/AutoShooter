@@ -13,27 +13,12 @@ public class Mage : MonoBehaviour, IIniBrain
             _br = value;
             _playerCombat = GetComponent<PlayerCombat>();
             value.skills.onSkillIncrease += SkillIncreaseCallback;
-            _numOfProjectiles = value.character.GetStat(Stats.Projectiles);
-            subOnStatChange();
-
-            void subOnStatChange()
-            {
-                value.character.onStatChange += ((Stats sta, float val) =>
-                {
-                    switch (sta)
-                    {
-                        case Stats.Projectiles:
-                            _numOfProjectiles = (int)val;
-                            break;
-                    }
-                });
-            }
         }
     }
     Brain _br;
     [SerializeField] Transform spawnPoint;
     PlayerCombat _playerCombat;
-    int _numOfProjectiles;
+    int _numOfProjectiles = 1;
     bool _isCasting; //debug. all attacks must finish before new animation event triggers a cast coroutine
 
     #region SKILLS
@@ -56,9 +41,10 @@ public class Mage : MonoBehaviour, IIniBrain
     SpellMain _spellGlacialShield;
     bool _canGlacialShield;
     Queue<SpellMain> _gravityWells = new Queue<SpellMain>();
+    List<SpellMain> _spellsRiftOfReprisal = new List<SpellMain>();
+    const int CONST_RiftOfReprisalMaxCount = 7;
     #endregion
 
-    
     
     void OnEnable()
     {
@@ -95,7 +81,6 @@ public class Mage : MonoBehaviour, IIniBrain
                 break;
         }
     }
-
 
     void SkillIncreaseCallback(SoSkill newSkill)
     {
@@ -189,7 +174,7 @@ public class Mage : MonoBehaviour, IIniBrain
                 SpellGroup groupShields = SpellGroup.Gr(newSkill.spellGroup, Br);
                 OrbitalGroup orbitalGroupShields = groupShields as OrbitalGroup;
                 orbitalGroupShields.orbitingAnchor = Br.myTransform;
-                int length = Br.character.GetStat(Stats.Projectiles) + newSkill.level + 1;
+                int length = Br.character.ProjectileNum(newSkill);
                 SpellMain spellShield = groupShields.mainPrefabPair.GetKey(0);
                 groupShields.mainPrefabPair = new MyDuo<SpellMain, PassData>();
                 for (int i = 0; i < length; i++)
@@ -236,7 +221,7 @@ public class Mage : MonoBehaviour, IIniBrain
             case SkillId.Armageddon: //ultimate
             case SkillId.Blizzard: //frozen effect should have a duration of tick time in SpellPeriod component
                 Br.skills.myUltimate = newSkill;
-                Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.valueGeneric);
+                Ga.me.uiManager.ultimateUi.SetMeUp(newSkill.cooldownTime);
                 break;
 
         }
@@ -349,10 +334,12 @@ public class Mage : MonoBehaviour, IIniBrain
             _isCasting = true;
             foreach (SoSkill skill in _activeSkills)
             {
+                _numOfProjectiles = Br.character.ProjectileNum(skill);
+
                 switch (skill.skillId)
                 {
                     case SkillId.MageBase:
-                        yield return magicMissile();
+                     //   yield return magicMissile();
                         IEnumerator magicMissile()
                         {
                             List<Brain> targetsHoming = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
@@ -467,12 +454,11 @@ public class Mage : MonoBehaviour, IIniBrain
                         }
                         break;
                     case SkillId.MeteorStrike:
-                        int count = Br.character.GetStat(Stats.Projectiles) + skill.level;
-                        List<Brain> targetsMeteor = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Random, count, skill.spell.range);
+                        List<Brain> targetsMeteor = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Random, _numOfProjectiles, skill.spell.range);
                         if (targetsMeteor.Count > 0)
                         {
                             int targetCounter = 0;
-                            for (int i = 0; i < count; i++)
+                            for (int i = 0; i < _numOfProjectiles; i++)
                             {
                                 PassData containerMeteor = new PassData()
                                 {
@@ -527,7 +513,8 @@ public class Mage : MonoBehaviour, IIniBrain
                                 Vector3 direction = to - from;
                                 SpellMain spell = SpellMain.Sp(skill.spell, from, Quaternion.LookRotation(direction.normalized));
                                 spell.areaOfEffect = direction.magnitude;
-                                float dam = Br.character.GetStat(Stats.DamElectricity);
+                                MyDuo<Element, float> damagePair = Br.character.GetDamage(Element.Electricity, 1f, skill.passData.damagePair);
+                                float dam = damagePair.GetValue(0);
                                 dam /= (index * index + 1);
                                 PassData passData = new PassData()
                                 {
@@ -616,19 +603,23 @@ public class Mage : MonoBehaviour, IIniBrain
                         riftOfReprisal();
                         void riftOfReprisal()
                         {
+                            if (_spellsRiftOfReprisal.Count >= CONST_RiftOfReprisalMaxCount) return;
                             Vector3 pos = finalPositionOnScreen(skill.spell.idSpell, 2f, Utils.MyLayer(Ga.me.gameData.laySpellInterrupt));
                             SpellMain spell = SpellMain.Sp(skill.spell, pos, Quaternion.identity);
+                            _spellsRiftOfReprisal.Add(spell);
                             spell.lifeTime = skill.valueGeneric;
-                            spell.InitializeMe(Br);
+                            spell.InitializeMe(Br, () =>
+                            {
+                                if (_spellsRiftOfReprisal.Contains(spell)) _spellsRiftOfReprisal.Remove(spell);
+                            });
                             PassData passData = new PassData()
                             {
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage(Element.Magic)
                             };
                             SpellRiftOfReprisal rift = spell.GetComponent<SpellRiftOfReprisal>();
-                            int beamNumber = Mathf.Max(3, Br.character.GetStat(Stats.Projectiles));
                             rift.Spell = spell;
-                            rift.Initialize(passData, beamNumber);
+                            rift.Initialize(passData);
                         }
                         break;
                     case SkillId.GravityWell:
@@ -654,7 +645,7 @@ public class Mage : MonoBehaviour, IIniBrain
                                 }
                             });
                             _gravityWells.Enqueue(spell);
-                            if (_gravityWells.Count <= skill.valueGeneric) return;
+                            if (_gravityWells.Count <= _numOfProjectiles) return;
                             SpellMain wellToRemove = _gravityWells.Dequeue();
                             wellToRemove.MyPhase = SpellMain.Phase.OutroParticle;
                         }
@@ -695,14 +686,12 @@ public class Mage : MonoBehaviour, IIniBrain
 
     }
 
-    
     public void ShieldMonitor(bool shieldOn)
     {
         if (_spellManaShield is null) return;
         if (shieldOn) _spellManaShield.visual.PlayDefault();
         else _spellManaShield.visual.StopDefault();
     }   
-
 
     public void AnimEv_UltimateCallback(int num = 0)
     {

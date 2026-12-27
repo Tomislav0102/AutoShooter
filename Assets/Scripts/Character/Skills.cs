@@ -41,24 +41,24 @@ public class Skills : MonoBehaviour, IIniBrain
             OvrLevelSpecificSkill(myBasic.skillId);
 
             //debugs
-          //  OvrLevelSpecificSkill(SkillId.RotatingSwords);
+           // OvrLevelSpecificSkill(SkillId.RotatingSwords, 1);
             if (useKnight)
             {
                 OvrLevelSpecificSkill(SkillId.ConcussiveSurge);
             }
             if (useMage)
             {
-                OvrLevelSpecificSkill(SkillId.ShardWave);
+               // OvrLevelSpecificSkill(SkillId.ShardWave);
                // OvrLevelSpecificSkill(SkillId.RiftOfReprisal);
             }
             if (useArcher)
             {
               //  OvrLevelSpecificSkill(SkillId.ChargeFire);
               //  OvrLevelSpecificSkill(SkillId.ChargeIce); 
-               OvrLevelSpecificSkill(SkillId.ChargeExplode);
+              // OvrLevelSpecificSkill(SkillId.ChargeExplode);
               //   OvrLevelSpecificSkill(SkillId.ChargeRoot);
               //   OvrLevelSpecificSkill(SkillId.ChargeHail);
-              //   OvrLevelSpecificSkill(SkillId.ChargeSplit);
+                 OvrLevelSpecificSkill(SkillId.ChargeSplit);
             // OvrLevelSpecificSkill(SkillId.Headshot);
                // OvrLevelSpecificSkill(SkillId.EvasiveRoll);
               //   OvrLevelSpecificSkill(SkillId.Bore);
