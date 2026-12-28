@@ -8,7 +8,7 @@ public class BuffData
     [ReadOnly] public Brain myBrain;
     public float value;
     public bool permanent = true; 
-    [field:SerializeField] public float Duration { get; private set; }
+    [field:SerializeField] public float Duration { get; set; }
     
 
     public BuffData(float val, float dur = float.PositiveInfinity, Brain brain = null)

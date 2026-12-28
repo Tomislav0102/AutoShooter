@@ -1,9 +1,7 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 
 public class Knight : MonoBehaviour, IIniBrain
@@ -55,8 +53,8 @@ public class Knight : MonoBehaviour, IIniBrain
     Queue<SpellMain> _queueStatues;
     int _numMaxStatues;
     SoSkill _skillFuneralTornado;
-    float _cooldownFuneralTornado;
-    const int CONST_CooldownFuneralTornado = 4;
+    bool _canFuneralTornado = true;
+    SoSkill _skillMeatDrop;
     #endregion
 
     void OnEnable()
@@ -199,6 +197,9 @@ public class Knight : MonoBehaviour, IIniBrain
             case SkillId.FuneralTornado:
                 _skillFuneralTornado = newSkill;
                 break;
+            case SkillId.MeatDrop:
+                _skillMeatDrop = newSkill;
+                break;
             case SkillId.IronFortress: //ultimate 1
             case SkillId.ConcussiveSurge: //ultimate 2
                 Br.skills.myUltimate = newSkill;
@@ -207,8 +208,6 @@ public class Knight : MonoBehaviour, IIniBrain
 
                 
         }
-        return;
-
     }
 
     #region SKILLS
@@ -341,14 +340,27 @@ public class Knight : MonoBehaviour, IIniBrain
                 {
                     if (_skillSweepingArc is null) return;
                     if (!Br.health.IsAtFullHealth()) return;
-                    PassData containerArc = new PassData()
+                    PassData passData = new PassData()
                     {
                         hasDamage = true,
                         damagePair = Br.character.GetDamage(Element.Magic, 1f, _skillSweepingArc.passData.damagePair),
                     };
-                    SpellMain arc = SpellMain.Sp(_skillSweepingArc.spell, Br, true);
-                    arc.areaOfEffect += _skillSweepingArc.passData.stats[0].value;
-                    arc.InitializeMe(Br, containerArc);
+                    StartCoroutine(multiple());
+                    return;
+                    IEnumerator multiple()
+                    {
+                        int projectileNum = Br.character.ProjectileNum(_skillSweepingArc);
+                        while (projectileNum > 0)
+                        {
+                            SpellMain spell = SpellMain.Sp(_skillSweepingArc.spell, Br, true);
+                            Br.character.ModifySpellStats(spell, _skillSweepingArc.passData);
+                            spell.InitializeMe(Br, passData);
+
+                            yield return Ga.me.wait03;
+                            projectileNum--;
+                        }
+
+                    }
                 }
                 void grandCrescendo()
                 {
@@ -433,19 +445,27 @@ public class Knight : MonoBehaviour, IIniBrain
                 {
                     if (_skillSpectralRicochet is null) return;
                     if (Random.value > _skillSpectralRicochet.valueGeneric) return;
-                    Vector3 dir = Utils.Direction(myShield.position, Br.combat.MyTarget == null ? myShield.position + Br.myTransform.forward : Br.combat.MyTarget.myTransform.position);
-                    int ricochet = Br.character.GetStat(Stats.Ricochet);
-                    PassData containerThrow = new PassData()
+                    StartCoroutine(multiple());
+                    return;
+                    IEnumerator multiple()
                     {
-                        hasDamage = true,
-                        damagePair = Br.character.GetDamage(Element.Magic, 1f, _skillSpectralRicochet.passData.damagePair)
-                    };
-                    ricochet += (int)_skillSpectralRicochet.passData.stats[0].value;
+                        int projectileNum = Br.character.ProjectileNum(_skillSpectralRicochet);
+                        PassData passData = new PassData()
+                        {
+                            hasDamage = true,
+                            damagePair = Br.character.GetDamage(Element.Magic, 1f, _skillSpectralRicochet.passData.damagePair)
+                        };
+                        while (projectileNum > 0)
+                        {
+                            SpellMain spell = SpellMain.Sp(_skillSpectralRicochet.spell, Utils.LevelV3(myShield.position), Br.myTransform.rotation);
+                            spell.visual.SetSpawnHeight(myShield.position.y);
+                            Br.character.ModifySpellStats(spell, _skillSpectralRicochet.passData);
+                            spell.InitializeMe(Br, passData);
 
-                    SpellMain spell = SpellMain.Sp(_skillSpectralRicochet.spell, Utils.LevelV3(myShield.position), Quaternion.LookRotation(dir));
-                    spell.transporter.ricochet = ricochet;
-                    spell.visual.SetSpawnHeight(myShield.position.y);
-                    spell.InitializeMe(Br, containerThrow);
+                            yield return Ga.me.wait03;
+                            projectileNum--;
+                        }
+                    }
                 }
                 break;
             case CombatEvent.BeginGetHit:
@@ -486,7 +506,7 @@ public class Knight : MonoBehaviour, IIniBrain
                     };
                     spell.InitializeMe(Br, pd);
                     _queueStatues.Enqueue(spell);
-                    if (_queueStatues.Count <= _numMaxStatues) return;
+                    if (_queueStatues.Count <= _numMaxStatues + Br.character.ProjectileNum()) return;
                     SpellMain previous = _queueStatues.Peek();
                     _queueStatues.Dequeue();
                     previous.MyPhase = SpellMain.Phase.End;
@@ -527,17 +547,18 @@ public class Knight : MonoBehaviour, IIniBrain
             case CombatEvent.Kill:
                 arcaneHarvest();
                 funeralTornado();
+                meatDrop();
                 void arcaneHarvest()
                 {
                     if (_skillArcaneHarvest is null) return;
-                    if (otherBrain != null) return;
+                    if (otherBrain == null) return;
                     if (otherBrain.character.GetStat(Stats.DamMagic) < Br.character.GetStat(Stats.DamMagic)) return;
                     Br.character.CharacterInjectData(GenChange.Add, _skillArcaneHarvest.passData.stats[0]);
                 }
                 void funeralTornado()
                 {
                     if (_skillFuneralTornado is null) return;
-                    if (_cooldownFuneralTornado > 0f) return;
+                    if (!_canFuneralTornado) return;
                     SpellMain spell = SpellMain.Sp(_skillFuneralTornado.spell, Br.myTransform.position);
                     spell.transporter.target = Br.myTransform;
                     PassData pd = new PassData()
@@ -552,37 +573,51 @@ public class Knight : MonoBehaviour, IIniBrain
                     return;
                     IEnumerator cooldown()
                     {
-                        _cooldownFuneralTornado = CONST_CooldownFuneralTornado;
-                        while (_cooldownFuneralTornado > 0)
+                        _canFuneralTornado = false;
+                        yield return Utils.GetWait(_skillFuneralTornado.cooldownTime);
+                        _canFuneralTornado = true;
+                    }
+                }
+                void meatDrop()
+                {
+                    if (_skillMeatDrop is null) return;
+                    if (Random.value > _skillMeatDrop.valueGeneric) return;
+                    if (otherBrain is null) return;
+                    StartCoroutine(multiple(otherBrain.myTransform.position + Vector3.up));
+                    return;
+                    IEnumerator multiple(Vector3 pos)
+                    {
+                        int projectileNum = Br.character.ProjectileNum(null);
+                        while (projectileNum > 0)
                         {
-                            _cooldownFuneralTornado -= Time.deltaTime;
-                            yield return Ga.me.waitEndFrame;
+                            Instantiate(Ga.me.dropPrefab, pos, Quaternion.identity);
+                            yield return Ga.me.wait03;
+                            projectileNum--;
                         }
                     }
                 }
-
                 break;
-            
-            
-                void advanceGuard(bool beginPhase)
-                {
-                    if (_skillAdvanceGuard is null) return;
-                    if (otherBrain is null) return;
-                    if (beginPhase)
-                    {
-                        if (!Br.loco.IsMoving) return;
-                        if (Combat.IsFlanked(Br.myTransform, otherBrain.myTransform)) return;
-                        _canAdvanceGuard = true;
-                        _spellAdvanceGuard.visual.PlayDefault();
-                        Br.character.CharacterInjectData(GenChange.Add, _skillAdvanceGuard.passData.stats[0]);
-                        return;
-                    }
-                    if (!_canAdvanceGuard) return;
-                    _canAdvanceGuard = false;
-                    Br.character.CharacterInjectData(GenChange.Remove, _skillAdvanceGuard.passData.stats[0]);
-                }
-
         }
+        return;
+        
+        void advanceGuard(bool beginPhase)
+        {
+            if (_skillAdvanceGuard is null) return;
+            if (otherBrain is null) return;
+            if (beginPhase)
+            {
+                if (!Br.loco.IsMoving) return;
+                if (Combat.IsFlanked(Br.myTransform, otherBrain.myTransform)) return;
+                _canAdvanceGuard = true;
+                _spellAdvanceGuard.visual.PlayDefault();
+                Br.character.CharacterInjectData(GenChange.Add, _skillAdvanceGuard.passData.stats[0]);
+                return;
+            }
+            if (!_canAdvanceGuard) return;
+            _canAdvanceGuard = false;
+            Br.character.CharacterInjectData(GenChange.Remove, _skillAdvanceGuard.passData.stats[0]);
+        }
+
     }
 
 }

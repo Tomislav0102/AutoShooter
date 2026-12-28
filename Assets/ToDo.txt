@@ -8,12 +8,13 @@ Gold and Xp mechanics
 Buffs on one hit (e.g. next strike does 100% more damage) - now there are two logics that solve it: normal buff and argument in method "GetDamage(Element el)". 
 
 SPELL
-Overlap between Specialty, Termination and ProjectileTransporter. Will cause bugs, fix mandatory!
 Area of effect - when influenced by Size and skill stats is Area replaced or increased?
-
+               - some spells have very small area (bullets), are they increased by same amount as big spells (fireball)?
+               
 STATS
 Duration - define how and when it is added to spells. Some spells are long duration (1 point Duration = 1 sec), other are very short so that rule makes the Stat too powerful
-
+         - seismic anchorage skill: "if player stops moving for 3 seconds..." is affected by Duration (it decreases time)
+         
 KNIGHT
 Seismic Anchorage skill - needs animation
 Fix stab animation (animator is ready)

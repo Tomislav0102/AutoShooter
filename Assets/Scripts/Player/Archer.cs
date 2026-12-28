@@ -405,7 +405,7 @@ public class Archer : MonoBehaviour
                                 effects = skillFire.passData.effects
                             };
                             SpellMain spell = SpellMain.Sp(skillFire.spell, arrowSpell.myTransform.position);
-                            Br.character.ModifySpellStats(spell, skillFire.passData.stats);
+                            Br.character.ModifySpellStats(spell, skillFire.passData);
                             spell.InitializeMe(Br, passData);
                         }
                         break;

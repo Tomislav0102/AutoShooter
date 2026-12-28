@@ -339,7 +339,7 @@ public class Mage : MonoBehaviour, IIniBrain
                 switch (skill.skillId)
                 {
                     case SkillId.MageBase:
-                     //   yield return magicMissile();
+                      //  yield return magicMissile();
                         IEnumerator magicMissile()
                         {
                             List<Brain> targetsHoming = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
@@ -430,27 +430,27 @@ public class Mage : MonoBehaviour, IIniBrain
 
                         void explosion(Vector3 pos)
                         {
-                            PassData containerExplosion = new PassData()
+                            PassData passData = new PassData()
                             {
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage()
                             };
                             SpellMain spell = SpellMain.Sp(skill.afterSpells[0], pos);
-                            spell.areaOfEffect += skill.passData.stats[0].value;
-                            spell.InitializeMe(Br, containerExplosion);
+                            Br.character.ModifySpellStats(spell, skill.passData);
+                            spell.InitializeMe(Br, passData);
                             Instantiate(Ga.me.psDecalFire, spell.myTransform.position, Quaternion.Euler(new Vector3(-90, 0, 0)), Ga.me.transform);
                         }
 
                         void areaFire(Vector3 pos)
                         {
-                            PassData containerArea = new PassData()
+                            PassData passData = new PassData()
                             {
                                 hasDamage = true,
                                 damagePair = Br.character.GetDamage(Element.Fire)
                             };
                             SpellMain spell = SpellMain.Sp(skill.afterSpells[1], pos);
-                            spell.areaOfEffect += skill.passData.stats[0].value;
-                            spell.InitializeMe(Br, containerArea);
+                            Br.character.ModifySpellStats(spell, skill.passData);
+                            spell.InitializeMe(Br, passData);
                         }
                         break;
                     case SkillId.MeteorStrike:

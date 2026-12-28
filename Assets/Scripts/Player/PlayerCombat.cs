@@ -24,6 +24,7 @@ public class PlayerCombat : MonoBehaviour, IIniBrain, ITargetTracker
     public int engageRange = 10;
     [SerializeField] PlayerLoco playerLoco;
     public ParticleSystem psCast;
+    [ReadOnly] public int numOfProjectiles = 1;
 
     void OnEnable()
     {

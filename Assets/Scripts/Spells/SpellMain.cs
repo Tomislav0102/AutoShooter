@@ -34,7 +34,6 @@ public class SpellMain : MonoBehaviour
     System.Action _onAfterSpell;
     public System.Action<Brain> onBrainHit;
     public System.Action<Phase> onPhaseChange;
-    bool _oneHitBrainHit; //needed for archers charges
     public bool debug;
     [FoldoutGroup("Refs")] public Transform myTransform;
     [FoldoutGroup("Refs")] public Rigidbody myRigid;
@@ -122,7 +121,6 @@ public class SpellMain : MonoBehaviour
                             MyPhase = Phase.OutroParticle;
                         }
                     }
-
                     break;
                 case Phase.OutroParticle:
                     visual.StopDefault();
@@ -165,7 +163,6 @@ public class SpellMain : MonoBehaviour
         get => _forcePause;
         set
         {
-            _oneHitBrainHit = false;
             _forcePause = value;
             if (value)
             {
@@ -181,11 +178,11 @@ public class SpellMain : MonoBehaviour
     public float range = 1f;
     public float areaOfEffect = 1f;
     [Range(0f, 1f)] public float hitChance = 1f;
-    [SerializeField] Termination termination;
+   // [SerializeField] Termination termination;
     [InfoBox("Lifetime info: -0 Endless | 0 Instant | +0 Specific")]
     public float lifeTime;
     public HashSet<Collider> collidersDetected = new HashSet<Collider>();
-    public Specialty specialty;
+    [ReadOnly] public Specialty specialty;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigEnter;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigExit;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collision> onCollEnter;
@@ -212,7 +209,16 @@ public class SpellMain : MonoBehaviour
         }
         if (!HasId()) print($"{gameObject.name} ID is 0, need to assign ID in inspector!");
         if (isInterrupt) gameObject.layer = LayerMask.NameToLayer(Ga.me.gameData.laySpellInterrupt);
-        if (transporter.GetComponent<MeleeTransporter>() != null)  areaOfEffect = range;
+        if (transporter.GetComponent<MeleeTransporter>() != null)
+        {
+            specialty = Specialty.Melee;
+            areaOfEffect = range;
+        }
+        else if (transporter.GetComponent<ProjectileTransporter>() != null)
+        {
+            specialty = Specialty.Projectile;
+        }
+        else specialty = Specialty.General;
         
         mySphereCollider.radius = areaOfEffect * 0.5f;
         myCapsuleCollider.height = areaOfEffect;
@@ -286,14 +292,15 @@ public class SpellMain : MonoBehaviour
 
     public void HitGeneric<T>(T targetGeneric, out Brain targetsBrain) where T : Component
     {
-        if (specialty != Specialty.Projectile && termination == Termination.HitAnything) MyPhase = Phase.OutroParticle;
+      //  if (specialty != Specialty.Projectile && termination == Termination.HitAnything) MyPhase = Phase.OutroParticle;
         if (!(targetGeneric.TryGetComponent(out targetsBrain) &&
               Utils.CanTargetFaction(OwnersBrain.Faction, targetsBrain.Faction, myFactionTarget))) return;
-        if (!_oneHitBrainHit) onBrainHit?.Invoke(targetsBrain);
-       // _oneHitBrainHit = true;
+        
+        onBrainHit?.Invoke(targetsBrain);
         visual.PlayHit();
         if (hasReflected(targetsBrain)) return;
-        if (specialty != Specialty.Projectile && termination == Termination.HitBrain) MyPhase = Phase.OutroParticle;
+        
+       // if (specialty != Specialty.Projectile && termination == Termination.HitBrain) MyPhase = Phase.OutroParticle;
         if (targetsBrain.health.IsImmuneToSpell(idSpell)) return;
 
         if (pd.hasManaShield) targetsBrain.health.HealthInjectDataManaShield(pd.manaShieldPoints);
