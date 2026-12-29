@@ -69,6 +69,10 @@ PrefabInstance:
       value: 255720ac-8989-436e-be4b-0d3a73e704fd
       objectReference: {fileID: 0}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: lifeTime
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: reflexCount
       value: 2
       objectReference: {fileID: 0}
@@ -78,6 +82,10 @@ PrefabInstance:
       objectReference: {fileID: 1240930933989870079}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: canBeBlocked
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: outroParticle
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
@@ -91,6 +99,10 @@ PrefabInstance:
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: extraLifeTimeForParticles
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: 'statsInfluencing.<Value>k__BackingField.Array.data[1]'
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: 'combatEventsToRegister.<Value>k__BackingField.Array.data[0]'
@@ -202,12 +214,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2003557644972837990, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
+      propertyPath: simulationSpeed
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2003557644972837990, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
       propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2646046541142674023, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
       propertyPath: playOnAwake
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2646046541142674023, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
+      propertyPath: simulationSpeed
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2646046541142674023, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
       propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
@@ -216,6 +236,10 @@ PrefabInstance:
     - target: {fileID: 7565375367053062638, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
       propertyPath: playOnAwake
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565375367053062638, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
+      propertyPath: simulationSpeed
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7565375367053062638, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
       propertyPath: SubModule.subEmitters.Array.data[1].emitter
@@ -224,6 +248,10 @@ PrefabInstance:
     - target: {fileID: 7565475652999805428, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
       propertyPath: playOnAwake
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565475652999805428, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
+      propertyPath: simulationSpeed
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7651775493214933332, guid: b066dcf303b9cba42a0da9140aabd3ae, type: 3}
       propertyPath: m_LocalScale.x

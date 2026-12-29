@@ -203,7 +203,7 @@ public class SpellMain : MonoBehaviour
     {
         if (brain == null) //it's a hack, but it works
         {
-            print("Destroying spell, no brain");
+            print($"Destroying spell {gameObject.name}, no brain");
             Destroy(gameObject);
             return;
         }

@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class Knight : MonoBehaviour, IIniBrain
 {
+    public Transform testTransform;
     public Brain Br
     {
         get => _br;
@@ -40,6 +41,7 @@ public class Knight : MonoBehaviour, IIniBrain
     SpellMain _spellAdvanceGuard;
     SoSkill _skillStatue;
     bool _canStatueSpawn = true;
+    Queue<SpellMain> _queueStatues = new Queue<SpellMain>();
     SoSkill _skillIronMirror;
     SpellMain _spellIronMirror;
     SoSkill _skillLethargicDomain;
@@ -50,8 +52,7 @@ public class Knight : MonoBehaviour, IIniBrain
     BuffStats _buffStatsCrescendoStrike, _buffStatsGuardMight, _buffStatsGuardValor;
     MyDuo<Element, float> _damElementStrikesIncrease;
     bool _canAdvanceGuard;
-    Queue<SpellMain> _queueStatues;
-    int _numMaxStatues;
+    bool _canVisualAdvanceGuard = true;
     SoSkill _skillFuneralTornado;
     bool _canFuneralTornado = true;
     SoSkill _skillMeatDrop;
@@ -74,6 +75,7 @@ public class Knight : MonoBehaviour, IIniBrain
     void Update()
     {
         seismicAnchorage();
+        advanceGuardVisual();
         return;
         
         void seismicAnchorage()
@@ -93,6 +95,19 @@ public class Knight : MonoBehaviour, IIniBrain
                 }
             };
             sa.InitializeMe(Br, passData);
+        }
+        void advanceGuardVisual()
+        {
+            if (_skillAdvanceGuard is null) return;
+            if (Br.loco.IsMoving)
+            {
+                if (_canVisualAdvanceGuard) _spellAdvanceGuard.visual.PlayDefault();
+                _canVisualAdvanceGuard = false;
+                return;
+            }
+            if (!_canVisualAdvanceGuard) _spellAdvanceGuard.visual.StopDefault();
+            _canVisualAdvanceGuard = true;
+
         }
     }
 
@@ -120,13 +135,17 @@ public class Knight : MonoBehaviour, IIniBrain
                     if (_spellLethargicDomain is not null) _spellLethargicDomain.MyPhase = SpellMain.Phase.End;
                     _spellLethargicDomain = SpellMain.Sp(_skillLethargicDomain.spell, Br);
                     _spellLethargicDomain.transporter.target = Br.myTransform;
-                    _spellLethargicDomain.areaOfEffect += _skillLethargicDomain.passData.stats[0].value;
-                    PassData pd = new PassData()
+                    Br.character.ModifySpellStats(_spellLethargicDomain, new PassData()
+                    {
+                        hasStats = true, //redundant is this context
+                        stats = new BuffStats[1] { _skillLethargicDomain.passData.stats[1] }
+                    });
+                    PassData passData = new PassData()
                     {
                         hasStats = true,
-                        stats = new BuffStats[1] { _skillLethargicDomain.passData.stats[1] }
+                        stats = new BuffStats[1] { _skillLethargicDomain.passData.stats[0] }
                     };
-                    _spellLethargicDomain.InitializeMe(Br, pd);
+                    _spellLethargicDomain.InitializeMe(Br, passData);
                 }
                 break;
             case SkillId.IronMirror:
@@ -158,8 +177,6 @@ public class Knight : MonoBehaviour, IIniBrain
                 break;
             case SkillId.Statue:
                 _skillStatue = newSkill;
-                _queueStatues = new Queue<SpellMain>();
-                _numMaxStatues++;
                 break;
             case SkillId.GrandCrescendo:
                 _skillGrandCrescendo = newSkill;
@@ -305,6 +322,15 @@ public class Knight : MonoBehaviour, IIniBrain
                     Br.character.CharacterInjectData(GenChange.Add, bsReflect2);
                     BuffEffects be = new BuffEffects(Status.Effect.Invulnerable, 0, duration);
                     Br.status.StatusInjectData(GenChange.Add, be);
+                    StartCoroutine(delay());
+                    return;
+
+                    IEnumerator delay()
+                    {
+                        Br.agent.avoidancePriority = 0;
+                        yield return Utils.GetWait(duration);
+                        Br.agent.avoidancePriority = Br.loco.AvoidancePriorityDefault;
+                    }
                 }
                 break;
             case SkillId.ConcussiveSurge:
@@ -416,27 +442,34 @@ public class Knight : MonoBehaviour, IIniBrain
                 {
                     if (_skillExplosiveHit is null) return;
                     if (Br.combat.counterHit % 3 != 0) return;
-                    PassData container = new PassData()
+                    PassData passData = new PassData()
                     {
                         hasDamage = true,
                         damagePair = Br.character.GetDamage(new Element[2] { Element.Physical, Element.Fire }, 1f, _skillExplosiveHit.passData.damagePair)
                     };
-                    SpellMain ex = SpellMain.Sp(_skillExplosiveHit.spell, Br.combat.MyTarget);
-                    ex.areaOfEffect += _skillExplosiveHit.level + 1;
-                    ex.InitializeMe(Br, container);
+                    SpellMain spell = SpellMain.Sp(_skillExplosiveHit.spell, Br.combat.MyTarget);
+                    Br.character.ModifySpellStats(spell, _skillExplosiveHit.passData);
+                    spell.InitializeMe(Br, passData);
                 }
                 void concussiveWave()
                 {
                     if (_skillConcussiveWave is null) return;
                     if (Random.value > _skillConcussiveWave.valueGeneric) return;
-                    PassData container = new PassData()
+                    PassData passData = new PassData()
                     {
                         hasDamage = true,
-                        damagePair = Br.character.GetDamage()
+                        damagePair = Br.character.GetDamage(Element.Physical, 0.75f)
                     };
-                    SpellMain spell = SpellMain.Sp(_skillConcussiveWave.spell, Br);
-                    spell.areaOfEffect += _skillConcussiveWave.level + 4;
-                    spell.InitializeMe(Br, container);
+                    StartCoroutine(delay());
+                    return;
+                    
+                    IEnumerator delay()
+                    {
+                        yield return Ga.me.wait01;
+                        SpellMain spell = SpellMain.Sp(_skillConcussiveWave.spell, Br);
+                        Br.character.ModifySpellStats(spell, _skillConcussiveWave.passData);
+                        spell.InitializeMe(Br, passData);
+                    }
                 }
                 break;
             case CombatEvent.Miss:
@@ -477,7 +510,8 @@ public class Knight : MonoBehaviour, IIniBrain
                 void spikedRim()
                 {
                     if (_skillSpikedRim is null) return;
-                    if (!(otherBrain is not null && specialty == SpellMain.Specialty.Melee)) return;
+                    if (otherBrain is null) return;
+                    if (specialty != SpellMain.Specialty.Melee) return;
                     float damageValue = Br.character.GetStat(Stats.ResistPhysical) * _skillSpikedRim.valueGeneric;
                     if (Mathf.Approximately(damageValue, 0f)) return;
                     PassData passData = new PassData()
@@ -491,35 +525,35 @@ public class Knight : MonoBehaviour, IIniBrain
             case CombatEvent.EndGetHit:
                 advanceGuard(false);
                 statue();
-                void statue()
-                {
-                    if (_skillStatue is null) return;
-                    if (Random.value > 0.2f) return;
-                    if (!_canStatueSpawn) return;
-                    if (Br.loco.IsMoving) return;
-                    SpellMain spell = SpellMain.Sp(_skillStatue.spell, Br.myTransform.position);
-                    BuffStats buffStats = _skillStatue.passData.stats[Random.Range(0, _skillStatue.passData.stats.Length)];
-                    PassData pd = new PassData()
-                    {
-                        hasStats = true,
-                        stats = new BuffStats[1] { buffStats }
-                    };
-                    spell.InitializeMe(Br, pd);
-                    _queueStatues.Enqueue(spell);
-                    if (_queueStatues.Count <= _numMaxStatues + Br.character.ProjectileNum()) return;
-                    SpellMain previous = _queueStatues.Peek();
-                    _queueStatues.Dequeue();
-                    previous.MyPhase = SpellMain.Phase.End;
-                    StartCoroutine(cooldown());
-                    return;
-                    
-                    IEnumerator cooldown()
-                    {
-                        _canStatueSpawn = false;
-                        yield return Ga.me.wait50;
-                        _canStatueSpawn = true;
-                    }
-                }
+                // void statue()
+                // {
+                //     if (_skillStatue is null) return;
+                //     if (Random.value > 0.2f) return;
+                //     if (!_canStatueSpawn) return;
+                //     if (Br.loco.IsMoving) return;
+                //     SpellMain spell = SpellMain.Sp(_skillStatue.spell, Br.myTransform.position);
+                //     BuffStats buffStats = _skillStatue.passData.stats[Random.Range(0, _skillStatue.passData.stats.Length)];
+                //     PassData pd = new PassData()
+                //     {
+                //         hasStats = true,
+                //         stats = new BuffStats[1] { buffStats }
+                //     };
+                //     spell.InitializeMe(Br, pd);
+                //     _queueStatues.Enqueue(spell);
+                //     StartCoroutine(cooldown());
+                //     if (_queueStatues.Count > _skillStatue.level + Br.character.ProjectileNum())
+                //     {
+                //         _queueStatues.Dequeue().MyPhase = SpellMain.Phase.End;
+                //     }
+                //     return;
+                //
+                //     IEnumerator cooldown()
+                //     {
+                //         _canStatueSpawn = false;
+                //         yield return Ga.me.wait50;
+                //         _canStatueSpawn = true;
+                //     }
+                // }
 
                 break;
             case CombatEvent.Block:
@@ -538,9 +572,10 @@ public class Knight : MonoBehaviour, IIniBrain
                     IEnumerator delay()
                     {
                         yield return Ga.me.wait01;
-                        SpellMain push = SpellMain.Sp(_skillShockwaveBlock.spell, Utils.LevelV3(myShield.position));
-                        push.visual.SetSpawnHeight(myShield.position.y);
-                        push.InitializeMe(Br, passData);
+                        SpellMain spell = SpellMain.Sp(_skillShockwaveBlock.spell, Utils.LevelV3(myShield.position));
+                        Br.character.ModifySpellStats(spell);
+                        spell.visual.SetSpawnHeight(myShield.position.y);
+                        spell.InitializeMe(Br, passData);
                     }
                 }
                 break;
@@ -553,6 +588,8 @@ public class Knight : MonoBehaviour, IIniBrain
                     if (_skillArcaneHarvest is null) return;
                     if (otherBrain == null) return;
                     if (otherBrain.character.GetStat(Stats.DamMagic) < Br.character.GetStat(Stats.DamMagic)) return;
+                    SpellMain spell = SpellMain.Sp(_skillArcaneHarvest.spell, Br.myTransform.position);
+                    spell.InitializeMe(Br);
                     Br.character.CharacterInjectData(GenChange.Add, _skillArcaneHarvest.passData.stats[0]);
                 }
                 void funeralTornado()
@@ -609,7 +646,6 @@ public class Knight : MonoBehaviour, IIniBrain
                 if (!Br.loco.IsMoving) return;
                 if (Combat.IsFlanked(Br.myTransform, otherBrain.myTransform)) return;
                 _canAdvanceGuard = true;
-                _spellAdvanceGuard.visual.PlayDefault();
                 Br.character.CharacterInjectData(GenChange.Add, _skillAdvanceGuard.passData.stats[0]);
                 return;
             }
@@ -618,6 +654,36 @@ public class Knight : MonoBehaviour, IIniBrain
             Br.character.CharacterInjectData(GenChange.Remove, _skillAdvanceGuard.passData.stats[0]);
         }
 
+    }
+
+    public void statue()
+    {
+        if (_skillStatue is null) return;
+        // if (Random.value > 0.2f) return;
+        // if (!_canStatueSpawn) return;
+        // if (Br.loco.IsMoving) return;
+        SpellMain spell = SpellMain.Sp(_skillStatue.spell, testTransform.position);
+        BuffStats buffStats = _skillStatue.passData.stats[Random.Range(0, _skillStatue.passData.stats.Length)];
+        PassData pd = new PassData()
+        {
+            hasStats = true,
+            stats = new BuffStats[1] { buffStats }
+        };
+        spell.InitializeMe(Br, pd);
+        _queueStatues.Enqueue(spell);
+        StartCoroutine(cooldown());
+        if (_queueStatues.Count > _skillStatue.level + Br.character.ProjectileNum())
+        {
+            _queueStatues.Dequeue().MyPhase = SpellMain.Phase.End;
+        }
+        return;
+                
+        IEnumerator cooldown()
+        {
+            _canStatueSpawn = false;
+            yield return Ga.me.wait50;
+            _canStatueSpawn = true;
+        }
     }
 
 }

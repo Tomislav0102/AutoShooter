@@ -34,7 +34,6 @@ public class SpellStatue : MonoBehaviour, IIniSpell
     [SerializeField] MeshRenderer myMesh;
     [SerializeField] Trio[] data;
     bool _hasLanded;
-    public Stats[] extraStats;
 
     public void OnEnter(Collider other)
     {

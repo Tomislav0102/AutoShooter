@@ -11,18 +11,12 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
-    public ParticleSystem[] ps;
-    Coroutine _coroutine;
-
-
+    public Knight kn;
     [Button]
     void AddS()
     {
        // LocoInject(GenActivation.On);
-       for (int i = 0; i < ps.Length; i++)
-       {
-           ps[i].Play();
-       }
+       kn.statue();
     }
 
 
@@ -30,11 +24,6 @@ public class Test : SerializedMonoBehaviour
     void Remove()
     {
        // LocoInject(GenActivation.Off);
-       for (int i = 0; i < ps.Length; i++)
-       {
-           ps[i].Stop();
-       }
-
     }
 
     void LocoInject(GenActivation activation)

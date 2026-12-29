@@ -16,7 +16,7 @@ public class Loco : MonoBehaviour, IIniBrain
         set
         {
             _br = value;
-            _avoidancePriorityDefault = value.agent.avoidancePriority;
+            AvoidancePriorityDefault = value.agent.avoidancePriority;
             value.agent.acceleration = float.MaxValue;
             myRenderer =  GetComponentInChildren<Renderer>();
             SetMaterial();
@@ -48,7 +48,7 @@ public class Loco : MonoBehaviour, IIniBrain
         private set => _moDebug = value;
     }
     [ReadOnly] MoveOverrideType _moDebug;
-    int _avoidancePriorityDefault;
+    public int AvoidancePriorityDefault { get; private set; }
     
     #region ANIMATOR
     int _moveHor = Animator.StringToHash("moveHor");
@@ -158,7 +158,6 @@ public class Loco : MonoBehaviour, IIniBrain
         {
             Br.agent.acceleration = 10;
             Br.agent.velocity = intensity * dir;
-            _avoidancePriorityDefault = Br.agent.avoidancePriority;
             if (MoveOverride == MoveOverrideType.Dash) Br.agent.avoidancePriority = 40;
             while (timer > 0f)
             {
@@ -166,7 +165,7 @@ public class Loco : MonoBehaviour, IIniBrain
                 yield return Ga.me.waitEndFrame;
             }
             Br.agent.acceleration = float.MaxValue;
-            if (MoveOverride == MoveOverrideType.Dash) Br.agent.avoidancePriority = _avoidancePriorityDefault;
+            if (MoveOverride == MoveOverrideType.Dash) Br.agent.avoidancePriority = AvoidancePriorityDefault;
             CanChangeMoveOverride(MoveOverrideType.None);
             moveOverrideEv?.Invoke(Vector3.zero);
         }

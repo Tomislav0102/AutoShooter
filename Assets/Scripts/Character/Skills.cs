@@ -44,7 +44,11 @@ public class Skills : MonoBehaviour, IIniBrain
            // OvrLevelSpecificSkill(SkillId.RotatingSwords, 1);
             if (useKnight)
             {
-                OvrLevelSpecificSkill(SkillId.SweepingArc);
+                OvrLevelSpecificSkill(SkillId.Statue);
+                // OvrLevelSpecificSkill(SkillId.ArcaneHarvest);
+                // OvrLevelSpecificSkill(SkillId.ExplosiveHit);
+                // OvrLevelSpecificSkill(SkillId.GrandCrescendo);
+                // OvrLevelSpecificSkill(SkillId.ElementalStrikes);
             }
             if (useMage)
             {

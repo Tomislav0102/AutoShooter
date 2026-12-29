@@ -103,7 +103,6 @@ public enum Stats
     BodySize
 }
 
-
 public enum SkillId
 {
     //shared

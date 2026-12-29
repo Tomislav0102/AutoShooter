@@ -272,7 +272,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             if (passData?.stats is null) return;
             foreach (BuffStats item in passData.stats)
             {
-                if (!item.permanent && spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.Duration += GetStat(Stats.Duration);
+                if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.Duration += GetStat(Stats.Duration);
                 switch (item.stat)
                 {
                     case Stats.Size:
@@ -298,7 +298,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             if (passData?.effects is null) return;
             foreach (BuffEffects item in passData.effects)
             {
-                if (!item.permanent && spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.Duration += GetStat(Stats.Duration);
+                if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.Duration += GetStat(Stats.Duration);
             }
         }
         void total()
