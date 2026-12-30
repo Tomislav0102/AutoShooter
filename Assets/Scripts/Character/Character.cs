@@ -84,7 +84,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
         for (int i = 0; i < _buffTimers.Length(); i++)
         {
             BuffStats buff = _buffTimers.GetKey(i);
-            if (buff.permanent || float.IsPositiveInfinity(buff.Duration)) continue;
+            if (buff.permanent || float.IsPositiveInfinity(buff.DurationBase)) continue;
             float duration = _buffTimers.GetValue(i);
             if (duration > 0)
             {
@@ -181,7 +181,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
                         break;
                 }
                 onStatChange?.Invoke(buffStats.stat, finalValue);
-                _buffTimers.Add(buffStats, buffStats.Duration);
+                _buffTimers.Add(buffStats, buffStats.DurationBase + buffStats.DurationExtra);
                // if (Br.debug) print($"{stat} changed from {previousValueDebug} to {GetStat(stat)}");
                 break;
             case GenChange.Remove:
@@ -198,7 +198,6 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             case BuffType.Added:
                 float valAdded = _statsFinal.GetValueByKey(buffToRemove.stat) - buffToRemove.value;
                 _statsFinal.SetValueByKey(buffToRemove.stat, valAdded);
-                break;
                 break;
             case BuffType.Set:
                 if (!_ovrStatsFinal.HasKey(buffToRemove.stat)) return;  
@@ -272,7 +271,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             if (passData?.stats is null) return;
             foreach (BuffStats item in passData.stats)
             {
-                if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.Duration += GetStat(Stats.Duration);
+                if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.DurationExtra = GetStat(Stats.Duration);
                 switch (item.stat)
                 {
                     case Stats.Size:
@@ -298,7 +297,10 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             if (passData?.effects is null) return;
             foreach (BuffEffects item in passData.effects)
             {
-                if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.Duration += GetStat(Stats.Duration);
+                if (spell.statsInfluencing.GetValueByKey(Stats.Duration))
+                {
+                    item.DurationExtra = GetStat(Stats.Duration);
+                }
             }
         }
         void total()
@@ -313,70 +315,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
     }
 
     
-    //     public void ModifySpellStats(SpellMain spell,  BuffStats[] buffStats = null)
-    // {
-    //     float size = 0f;
-    //     float duration = 0f;
-    //     ProjectileTransporter pt = spell.transporter as ProjectileTransporter;
-    //     bool isBullet = pt is not null && pt.projectileType == ProjectileTransporter.ProjType.Bullet;
-    //     int pierce = 0;
-    //     int ricochet = 0;
-    //     int bounce = 0;
-    //
-    //     characterPart();
-    //     statsPart();
-    //     total();
-    //     return;
-    //
-    //     void characterPart()
-    //     {
-    //         size += GetStat(Stats.Size);
-    //         duration += GetStat(Stats.Duration);
-    //         if (!isBullet) return;
-    //         pierce += GetStat(Stats.Piercing);
-    //         ricochet += GetStat(Stats.Ricochet);
-    //         bounce += GetStat(Stats.Bounce);
-    //     }
-    //     void statsPart()
-    //     {
-    //         if (buffStats is null) return;
-    //         foreach (BuffStats item in buffStats)
-    //         {
-    //             if (!item.permanent && spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.value += GetStat(Stats.Duration);
-    //             switch (item.stat)
-    //             {
-    //                 case Stats.Size:
-    //                     size += item.value;
-    //                     break;
-    //                 case Stats.Duration:
-    //                     duration += item.value;
-    //                     break;
-    //                 case Stats.Piercing:
-    //                     if (isBullet) pierce += (int)item.value;
-    //                     break;
-    //                 case Stats.Ricochet:
-    //                     if (isBullet) ricochet += (int)item.value;
-    //                     break;
-    //                 case Stats.Bounce:
-    //                     if (isBullet) bounce += (int)item.value;
-    //                     break;
-    //             }
-    //         }
-    //     }
-    //     void effectPart()
-    //     {
-    //         
-    //     }
-    //     void total()
-    //     {
-    //         if (spell.statsInfluencing.GetValueByKey(Stats.Size)) spell.areaOfEffect += size;
-    //         if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) spell.lifeTime += duration;
-    //         if (!isBullet) return;
-    //         spell.transporter.pierce += pierce;
-    //         spell.transporter.ricochet += ricochet;
-    //         spell.transporter.bounce += bounce;
-    //     }
-    // }
+
 
 }
 

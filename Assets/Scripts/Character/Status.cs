@@ -175,12 +175,12 @@ public class Status : MonoBehaviour, IIniBrain
             case GenChange.Add:
                 if (buffEffect.IsDot() && _buffTimers.HasKey(buffEffect)) return;
                 
-                _buffTimers.Add(buffEffect, buffEffect.permanent ? float.PositiveInfinity : buffEffect.Duration);
+                _buffTimers.Add(buffEffect, buffEffect.permanent ? float.PositiveInfinity : buffEffect.DurationBase + buffEffect.DurationExtra);
                 for (int i = 0; i < _buffTimers.Length() - 1; i++)
                 {
                     if (buffEffect.IsDurationStackable() && _buffTimers.GetKey(i).effect == buffEffect.effect)
                     {
-                        float duration = _buffTimers.GetValue(i) +  buffEffect.Duration;
+                        float duration = _buffTimers.GetValue(i) +  buffEffect.DurationBase + buffEffect.DurationExtra;
                         _buffTimers.SetValue(i, duration);
                         Refresh();
                         return;

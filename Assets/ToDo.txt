@@ -6,6 +6,7 @@ Implement stat changes on spells/skills (example at Mage subOnStatChange() metho
 Finish implementing status mechanics
 Gold and Xp mechanics
 Buffs on one hit (e.g. next strike does 100% more damage) - now there are two logics that solve it: normal buff and argument in method "GetDamage(Element el)". 
+'BuffData' 'DurationBase' variable has been reset, need to reassign in all SoSkill instances 
 
 SPELL
 Area of effect - when influenced by Size and skill stats is Area replaced or increased?

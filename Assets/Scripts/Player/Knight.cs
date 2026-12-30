@@ -525,36 +525,35 @@ public class Knight : MonoBehaviour, IIniBrain
             case CombatEvent.EndGetHit:
                 advanceGuard(false);
                 statue();
-                // void statue()
-                // {
-                //     if (_skillStatue is null) return;
-                //     if (Random.value > 0.2f) return;
-                //     if (!_canStatueSpawn) return;
-                //     if (Br.loco.IsMoving) return;
-                //     SpellMain spell = SpellMain.Sp(_skillStatue.spell, Br.myTransform.position);
-                //     BuffStats buffStats = _skillStatue.passData.stats[Random.Range(0, _skillStatue.passData.stats.Length)];
-                //     PassData pd = new PassData()
-                //     {
-                //         hasStats = true,
-                //         stats = new BuffStats[1] { buffStats }
-                //     };
-                //     spell.InitializeMe(Br, pd);
-                //     _queueStatues.Enqueue(spell);
-                //     StartCoroutine(cooldown());
-                //     if (_queueStatues.Count > _skillStatue.level + Br.character.ProjectileNum())
-                //     {
-                //         _queueStatues.Dequeue().MyPhase = SpellMain.Phase.End;
-                //     }
-                //     return;
-                //
-                //     IEnumerator cooldown()
-                //     {
-                //         _canStatueSpawn = false;
-                //         yield return Ga.me.wait50;
-                //         _canStatueSpawn = true;
-                //     }
-                // }
-
+                void statue()
+                {
+                    if (_skillStatue is null) return;
+                    if (Random.value > 0.2f) return;
+                    if (!_canStatueSpawn) return;
+                    if (Br.loco.IsMoving) return;
+                    SpellMain spell = SpellMain.Sp(_skillStatue.spell, testTransform.position);
+                    BuffStats buffStats = _skillStatue.passData.stats[Random.Range(0, _skillStatue.passData.stats.Length)];
+                    PassData pd = new PassData()
+                    {
+                        hasStats = true,
+                        stats = new BuffStats[1] { buffStats }
+                    };
+                    spell.InitializeMe(Br, pd);
+                    _queueStatues.Enqueue(spell);
+                    StartCoroutine(cooldown());
+                    if (_queueStatues.Count > _skillStatue.level + Br.character.ProjectileNum())
+                    {
+                        _queueStatues.Dequeue().MyPhase = SpellMain.Phase.End;
+                    }
+                    return;
+                
+                    IEnumerator cooldown()
+                    {
+                        _canStatueSpawn = false;
+                        yield return Ga.me.wait50;
+                        _canStatueSpawn = true;
+                    }
+                }
                 break;
             case CombatEvent.Block:
                 shockwaveBlock();
@@ -656,35 +655,7 @@ public class Knight : MonoBehaviour, IIniBrain
 
     }
 
-    public void statue()
-    {
-        if (_skillStatue is null) return;
-        // if (Random.value > 0.2f) return;
-        // if (!_canStatueSpawn) return;
-        // if (Br.loco.IsMoving) return;
-        SpellMain spell = SpellMain.Sp(_skillStatue.spell, testTransform.position);
-        BuffStats buffStats = _skillStatue.passData.stats[Random.Range(0, _skillStatue.passData.stats.Length)];
-        PassData pd = new PassData()
-        {
-            hasStats = true,
-            stats = new BuffStats[1] { buffStats }
-        };
-        spell.InitializeMe(Br, pd);
-        _queueStatues.Enqueue(spell);
-        StartCoroutine(cooldown());
-        if (_queueStatues.Count > _skillStatue.level + Br.character.ProjectileNum())
-        {
-            _queueStatues.Dequeue().MyPhase = SpellMain.Phase.End;
-        }
-        return;
-                
-        IEnumerator cooldown()
-        {
-            _canStatueSpawn = false;
-            yield return Ga.me.wait50;
-            _canStatueSpawn = true;
-        }
-    }
+
 
 }
 

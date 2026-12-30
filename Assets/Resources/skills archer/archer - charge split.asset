@@ -12,8 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5febf8c21f21feb49a7eea4f3ce5f466, type: 3}
   m_Name: archer - charge split
   m_EditorClassIdentifier: Assembly-CSharp::SoSkill
-  description: Splits on impact, X new arrows at random orientations. Every arrow
-    is half Physical, half Magical damage, no knockback or projectile on-hit effects
+  description: Splits on impact, X new arrows at random orientations. Every arrow is half Physical, half Magical damage, no knockback or projectile on-hit effects
   levelUpEffect: Increase chance of spawn (valueGeneric), number of new arrows (valueGenericArray[0])
   skillId: 116
   icon: {fileID: 0}
@@ -23,7 +22,6 @@ MonoBehaviour:
   hasSpell: 1
   spell: {fileID: 5848299740969043950, guid: 89335b0080666ec41aff4f1b828e1f6c, type: 3}
   spellGroup: {fileID: 0}
-  hasPassData: 0
   passData:
     myBrain: {fileID: 0}
     hasDamage: 0
@@ -31,12 +29,9 @@ MonoBehaviour:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
     isCritical: 0
-    hasKnockback: 0
-    knockbackPower: 0
-    knockbackDirection: {x: 0, y: 0}
-    hasDash: 0
-    dashPower: 0
-    dashDirection: {x: 0, y: 0}
+    moveOverride: 0
+    moveOvrPower: 0
+    moveOvrVector: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 0
@@ -51,4 +46,4 @@ MonoBehaviour:
   hasGeneric: 1
   valueGeneric: 1
   valueGenericArray:
-  - 5
+  - 3

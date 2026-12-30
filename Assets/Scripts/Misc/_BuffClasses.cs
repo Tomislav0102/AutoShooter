@@ -7,15 +7,15 @@ public class BuffData
 {
     [ReadOnly] public Brain myBrain;
     public float value;
-    public bool permanent = true; 
-    [field:SerializeField] public float Duration { get; set; }
-    
+    public bool permanent = true;
+    [field:SerializeField] public float DurationBase { get; private set; }
+    public float DurationExtra { get; set; } //used only to change buff by its caster Stats.Duration
 
     public BuffData(float val, float dur = float.PositiveInfinity, Brain brain = null)
     {
         value = val;
-        Duration = dur;
-        permanent = float.IsPositiveInfinity(Duration);
+        DurationBase = dur;
+        permanent = float.IsPositiveInfinity(DurationBase);
         myBrain = brain;
     }
 }

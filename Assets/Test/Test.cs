@@ -11,12 +11,10 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
-    public Knight kn;
     [Button]
     void AddS()
     {
        // LocoInject(GenActivation.On);
-       kn.statue();
     }
 
 

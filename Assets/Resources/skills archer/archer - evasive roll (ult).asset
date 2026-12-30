@@ -22,7 +22,6 @@ MonoBehaviour:
   hasSpell: 0
   spell: {fileID: 0}
   spellGroup: {fileID: 0}
-  hasPassData: 1
   passData:
     myBrain: {fileID: 0}
     hasDamage: 0
@@ -30,12 +29,9 @@ MonoBehaviour:
       <Key>k__BackingField: 
       <Value>k__BackingField: []
     isCritical: 0
-    hasKnockback: 0
-    knockbackPower: 0
-    knockbackDirection: {x: 0, y: 0}
-    hasDash: 0
-    dashPower: 0
-    dashDirection: {x: 0, y: 0}
+    moveOverride: 0
+    moveOvrPower: 0
+    moveOvrVector: {x: 0, y: 0, z: 0}
     hasManaShield: 0
     manaShieldPoints: 0
     hasStats: 1
@@ -43,7 +39,7 @@ MonoBehaviour:
     - myBrain: {fileID: 0}
       value: 50
       permanent: 0
-      <Duration>k__BackingField: 0.3
+      <DurationBase>k__BackingField: 0
       stat: 9
       buffType: 0
     hasEffect: 0

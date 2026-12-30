@@ -109,6 +109,12 @@ public class Archer : MonoBehaviour
             case SkillId.ChargeIce:
                 _chargePair.SetValueByKey(Charge.Ice, newSkill);
                 break;
+            case SkillId.ChargeElectricity:
+                _chargePair.SetValueByKey(Charge.Electricity, newSkill);
+                break;
+            case SkillId.ChargeMagic:
+                _chargePair.SetValueByKey(Charge.Magic, newSkill);
+                break;
             case SkillId.ChargeExplode:
                 _chargePair.SetValueByKey(Charge.Explosion, newSkill);
                 break;
@@ -207,11 +213,15 @@ public class Archer : MonoBehaviour
                 {
                     if (_skillVanishInSmoke is null) return;
                     if (!_canVanishInSmoke) return;
-                    float duration = 3f + (Br.character.GetStat(Stats.Duration) * 0.01f);
-                    BuffEffects buff = new BuffEffects(Status.Effect.Invisible, 0, duration);
-                    Br.status.StatusInjectData(GenChange.Add, buff);
                     SpellMain spell = SpellMain.Sp(_skillVanishInSmoke.spell, Br);
-                    spell.InitializeMe(Br);
+                    Br.character.ModifySpellStats(spell, _skillVanishInSmoke.passData);
+                    PassData passData = new PassData()
+                    {
+                        hasEffect = true,
+                        effects = _skillVanishInSmoke.passData.effects,
+                    };
+                    spell.transporter.target = Br.myTransform;
+                    spell.InitializeMe(Br, passData);
                     Br.myTransform.position = Utils.GetRandomPositionOnMap(Ga.me.levelManager.spawnArea);
                     Combat.OnForceTargetSearch?.Invoke();
                     StartCoroutine(cooldown());
@@ -350,6 +360,18 @@ public class Archer : MonoBehaviour
             extraDamage.AddRange(skillIce.passData.damagePair);
             chargesThisShot.Add(Charge.Ice);
         }
+        SoSkill skillElectricity = _chargePair.GetValueByKey(Charge.Electricity);
+        if (skillElectricity is not null && Random.value < skillElectricity.valueGeneric)
+        {
+            extraDamage.AddRange(skillElectricity.passData.damagePair);
+            chargesThisShot.Add(Charge.Electricity);
+        }
+        SoSkill skillMagic = _chargePair.GetValueByKey(Charge.Magic);
+        if (skillMagic is not null && Random.value < skillMagic.valueGeneric)
+        {
+            extraDamage.AddRange(skillMagic.passData.damagePair);
+            chargesThisShot.Add(Charge.Magic);
+        }
         SoSkill skillExplode = _chargePair.GetValueByKey(Charge.Explosion);
         if (skillExplode is not null && Random.value < skillExplode.valueGeneric)
         {
@@ -385,9 +407,7 @@ public class Archer : MonoBehaviour
         arrowSpell.myTransform.position = Utils.LevelV3(spawnPoint.position);
         arrowSpell.visual.SetSpawnHeight(spawnPoint.position.y);
         arrowSpell.visual.GetComponent<ArcherCharges>().InitializeMe(chargesThisShot);
-        arrowSpell.transporter.pierce = Br.character.GetStat(Stats.Piercing);
-        arrowSpell.transporter.ricochet = Br.character.GetStat(Stats.Ricochet);
-        arrowSpell.transporter.bounce = Br.character.GetStat(Stats.Bounce);
+        Br.character.ModifySpellStats(arrowSpell);
         arrowSpell.onBrainHit += (Brain brainHit) =>
         {
             if (chargesThisShot is null || chargesThisShot.Count == 0) return;
@@ -419,7 +439,35 @@ public class Archer : MonoBehaviour
                                 effects = skillIce.passData.effects
                             };
                             SpellMain spell = SpellMain.Sp(skillIce.spell, arrowSpell.myTransform.position);
-                            spell.areaOfEffect = skillIce.passData.stats[0].value;
+                            Br.character.ModifySpellStats(spell, skillIce.passData);
+                            spell.InitializeMe(Br, passData);
+                        }
+                        break;
+                    case Charge.Electricity:
+                        electricity();
+                        void electricity()
+                        {
+                            PassData passData = new PassData()
+                            {
+                                hasEffect = true,
+                                effects = skillElectricity.passData.effects
+                            };
+                            SpellMain spell = SpellMain.Sp(skillElectricity.spell, arrowSpell.myTransform.position);
+                            Br.character.ModifySpellStats(spell, skillElectricity.passData);
+                            spell.InitializeMe(Br, passData);
+                        }
+                        break;
+                    case Charge.Magic:
+                        magic();
+                        void magic()
+                        {
+                            PassData passData = new PassData()
+                            {
+                                hasEffect = true,
+                                effects = skillMagic.passData.effects
+                            };
+                            SpellMain spell = SpellMain.Sp(skillMagic.spell, arrowSpell.myTransform.position);
+                            Br.character.ModifySpellStats(spell, skillMagic.passData);
                             spell.InitializeMe(Br, passData);
                         }
                         break;
@@ -436,7 +484,7 @@ public class Archer : MonoBehaviour
                             };
                             SpellMain spell = SpellMain.Sp(skillExplode.spell, arrowSpell.myTransform.position);
                             spell.visual.SetSpawnHeight(1.5f);
-                            spell.areaOfEffect = skillExplode.passData.stats[0].value;
+                            Br.character.ModifySpellStats(spell, skillExplode.passData);
                             spell.InitializeMe(Br, passData);
                         }
                         break;
@@ -450,6 +498,7 @@ public class Archer : MonoBehaviour
                                 damagePair = Br.character.GetDamage()
                             };
                             SpellMain spell = SpellMain.Sp(skillHail.spell, arrowSpell.myTransform.position);
+                            Br.character.ModifySpellStats(spell);
                             spell.InitializeMe(Br, passData);
                         }
                         break;
@@ -463,6 +512,7 @@ public class Archer : MonoBehaviour
                                 stats = skillRoot.passData.stats
                             };
                             SpellMain spell = SpellMain.Sp(skillRoot.spell, arrowSpell.myTransform.position);
+                            Br.character.ModifySpellStats(spell);
                             spell.InitializeMe(Br, passData);
                         }
                         break;
