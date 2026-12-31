@@ -52,7 +52,6 @@ public class Skills : MonoBehaviour, IIniBrain
             }
             if (useMage)
             {
-                OvrLevelSpecificSkill(SkillId.Fireball);
                // OvrLevelSpecificSkill(SkillId.RiftOfReprisal);
             }
             if (useArcher)

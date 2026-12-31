@@ -45,7 +45,6 @@ public class Mage : MonoBehaviour, IIniBrain
     const int CONST_RiftOfReprisalMaxCount = 7;
     #endregion
 
-    
     void OnEnable()
     {
         RunData.OnEffectChange += CallEvStatusEffects;
@@ -66,7 +65,7 @@ public class Mage : MonoBehaviour, IIniBrain
                 {
                     Br.character.CharacterInjectData(GenChange.Remove, _buffsPyromania[i]);
                     if (!on) break;
-                    _buffsPyromania[i] = new BuffStats(Character.StatByElement((Element)i), BuffType.Added, _skillPyromania.valueGeneric * Ga.me.runData.enUnderEffect.GetValueByKey(effect));
+                    _buffsPyromania[i] = new BuffStats(Character.StatByElement((Element)i), Operation.Add, _skillPyromania.valueGeneric * Ga.me.runData.enUnderEffect.GetValueByKey(effect));
                     Br.character.CharacterInjectData(GenChange.Add, _buffsPyromania[i]);
                 }
                 break;
@@ -75,7 +74,7 @@ public class Mage : MonoBehaviour, IIniBrain
                 Br.character.CharacterInjectData(GenChange.Remove, _buffPermafrostSkin);
                 if (on)
                 {
-                    _buffPermafrostSkin = new BuffStats(Stats.ResistPhysical, BuffType.Added, _skillPermafrostSkin.passData.stats[0].value * Ga.me.runData.enUnderEffect.GetValueByKey(effect));
+                    _buffPermafrostSkin = new BuffStats(Stats.ResistPhysical, Operation.Add, _skillPermafrostSkin.passData.stats[0].value * Ga.me.runData.enUnderEffect.GetValueByKey(effect));
                     Br.character.CharacterInjectData(GenChange.Add, _buffPermafrostSkin);
                 }
                 break;
@@ -339,7 +338,7 @@ public class Mage : MonoBehaviour, IIniBrain
                 switch (skill.skillId)
                 {
                     case SkillId.MageBase:
-                      //  yield return magicMissile();
+                        yield return magicMissile();
                         IEnumerator magicMissile()
                         {
                             List<Brain> targetsHoming = Utils.ChooseGroupTransforms(Br.myTransform.position, Ga.me.team.ValidTargets(Br.Faction), GenDistance.Closest, _numOfProjectiles, skill.spell.range);
@@ -433,7 +432,9 @@ public class Mage : MonoBehaviour, IIniBrain
                             PassData passData = new PassData()
                             {
                                 hasDamage = true,
-                                damagePair = Br.character.GetDamage()
+                                damagePair = Br.character.GetDamage(),
+                                moveOverride = MoveOverrideType.KnockBack,
+                                moveOvrPower = 3 + Br.character.GetStat(Stats.KnockBack)
                             };
                             SpellMain spell = SpellMain.Sp(skill.afterSpells[0], pos);
                             Br.character.ModifySpellStats(spell, skill.passData);

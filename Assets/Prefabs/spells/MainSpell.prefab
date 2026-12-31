@@ -207,9 +207,23 @@ MonoBehaviour:
   myFactionTarget: 1
   range: 1
   areaOfEffect: 1
-  hitChance: 1
-  termination: 0
   lifeTime: 0
+  spellStats:
+    <Key>k__BackingField: 1500000016000000i
+    <Value>k__BackingField:
+    - value: 0
+      operation: 1
+    - value: 0
+      operation: 1
+  dynamic:
+  - stat: 21
+    baseValue: 0
+    operation: 1
+    finalValue: 0
+  - stat: 22
+    baseValue: 0
+    operation: 1
+    finalValue: 0
   specialty: 0
   onTrigEnter:
     m_PersistentCalls:

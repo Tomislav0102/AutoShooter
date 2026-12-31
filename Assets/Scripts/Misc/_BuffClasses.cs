@@ -11,7 +11,7 @@ public class BuffData
     [field:SerializeField] public float DurationBase { get; private set; }
     public float DurationExtra { get; set; } //used only to change buff by its caster Stats.Duration
 
-    public BuffData(float val, float dur = float.PositiveInfinity, Brain brain = null)
+    protected BuffData(float val, float dur = float.PositiveInfinity, Brain brain = null)
     {
         value = val;
         DurationBase = dur;
@@ -24,12 +24,12 @@ public class BuffData
 public class BuffStats: BuffData
 {
     public Stats stat;
-    public BuffType buffType;
+    [FormerlySerializedAs("buffType")] public Operation operation;
 
-    public BuffStats(Stats stat, BuffType buffType, float val, float dur = float.PositiveInfinity) : base(val, dur)
+    public BuffStats(Stats stat, Operation operation, float val, float dur = float.PositiveInfinity) : base(val, dur)
     {
         this.stat = stat;
-        this.buffType = buffType;
+        this.operation = operation;
     }
 }
 

@@ -26,7 +26,8 @@ public struct Level
 #endregion
 
 public enum PanelType { Game, Main, Skills, Character, Inventory, LevelUp, Map, Encyclopedia, Options }
-public enum BuffType { Added, Set }
+public enum Operation { Add, Set, Multiply }
+public enum OpSpellData{ None, Add, Multiply }
 public enum WeaponType { Slash, Blunt, Pierce }
 public enum SkillType { Active, Passive, Ultimate, Replacement }
 public enum AnimAttackType

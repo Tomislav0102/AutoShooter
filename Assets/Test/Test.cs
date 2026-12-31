@@ -11,10 +11,12 @@ using UnityEngine.Serialization;
 
 public class Test : SerializedMonoBehaviour
 {
+    public MyDuo<Stats, Operation> duo = new MyDuo<Stats, Operation>();
     [Button]
     void AddS()
     {
        // LocoInject(GenActivation.On);
+       print(duo.TryGetValueByKey(Stats.DamPhysical, out Operation bt));
     }
 
 

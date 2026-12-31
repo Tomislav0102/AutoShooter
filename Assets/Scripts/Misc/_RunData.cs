@@ -105,28 +105,28 @@ public struct ValueCalc
         _buffsAdded = new List<int>();
         _buffsSet = new List<int>();
     }
-    public void ChangeBuff(GenChange change, BuffType buffType, int value)
+    public void ChangeBuff(GenChange change, Operation operation, int value)
     {
         switch (change)
         {
             case GenChange.Add:
-                switch (buffType)
+                switch (operation)
                 {
-                    case BuffType.Added:
+                    case Operation.Add:
                         _buffsAdded.Add(value);
                         break;
-                    case BuffType.Set:
+                    case Operation.Set:
                         _buffsSet.Add(value);
                         break;
                 }
                 break;
             case GenChange.Remove:
-                switch (buffType)
+                switch (operation)
                 {
-                    case BuffType.Added:
+                    case Operation.Add:
                         if (_buffsAdded.Contains(value)) _buffsAdded.Remove(value);
                         break;
-                    case BuffType.Set:
+                    case Operation.Set:
                         if (_buffsSet.Contains(value)) _buffsSet.Remove(value);
                         break;
                 }

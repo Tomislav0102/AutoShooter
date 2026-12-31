@@ -15,7 +15,7 @@ public class MyDuo<K, V>
     }
 
     string _prefixDebug() => $"MyDou<{Key},{Value}> debug info:\n";
-    bool _debug = false;
+    bool _debug = true;
     K[] _bufferKey;
     V[] _bufferValue;
     public bool CanHaveDuplicateKeys { get; private set; }

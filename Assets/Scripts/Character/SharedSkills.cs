@@ -42,7 +42,7 @@ public class SharedSkills : MonoBehaviour, IIniBrain
                 Br.health.life++;
                 break;
             case SkillId.ExtraSkillChoice:
-                BuffStats buffStats = new BuffStats(Stats.ExtraSkillChoice, BuffType.Added, 1);
+                BuffStats buffStats = new BuffStats(Stats.ExtraSkillChoice, Operation.Add, 1);
                 Br.character.CharacterInjectData(GenChange.Add, buffStats);
                 break;
             case SkillId.RotatingSwords:

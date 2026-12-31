@@ -254,7 +254,7 @@ public class Status : MonoBehaviour, IIniBrain
                         int val = Ga.me.runData.enEffectVulnerabilities.GetValueByKey(buffEffect.effect)[i];
                         if (buffEffect.effect == Effect.Stunned) print(val);
                         if (val == 0) continue;
-                        bs[i] = new BuffStats(Character.StatByElement((Element)i, false), BuffType.Added, val);
+                        bs[i] = new BuffStats(Character.StatByElement((Element)i, false), Operation.Add, val);
                         Br.character.CharacterInjectData(GenChange.Add, bs[i]);
                     }
                     break;

@@ -51,7 +51,7 @@ public class Archer : MonoBehaviour
     SoSkill _skillVanishInSmoke;
     bool _canVanishInSmoke;
     SoSkill _skillTempo;
-    BuffStats _buffTempo = new BuffStats(Stats.AttackSpeed, BuffType.Added, 2f);
+    BuffStats _buffTempo = new BuffStats(Stats.AttackSpeed, Operation.Add, 2f);
     List<BuffStats> _allBuffsTempo = new List<BuffStats>();
     int _maxTempoStacks;
     SoSkill _skillBore;
@@ -561,8 +561,8 @@ public class Archer : MonoBehaviour
             if (missingHealth > _skillDesperateFocus.valueGeneric) missingHealth = (int)_skillDesperateFocus.valueGeneric;
             _buffsDesperateFocus = new BuffStats[2]
             {
-                new BuffStats(Stats.CritMod, BuffType.Added, missingHealth),
-                new BuffStats(Stats.MoveSpeed, BuffType.Added, missingHealth)
+                new BuffStats(Stats.CritMod, Operation.Add, missingHealth),
+                new BuffStats(Stats.MoveSpeed, Operation.Add, missingHealth)
             };
             for (int i = 0; i < 2; i++)
             {

@@ -11,7 +11,7 @@ public class SpellShrine : MonoBehaviour, IIniSpell
         set
         {
             _spell = value; 
-            _bs = new BuffStats(myStat, BuffType.Added, _value, _duration);
+            _bs = new BuffStats(myStat, Operation.Add, _value, _duration);
             _spell.mySphereCollider.enabled = true;
         }
     }

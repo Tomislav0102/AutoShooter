@@ -62,7 +62,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
                             for (int i = 0; i < _dataBodySizeChange.Length(); i++)
                             {
                                 float fl = _dataBodySizeChange.GetValue(i) * (val - 100);
-                                _buffStatsBodySizeChange[i] = new BuffStats(_dataBodySizeChange.GetKey(i), BuffType.Added, fl);
+                                _buffStatsBodySizeChange[i] = new BuffStats(_dataBodySizeChange.GetKey(i), Operation.Add, fl);
                                 CharacterInjectData(GenChange.Add, _buffStatsBodySizeChange[i]);
                             }
                             break;
@@ -162,20 +162,20 @@ public class Character : SerializedMonoBehaviour, IIniBrain
         switch (change)
         {
             case GenChange.Add:
-                if (buffStats.buffType == BuffType.Added && Mathf.Approximately(buffStats.value, 0f))
+                if (buffStats.operation == Operation.Add && Mathf.Approximately(buffStats.value, 0f))
                 {
                     return;
                 }
                 Stats stat = buffStats.stat;
                 int previousValueDebug = GetStat(stat);
                 float finalValue = buffStats.value;
-                switch (buffStats.buffType)
+                switch (buffStats.operation)
                 {
-                    case BuffType.Added:
+                    case Operation.Add:
                         finalValue += _statsFinal.GetValueByKey(stat);
                         _statsFinal.SetValueByKey(stat, finalValue);
                         break;
-                    case BuffType.Set:
+                    case Operation.Set:
                         if (_ovrStatsFinal.HasKey(stat)) _ovrStatsFinal.SetValueByKey(stat, finalValue);
                         else _ovrStatsFinal.Add(stat, finalValue);
                         break;
@@ -193,13 +193,13 @@ public class Character : SerializedMonoBehaviour, IIniBrain
     void RemoveBuff(BuffStats buffToRemove)
     {
         if (!_buffTimers.HasKey(buffToRemove)) return;
-        switch (buffToRemove.buffType)
+        switch (buffToRemove.operation)
         {
-            case BuffType.Added:
+            case Operation.Add:
                 float valAdded = _statsFinal.GetValueByKey(buffToRemove.stat) - buffToRemove.value;
                 _statsFinal.SetValueByKey(buffToRemove.stat, valAdded);
                 break;
-            case BuffType.Set:
+            case Operation.Set:
                 if (!_ovrStatsFinal.HasKey(buffToRemove.stat)) return;  
                 _ovrStatsFinal.RemoveByKey(buffToRemove.stat);
                 break;
@@ -244,7 +244,11 @@ public class Character : SerializedMonoBehaviour, IIniBrain
     public void ModifySpellStats(SpellMain spell,  PassData passData = null)
     {
         float size = 0f;
+        float sizeBase = spell.GetBaseValue(Stats.Size);
+        OpSpellData sizeOp = spell.GetOperation(Stats.Size);
         float duration = 0f;
+        float durationBase = spell.GetBaseValue(Stats.Duration);
+        OpSpellData durationOp = spell.GetOperation(Stats.Duration);
         ProjectileTransporter pt = spell.transporter as ProjectileTransporter;
         bool isBullet = pt is not null && pt.projectileType == ProjectileTransporter.ProjType.Bullet;
         int pierce = 0;
@@ -271,7 +275,7 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             if (passData?.stats is null) return;
             foreach (BuffStats item in passData.stats)
             {
-                if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.DurationExtra = GetStat(Stats.Duration);
+                if (durationOp != OpSpellData.None) item.DurationExtra = GetStat(Stats.Duration);
                 switch (item.stat)
                 {
                     case Stats.Size:
@@ -297,22 +301,112 @@ public class Character : SerializedMonoBehaviour, IIniBrain
             if (passData?.effects is null) return;
             foreach (BuffEffects item in passData.effects)
             {
-                if (spell.statsInfluencing.GetValueByKey(Stats.Duration))
-                {
-                    item.DurationExtra = GetStat(Stats.Duration);
-                }
+                if (durationOp != OpSpellData.None) item.DurationExtra = GetStat(Stats.Duration);
             }
         }
         void total()
         {
-            if (spell.statsInfluencing.GetValueByKey(Stats.Size)) spell.areaOfEffect += size;
-            if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) spell.lifeTime += duration;
+            switch (sizeOp)
+            {
+                case OpSpellData.Add:
+                    spell.areaOfEffect += size;
+                    spell.SetFinalValue(Stats.Size, sizeBase + size);
+                    break;
+                case OpSpellData.Multiply:
+                    spell.areaOfEffect *= size;
+                    spell.SetFinalValue(Stats.Size, sizeBase * size);
+                    break;
+            }
+            switch (durationOp)
+            {
+                case OpSpellData.Add:
+                    spell.lifeTime += duration;
+                    spell.SetFinalValue(Stats.Duration, durationBase + duration);
+                    break;
+                case OpSpellData.Multiply:
+                    spell.lifeTime *= duration;
+                    spell.SetFinalValue(Stats.Duration, durationBase * duration);
+                    break;
+            }
+            
             if (!isBullet) return;
             spell.transporter.pierce += pierce;
             spell.transporter.ricochet += ricochet;
             spell.transporter.bounce += bounce;
         }
     }
+    // public void ModifySpellStats(SpellMain spell,  PassData passData = null)
+    // {
+    //     float size = 0f;
+    //     float duration = 0f;
+    //     ProjectileTransporter pt = spell.transporter as ProjectileTransporter;
+    //     bool isBullet = pt is not null && pt.projectileType == ProjectileTransporter.ProjType.Bullet;
+    //     int pierce = 0;
+    //     int ricochet = 0;
+    //     int bounce = 0;
+    //
+    //     characterPart();
+    //     statsPart();
+    //     effectPart();
+    //     total();
+    //     return;
+    //
+    //     void characterPart()
+    //     {
+    //         size += GetStat(Stats.Size);
+    //         duration += GetStat(Stats.Duration);
+    //         if (!isBullet) return;
+    //         pierce += GetStat(Stats.Piercing);
+    //         ricochet += GetStat(Stats.Ricochet);
+    //         bounce += GetStat(Stats.Bounce);
+    //     }
+    //     void statsPart()
+    //     {
+    //         if (passData?.stats is null) return;
+    //         foreach (BuffStats item in passData.stats)
+    //         {
+    //             if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) item.DurationExtra = GetStat(Stats.Duration);
+    //             switch (item.stat)
+    //             {
+    //                 case Stats.Size:
+    //                     size += item.value;
+    //                     break;
+    //                 case Stats.Duration:
+    //                     duration += item.value;
+    //                     break;
+    //                 case Stats.Piercing:
+    //                     if (isBullet) pierce += (int)item.value;
+    //                     break;
+    //                 case Stats.Ricochet:
+    //                     if (isBullet) ricochet += (int)item.value;
+    //                     break;
+    //                 case Stats.Bounce:
+    //                     if (isBullet) bounce += (int)item.value;
+    //                     break;
+    //             }
+    //         }
+    //     }
+    //     void effectPart()
+    //     {
+    //         if (passData?.effects is null) return;
+    //         foreach (BuffEffects item in passData.effects)
+    //         {
+    //             if (spell.statsInfluencing.GetValueByKey(Stats.Duration))
+    //             {
+    //                 item.DurationExtra = GetStat(Stats.Duration);
+    //             }
+    //         }
+    //     }
+    //     void total()
+    //     {
+    //         if (spell.statsInfluencing.GetValueByKey(Stats.Size)) spell.areaOfEffect += size;
+    //         if (spell.statsInfluencing.GetValueByKey(Stats.Duration)) spell.lifeTime += duration;
+    //         if (!isBullet) return;
+    //         spell.transporter.pierce += pierce;
+    //         spell.transporter.ricochet += ricochet;
+    //         spell.transporter.bounce += bounce;
+    //     }
+    // }
 
     
 

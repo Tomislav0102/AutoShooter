@@ -177,10 +177,8 @@ public class SpellMain : MonoBehaviour
     [InfoBox("Range info: in melee transporter defines 'area of effect'. With enemies, mage and archer defines attack distance.")]
     public float range = 1f;
     public float areaOfEffect = 1f;
-    [Range(0f, 1f)] public float hitChance = 1f;
-   // [SerializeField] Termination termination;
-    [InfoBox("Lifetime info: -0 Endless | 0 Instant | +0 Specific")]
     public float lifeTime;
+    public DynamicStats[] dynamic; //negative duration is endless
     public HashSet<Collider> collidersDetected = new HashSet<Collider>();
     [ReadOnly] public Specialty specialty;
     [SerializeField, FoldoutGroup("Events")] UnityEvent<Collider> onTrigEnter;
@@ -408,7 +406,7 @@ public class SpellMain : MonoBehaviour
     
     #region TRIGGERS/COLLSIONS
     
-    bool UseTriggers() => !ForcePause && MyPhase == Phase.SpellRuns && Random.value < hitChance;
+    bool UseTriggers() => !ForcePause && MyPhase == Phase.SpellRuns;
     void OnTriggerEnter(Collider other)
     {
         if (UseTriggers()) onTrigEnter.Invoke(other);
@@ -438,6 +436,43 @@ public class SpellMain : MonoBehaviour
     }
     #endregion
 
+    #region DYNAMIC METHODS
+    public OpSpellData GetOperation(Stats stat)
+    {
+        foreach (DynamicStats item in dynamic)
+        {
+            if (item.stat == stat) return item.operation;
+        }
+        return OpSpellData.None;
+    }
+    public float GetBaseValue(Stats stat)
+    {
+        foreach (DynamicStats item in dynamic)
+        {
+            if (item.stat == stat) return item.baseValue;
+        }
+        return 0f;
+    }
+    public void SetFinalValue(Stats stat, float value)
+    {
+        foreach (DynamicStats item in dynamic)
+        {
+            if (item.stat != stat) continue;
+            item.finalValue = value;
+            return;
+        }
+    }
+    #endregion
+
 }
+[System.Serializable]
+public class DynamicStats
+{
+    public Stats stat;
+    public float baseValue;
+    public OpSpellData operation;
+    [ReadOnly] public float finalValue;
+}
+
 
 

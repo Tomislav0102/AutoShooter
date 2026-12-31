@@ -233,7 +233,7 @@ public class Knight : MonoBehaviour, IIniBrain
         if (_skillGuardiansMight is null) return;
         Br.character.CharacterInjectData(GenChange.Remove, _buffStatsGuardMight);
 
-        _buffStatsGuardMight = new BuffStats(Stats.DamPhysical, BuffType.Added,Ga.me.team.TeamMemberCount(Faction.BadGuys) * _skillGuardiansMight.valueGeneric);
+        _buffStatsGuardMight = new BuffStats(Stats.DamPhysical, Operation.Add,Ga.me.team.TeamMemberCount(Faction.BadGuys) * _skillGuardiansMight.valueGeneric);
         Br.character.CharacterInjectData(GenChange.Add, _buffStatsGuardMight);
     }
     void GuardiansValor()
@@ -241,7 +241,7 @@ public class Knight : MonoBehaviour, IIniBrain
         if (_skillGuardiansValor is null) return;
         Br.character.CharacterInjectData(GenChange.Remove, _buffStatsGuardValor);
 
-        _buffStatsGuardValor = new BuffStats(Stats.ResistPhysical, BuffType.Added,Ga.me.team.TeamMemberCount(Faction.BadGuys) * _skillGuardiansValor.valueGeneric);
+        _buffStatsGuardValor = new BuffStats(Stats.ResistPhysical, Operation.Add,Ga.me.team.TeamMemberCount(Faction.BadGuys) * _skillGuardiansValor.valueGeneric);
         Br.character.CharacterInjectData(GenChange.Add, _buffStatsGuardValor);
     }
     #endregion
@@ -314,11 +314,11 @@ public class Knight : MonoBehaviour, IIniBrain
                     float duration = Br.skills.myUltimate.valueGeneric + Br.character.GetStat(Stats.Duration);
                     spell.lifeTime = duration;
                     spell.InitializeMe(Br);
-                    BuffStats bsStationary = new BuffStats(Stats.MoveSpeed, BuffType.Set, 0, duration);
+                    BuffStats bsStationary = new BuffStats(Stats.MoveSpeed, Operation.Set, 0, duration);
                     Br.character.CharacterInjectData(GenChange.Add, bsStationary);
-                    BuffStats bsReflect1 = new BuffStats(Stats.ReflectProjectiles, BuffType.Set, 1000, duration);
+                    BuffStats bsReflect1 = new BuffStats(Stats.ReflectProjectiles, Operation.Set, 1000, duration);
                     Br.character.CharacterInjectData(GenChange.Add, bsReflect1);
-                    BuffStats bsReflect2 = new BuffStats(Stats.ReflectMelee, BuffType.Set, 1000, duration);
+                    BuffStats bsReflect2 = new BuffStats(Stats.ReflectMelee, Operation.Set, 1000, duration);
                     Br.character.CharacterInjectData(GenChange.Add, bsReflect2);
                     BuffEffects be = new BuffEffects(Status.Effect.Invulnerable, 0, duration);
                     Br.status.StatusInjectData(GenChange.Add, be);
@@ -402,7 +402,7 @@ public class Knight : MonoBehaviour, IIniBrain
                         if (val < 0) val = (effSkillLevel - 1) * valueToAdd;
                         resultingAddedDamage += val;
                         _crescendoStrikeIncrease = 1f + resultingAddedDamage * 0.01f;
-                        _buffStatsCrescendoStrike = new BuffStats(Stats.DamPhysical,BuffType.Added,  _crescendoStrikeIncrease);
+                        _buffStatsCrescendoStrike = new BuffStats(Stats.DamPhysical,Operation.Add,  _crescendoStrikeIncrease);
                         Br.character.CharacterInjectData(GenChange.Add, _buffStatsCrescendoStrike);
                     }
 
