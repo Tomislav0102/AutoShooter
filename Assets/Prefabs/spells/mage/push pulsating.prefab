@@ -108,6 +108,18 @@ PrefabInstance:
       propertyPath: extraLifeTimeForParticles
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: dynamic.Array.data[0].baseValue
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: dynamic.Array.data[1].baseValue
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: dynamic.Array.data[1].operation
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -196,6 +208,7 @@ MonoBehaviour:
   ricochet: 0
   bounce: 0
   pierce: 0
+  reflexCount: 2
   followPosition: 1
   followRotation: 0
 --- !u!1001 &8395873492405643162

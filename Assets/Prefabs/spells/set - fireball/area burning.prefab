@@ -168,6 +168,14 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: dynamic.Array.data[0].baseValue
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
+      propertyPath: dynamic.Array.data[1].baseValue
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5932219184963588427, guid: 7c6d158ed0a50f3428d538e28dc83afe, type: 3}
       propertyPath: 'combatEventsToRegister.<Value>k__BackingField.Array.data[0]'
       value: 0
       objectReference: {fileID: 0}
@@ -266,6 +274,7 @@ MonoBehaviour:
   ricochet: 0
   bounce: 0
   pierce: 0
+  reflexCount: 2
 --- !u!1001 &7899821314013653876
 PrefabInstance:
   m_ObjectHideFlags: 0

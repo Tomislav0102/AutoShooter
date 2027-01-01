@@ -174,8 +174,8 @@ public class SpellMain : MonoBehaviour
     } 
     float _timerPhase;
     public FactionToTarget myFactionTarget = FactionToTarget.Enemy;
-    [InfoBox("Range info: in melee transporter defines 'area of effect'. With enemies, mage and archer defines attack distance.")]
     public float range = 1f;
+    [InfoBox("Range info: in melee transporter defines 'area of effect'. With enemies, mage and archer defines attack distance.")]
     public float areaOfEffect = 1f;
     public float lifeTime;
     public DynamicStats[] dynamic; //negative duration is endless
@@ -471,7 +471,7 @@ public class DynamicStats
     public Stats stat;
     public float baseValue;
     public OpSpellData operation;
-    [ReadOnly] public float finalValue;
+    [HideInInspector] public float finalValue;
 }
 
 
